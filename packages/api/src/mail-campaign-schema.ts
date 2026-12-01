@@ -1,10 +1,10 @@
-import type { RoundId } from "./rounds";
+import { admissionKinds, type AdmissionKind, type RoundId } from "./rounds";
 
 export const registrationStatuses = ["pending", "approved", "rejected"] as const;
 export const eliminationFilters = ["any", "active", "eliminated"] as const;
 export const submissionFilters = ["any", "submitted", "not_submitted"] as const;
 export const preferenceStatuses = ["not_submitted", "submitted", "assigned"] as const;
-export const admissionMethods = ["cv_screening", "round_0_5_promotion"] as const;
+export { admissionKinds };
 
 export const mailCampaignPlaceholders = [
 	"team_name",
@@ -37,7 +37,7 @@ export type RegistrationStatus = (typeof registrationStatuses)[number];
 export type EliminationFilter = (typeof eliminationFilters)[number];
 export type SubmissionFilter = (typeof submissionFilters)[number];
 export type PreferenceStatus = (typeof preferenceStatuses)[number];
-export type AdmissionMethod = (typeof admissionMethods)[number];
+export type { AdmissionKind };
 export type MailCampaignPlaceholder = (typeof mailCampaignPlaceholders)[number];
 
 const mailCampaignPlaceholderSet = new Set<string>(mailCampaignPlaceholders);
@@ -69,7 +69,8 @@ export type MailCampaignAudience = {
 	submissionFilter: SubmissionFilter;
 	preferenceStatuses: PreferenceStatus[];
 	assignedTrackIds: string[];
-	admissionMethods: AdmissionMethod[];
+	/** Empty means any admission path. */
+	admissionKinds: AdmissionKind[];
 };
 
 export type MailCampaignInput = MailCampaignAudience & {

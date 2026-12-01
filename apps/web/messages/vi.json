@@ -277,12 +277,7 @@
       "back": "Về danh sách vòng thi",
       "closedDescription": "Hiện Ban tổ chức không nhận hồ sơ đăng ký cho vòng này.",
       "eligibilityDescription": "Đội của bạn có thể truy cập {roundLabel} sau khi được Ban tổ chức chọn vào vòng này.",
-      "roundOneAlternative": "Đội đã tham gia Vòng Sơ loại vẫn có thể đăng ký Vòng 1 qua hình thức xét CV. Vui lòng nộp hồ sơ riêng tại đây.",
-      "preferenceReminder": "Đội của bạn cần đăng ký nguyện vọng track cho Vòng 1.",
-      "elimination": {
-        "roundHalf": "Đội của bạn chưa được chọn đi tiếp từ Vòng Sơ loại. Đội vẫn có thể đăng ký Vòng 1 qua hình thức xét CV.",
-        "default": "Đội của bạn chưa được chọn vào vòng tiếp theo."
-      },
+      "preferenceReminder": "Đội của bạn cần đăng ký nguyện vọng track cho {roundLabel}.",
       "emptyTitle": "Hiện chưa có vòng thi để hiển thị",
       "emptyDescription": "Bạn có thể xem các vòng đã đăng ký và những vòng đang nhận hồ sơ tại đây khi Ban tổ chức mở hiển thị.",
       "announcementsTitle": "Thông tin mới từ Ban tổ chức",
@@ -291,23 +286,9 @@
         "feedback": "Đã có nhận xét từ Ban tổ chức. Mở trang vòng thi để xem chi tiết.",
         "submitted": "Đội của bạn đã nộp bài vòng này."
       },
-      "names": {
-        "0_5": "The Ignition",
-        "1": "The Star Gathering",
-        "2": "The Stellar Forge",
-        "3": "The Cosmic Blast",
-        "4": "Mini Case",
-        "5": "Final Slide Presentation"
-      },
-      "description": {
-        "0_5": "Đăng ký đội thi để bắt đầu hành trình cùng MASC.",
-        "1": "Nộp CV của cả 3 thành viên để đăng ký xét tuyển.",
-        "2": "Dành cho các đội được Ban tổ chức chọn vào Vòng 2.",
-        "3": "Dành cho các đội vượt qua Vòng 2 và được chọn vào Vòng thực chiến.",
-        "4": "Dành cho các đội đã được chọn vào Mini Case.",
-        "5": "Dành cho các đội đã được chọn vào Final Slide Presentation."
-      },
-      "problemStatementPublished": "Đề bài {roundLabel} đã được công bố."
+      "problemStatementPublished": "Đề bài {roundLabel} đã được công bố.",
+      "applicationAlternative": "Vòng này xét tuyển bằng hồ sơ riêng. Đội đã tham gia {roundLabel} vẫn có thể nộp hồ sơ tại đây.",
+      "eliminationDefault": "Đội của bạn chưa được chọn vào vòng tiếp theo."
     },
     "nav": {
       "homeLabel": "MASC 2026 - trở về trang chủ"
@@ -315,7 +296,6 @@
     "registration": {
       "section": "Đăng ký",
       "title": "Tạo đội thi",
-      "description": "Đội thi gồm 3 thành viên và bạn sẽ là đội trưởng. Vui lòng kiểm tra kỹ thông tin vì không thể chỉnh sửa sau khi gửi đăng ký.",
       "teamSection": "Đội thi",
       "teamDetails": "Thông tin đội thi",
       "captainSection": "Đội trưởng",
@@ -384,23 +364,25 @@
       },
       "submitNote": "Kiểm tra kỹ họ tên, địa chỉ email và các thông tin khác trước khi gửi đăng ký.",
       "validationWarning": "Một số thông tin còn thiếu hoặc chưa hợp lệ. Vui lòng kiểm tra những mục được đánh dấu ở trên.",
-      "sectionLabel": "Biểu mẫu đăng ký đội thi"
+      "sectionLabel": "Biểu mẫu đăng ký đội thi",
+      "descriptionFixed": "Đội thi gồm {count} thành viên và bạn sẽ là đội trưởng. Vui lòng kiểm tra kỹ thông tin vì không thể chỉnh sửa sau khi gửi đăng ký.",
+      "descriptionRange": "Đội thi gồm từ {min} đến {max} thành viên và bạn sẽ là đội trưởng. Vui lòng kiểm tra kỹ thông tin vì không thể chỉnh sửa sau khi gửi đăng ký.",
+      "addMember": "Thêm thành viên",
+      "removeMember": "Xóa",
+      "optional": "không bắt buộc",
+      "selectPlaceholder": "Chọn một mục"
     },
     "preferences": {
       "section": "Nguyện vọng track Vòng 1",
       "title": "Đăng ký nguyện vọng track",
-      "description": "Chọn 3 track khác nhau của Vòng 1 và sắp xếp theo thứ tự ưu tiên. Đội không thể đổi nguyện vọng sau khi gửi.",
+      "description": "Chọn {count} track khác nhau của {roundLabel} và sắp xếp theo thứ tự ưu tiên. Đội không thể đổi nguyện vọng sau khi gửi.",
       "assignedSection": "Kết quả phân track",
       "assignedTitle": "Đội của bạn đã được phân track",
       "assignedDescription": "Dưới đây là track Ban tổ chức đã phân cho đội của bạn.",
       "rank": "Nguyện vọng {rank}",
-      "summaryRank": {
-        "first": "Nguyện vọng 1",
-        "second": "Nguyện vọng 2",
-        "third": "Nguyện vọng 3"
-      },
+      "summaryRank": "Nguyện vọng {rank}",
       "selectPlaceholder": "Chọn một track",
-      "validation": "Vui lòng chọn đủ 3 track khác nhau, theo thứ tự ưu tiên của đội.",
+      "validation": "Vui lòng chọn đủ {count} track khác nhau, theo thứ tự ưu tiên của đội.",
       "status": {
         "not_submitted": "Chưa gửi",
         "submitted": "Đã gửi",
@@ -408,13 +390,13 @@
       },
       "submit": "Gửi nguyện vọng",
       "submitting": "Đang gửi…",
-      "submitSuccess": "Đã gửi nguyện vọng track Vòng 1 của đội.",
+      "submitSuccess": "Đã gửi nguyện vọng track của đội.",
       "submitError": "Không thể gửi nguyện vọng. Vui lòng thử lại.",
       "alreadySubmitted": "Đội đã gửi nguyện vọng trước đó.",
       "captainRequired": "Chỉ đội trưởng mới có thể gửi nguyện vọng track cho đội.",
       "waitingAssignment": "Đã nhận nguyện vọng của đội. Vui lòng chờ kết quả phân track từ Ban tổ chức.",
       "assignedTrack": "Track của đội",
-      "unavailable": "Hiện chưa có đủ track để đăng ký nguyện vọng. Vui lòng liên hệ Ban tổ chức để được hỗ trợ.",
+      "unavailable": "Hiện chưa có đủ {count} track để đăng ký nguyện vọng. Vui lòng liên hệ Ban tổ chức để được hỗ trợ.",
       "problemStatement": {
         "label": "Đề bài",
         "loading": "Đang tải đề bài…",
@@ -456,7 +438,8 @@
       "facebookProfileUrl": "Vui lòng nhập link Facebook cá nhân hợp lệ.",
       "emoji": "Vui lòng không dùng emoji trong mục này.",
       "maxCharacters": "Vui lòng nhập không quá {count} ký tự.",
-      "duplicateEmail": "Email của các thành viên không được trùng nhau."
+      "duplicateEmail": "Email của các thành viên không được trùng nhau.",
+      "url": "Vui lòng nhập đường link bắt đầu bằng http:// hoặc https://."
     },
     "errors": {
       "loadTitle": "Không thể tải thông tin đăng ký",
@@ -498,7 +481,7 @@
       "descriptionLabel": "Câu hỏi dành cho Ban tổ chức (không bắt buộc)",
       "noQuestionProvided": "Đội chưa gửi câu hỏi.",
       "fileLabel": "Tệp bài nộp",
-      "fileHint": "Nhận tệp PDF hoặc PPTX, dung lượng tối đa {maxSize}.",
+      "fileHint": "Nhận tệp {types}, dung lượng tối đa {maxSize}.",
       "characters": "{count} / 5.000 ký tự",
       "submit": "Nộp bài {roundLabel}",
       "uploading": "Đang tải lên…",
@@ -524,7 +507,7 @@
         "load": "Vui lòng kiểm tra kết nối và thử lại.",
         "descriptionLength": "Câu hỏi không được dài quá 5.000 ký tự.",
         "fileRequired": "Vui lòng chọn tệp bài dự thi để nộp.",
-        "fileType": "Hãy chọn tệp PDF hoặc PPTX.",
+        "fileType": "Hãy chọn tệp {types}.",
         "fileEmpty": "Tệp đã chọn không có nội dung hoặc không đọc được. Vui lòng chọn lại tệp.",
         "fileSize": "Vui lòng chọn tệp có dung lượng không quá {maxSize}.",
         "submit": "Không thể tải bài nộp lên. Hãy kiểm tra tệp và thử lại.",
@@ -559,11 +542,10 @@
       "captainContact": "Liên hệ đội trưởng",
       "roster": "Danh sách thành viên",
       "admissionMethod": "Hình thức tham gia",
-      "admissionMethods": {
-        "direct": "Đăng ký trực tiếp",
-        "cv_screening": "Lọc CV",
-        "round_0_5_promotion": "Vượt qua Vòng Sơ loại",
-        "promotion": "Được chọn từ vòng trước"
+      "admissionKinds": {
+        "open_registration": "Đăng ký trực tiếp",
+        "application": "Xét duyệt hồ sơ",
+        "promotion": "Được Ban tổ chức chọn đi tiếp"
       }
     },
     "problemStatement": {
@@ -626,12 +608,13 @@
       "users": "Người dùng",
       "activityLogs": "Nhật ký hoạt động",
       "teams": "Đội thi",
-      "roundOneCvScreening": "Lọc CV Vòng 1",
       "mail": "Email",
       "submissions": "Bài nộp",
       "tickets": "Quản lý vé",
       "checkIn": "Check-in",
-      "salesLog": "Bán vé trực tiếp"
+      "salesLog": "Bán vé trực tiếp",
+      "screening": "Xét duyệt hồ sơ",
+      "rounds": "Thiết lập vòng thi"
     },
     "stats": {
       "label": "Thống kê tổng quan",
@@ -765,8 +748,8 @@
         }
       },
       "preferences": {
-        "title": "Cài đặt track Vòng 1",
-        "description": "Thiết lập các track để thí sinh đăng ký nguyện vọng. Cần duy trì ít nhất 3 track đang hoạt động.",
+        "title": "Cài đặt track {roundLabel}",
+        "description": "Thiết lập các track của {roundLabel}, mô tả track và đề bài tương ứng.",
         "active": "Đang hoạt động",
         "inactive": "Ngừng hoạt động",
         "save": "Lưu tên",
@@ -840,7 +823,8 @@
             "description": "Tệp PDF đề bài của {track} sẽ bị xóa. Các đội thuộc track này sẽ không còn xem hoặc tải được tệp.",
             "confirm": "Xóa PDF"
           }
-        }
+        },
+        "minimumActive": "Cần giữ ít nhất {count} track đang hoạt động để đội có thể gửi nguyện vọng."
       },
       "roundProblemStatements": {
         "title": "Đề bài Vòng 2 và Vòng thực chiến",
@@ -854,7 +838,12 @@
         "publicationSuccess": "Đã cập nhật trạng thái công bố đề bài.",
         "invalidType": "Chọn tệp PDF hợp lệ có đuôi .pdf.",
         "deleteDescription": "Tệp PDF đề bài {roundLabel} sẽ bị xóa. Các đội tham gia vòng này sẽ không còn xem được đề bài."
-      }
+      },
+      "deliverables": {
+        "title": "Hạng mục nộp bài",
+        "description": "Mỗi hạng mục cần được mở riêng để đội có thể nộp bài."
+      },
+      "noApplicableRounds": "Chưa có vòng thi nào dùng cài đặt này."
     },
     "announcements": {
       "title": "Thông báo",
@@ -940,9 +929,9 @@
       }
     },
     "screening": {
-      "title": "Lọc CV Vòng 1",
-      "description": "Xét hồ sơ CV và nguyện vọng Vòng 1, duyệt đội thi và phân track theo nguyện vọng đội đã đăng ký.",
-      "summaryLabel": "Tổng quan lọc CV",
+      "title": "Xét duyệt hồ sơ",
+      "description": "Xem hồ sơ và nguyện vọng, duyệt đội thi và phân track.",
+      "summaryLabel": "Tổng quan xét duyệt",
       "stats": {
         "waitingForPreferences": "Chờ gửi nguyện vọng",
         "pendingScreening": "Hồ sơ chờ xét duyệt",
@@ -996,9 +985,6 @@
       "teamFilter": "Lọc theo trạng thái hồ sơ hoặc track của đội",
       "filterRejectedTeams": "Hồ sơ không được duyệt",
       "filterPendingApplications": "Hồ sơ chờ xét duyệt",
-      "filterProductGrowth": "Product + Growth",
-      "filterSocietalMarcom": "Societal + Marketing Communications",
-      "filterMarketResearchTrade": "Market Research + Trade Marketing",
       "displayedTeams": "Đang hiển thị {count} đội",
       "filterLabel": "Bộ lọc:",
       "waitingPreferences": "Đang chờ đội trưởng gửi nguyện vọng.",
@@ -1012,9 +998,13 @@
       "decisionSuccess": "Đã lưu kết quả lọc.",
       "assignmentSuccess": "Đã lưu kết quả phân track.",
       "conflict": "Thông tin đội vừa được cập nhật trong lúc bạn thao tác. Hệ thống đã tải dữ liệu mới nhất.",
-      "loadError": "Không thể tải danh sách xét CV Vòng 1.",
+      "loadError": "Không thể tải danh sách xét duyệt.",
       "emptyTitle": "Chưa có hồ sơ để xét duyệt",
-      "emptyDescription": "Các đội nộp hồ sơ xét CV và các đội vượt qua Vòng Sơ loại sẽ xuất hiện tại đây sau khi gửi nguyện vọng track."
+      "emptyDescription": "Các đội nộp hồ sơ và các đội đã gửi nguyện vọng track sẽ xuất hiện tại đây.",
+      "roundTitle": "Xét duyệt {roundLabel}",
+      "roundPicker": "Chọn vòng thi cần xét duyệt",
+      "noRoundsTitle": "Chưa có vòng thi cần xét duyệt",
+      "noRoundsDescription": "Các vòng nhận hồ sơ xét duyệt hoặc có chia track sẽ xuất hiện tại đây."
     },
     "teams": {
       "title": "Đội thi",
@@ -1063,12 +1053,6 @@
       "promotionError": "Chưa thể chọn đội đi tiếp. Vui lòng kiểm tra điều kiện tham gia và thành viên trùng với đội khác ở vòng tiếp theo.",
       "promotionConflicts": "Email thành viên bị trùng: {emails}",
       "admissionMethod": "Hình thức tham gia",
-      "admissionMethods": {
-        "direct": "Đăng ký trực tiếp",
-        "cv_screening": "Lọc CV",
-        "round_0_5_promotion": "Vượt qua Vòng Sơ loại",
-        "promotion": "Được chọn từ vòng trước"
-      },
       "cv": "CV",
       "previewCv": "Xem trước",
       "downloadCv": "Tải xuống",
@@ -1093,7 +1077,9 @@
           "description": "Hồ sơ đăng ký của đội {team} sẽ chuyển sang trạng thái không được duyệt.",
           "confirm": "Không duyệt hồ sơ"
         }
-      }
+      },
+      "files": "Tệp đính kèm",
+      "openScreening": "Xét duyệt tại trang Xét duyệt hồ sơ"
     },
     "mail": {
       "eyebrow": "Quản lý email",
@@ -1178,8 +1164,9 @@
           "assigned": "Đã phân track"
         },
         "admission": {
-          "cv_screening": "Lọc CV",
-          "round_0_5_promotion": "Vượt qua Vòng Sơ loại"
+          "open_registration": "Đăng ký trực tiếp",
+          "application": "Nộp hồ sơ",
+          "promotion": "Đi tiếp từ vòng trước"
         },
         "inactiveTrack": "{track} (ngừng hoạt động)"
       },
@@ -1350,7 +1337,10 @@
         "wakeNotConfigured": "Yêu cầu đã được ghi nhận nhưng chưa có địa chỉ dịch vụ xuất tệp trong cấu hình website.",
         "createError": "Chưa gửi được yêu cầu tạo tệp ZIP. Vui lòng thử lại.",
         "downloadError": "Không thể tạo liên kết tải tệp ZIP. Tệp có thể đã hết hạn; vui lòng kiểm tra và tạo lại nếu cần."
-      }
+      },
+      "deliverablePicker": "Chọn hạng mục nộp bài",
+      "noDeliverablesTitle": "Vòng này chưa có hạng mục nộp bài",
+      "noDeliverablesDescription": "Thêm hạng mục nộp bài tại trang Thiết lập vòng thi để nhận bài."
     },
     "detail": {
       "eyebrow": "Chi tiết đội thi",
@@ -1405,7 +1395,9 @@
       "preferenceStatus": "Trạng thái nguyện vọng",
       "preferences": "Nguyện vọng",
       "assignedTrack": "Track được phân",
-      "isEliminated": "Đã bị loại"
+      "isEliminated": "Đã bị loại",
+      "admissionKind": "Hình thức tham gia",
+      "attempt": "Lần nộp"
     },
     "values": {
       "verified": "Đã xác minh",
@@ -1435,7 +1427,13 @@
         "not_submitted": "Chưa gửi nguyện vọng",
         "submitted": "Đã gửi nguyện vọng",
         "assigned": "Đã phân track"
-      }
+      },
+      "admissionKind": {
+        "open_registration": "Đăng ký trực tiếp",
+        "application": "Nộp hồ sơ",
+        "promotion": "Đi tiếp từ vòng trước"
+      },
+      "memberCountPlain": "{count} thành viên"
     },
     "actions": {
       "view": "Xem",
@@ -1462,6 +1460,179 @@
       "mailDetail": "Không thể tải chiến dịch email này. Hãy kiểm tra kết nối và thử lại.",
       "preview": "Không thể tạo bản xem trước. Vui lòng thử lại.",
       "download": "Không thể tạo liên kết tải xuống. Vui lòng thử lại."
+    },
+    "rounds": {
+      "title": "Thiết lập vòng thi",
+      "description": "Tạo vòng thi và quyết định cách đội tham gia, nội dung cần nộp và cách chia track.",
+      "loadError": "Không thể tải cấu hình vòng thi.",
+      "emptyTitle": "Chưa có vòng thi nào",
+      "emptyDescription": "Tạo vòng thi đầu tiên để bắt đầu nhận đội.",
+      "notFoundTitle": "Không tìm thấy vòng thi",
+      "notFoundDescription": "Vòng thi này có thể đã bị xóa. Vui lòng quay lại danh sách và thử lại.",
+      "back": "Về danh sách vòng thi",
+      "editorDescription": "Thay đổi được áp dụng ngay cho Dashboard của thí sinh và các trang quản trị.",
+      "liveRoundNote": "Vòng này đã có đội tham gia. Thay đổi biểu mẫu chỉ áp dụng cho các đội đăng ký mới; câu trả lời và bài nộp hiện có vẫn được giữ nguyên.",
+      "teamCount": "{count, plural, =0 {Chưa có đội} other {# đội}}",
+      "create": "Tạo vòng mới",
+      "createTitle": "Tạo vòng thi",
+      "createDescription": "Sau khi tạo, bạn có thể thiết lập cách xét tuyển, nội dung nộp bài và track.",
+      "created": "Đã tạo vòng thi.",
+      "saved": "Đã lưu thay đổi.",
+      "saveError": "Chưa lưu được thay đổi. Vui lòng kiểm tra lại thông tin.",
+      "deleted": "Đã xóa.",
+      "deleteBlocked": "Vòng này đã có đội hoặc đang được dùng ở nơi khác nên chỉ có thể lưu trữ.",
+      "deliverableArchived": "Hạng mục này đã có bài nộp nên được lưu trữ thay vì xóa.",
+      "saving": "Đang lưu…",
+      "save": "Lưu",
+      "add": "Thêm",
+      "edit": "Chỉnh sửa",
+      "remove": "Gỡ bỏ",
+      "delete": "Xóa",
+      "archive": "Lưu trữ",
+      "unarchive": "Khôi phục",
+      "archived": "Đã lưu trữ",
+      "moveUp": "Đưa lên",
+      "moveDown": "Đưa xuống",
+      "openOverview": "Mở trang Tổng quan",
+      "tracksHint": "Track, mô tả track và đề bài được quản lý tại trang Tổng quan để Ban tổ chức cập nhật trong lúc vòng thi diễn ra.",
+      "selectRound": "Chọn vòng thi",
+      "promotionFrom": "Đi tiếp từ {round}",
+      "promotionHint": "Ban tổ chức có thể chọn các đội đã được duyệt từ những vòng này đi tiếp. Đội đi tiếp được duyệt tự động và giữ nguyên thành viên.",
+      "noPromotions": "Chưa có vòng nào được thiết lập để đi tiếp vào vòng này.",
+      "addPromotion": "Cho phép đội đi tiếp từ",
+      "customFieldsHint": "Câu hỏi bổ sung trên biểu mẫu đăng ký. Mỗi câu trả lời được lưu theo key, vì vậy hạn chế đổi key sau khi đã có đội đăng ký.",
+      "fieldOptionsHint": "Mỗi dòng một lựa chọn: giá trị | Nhãn tiếng Anh | Nhãn tiếng Việt.",
+      "addField": "Thêm câu hỏi",
+      "removeField": "Xóa câu hỏi",
+      "noDeliverables": "Vòng này chưa có hạng mục nộp bài.",
+      "addDeliverable": "Thêm hạng mục nộp bài",
+      "removePromotion": {
+        "title": "Gỡ vòng đi tiếp này?",
+        "description": "Ban tổ chức sẽ không thể chọn đội từ {round} đi tiếp vào vòng này nữa. Các đội đã đi tiếp vẫn được giữ nguyên."
+      },
+      "removeDeliverable": {
+        "title": "Gỡ hạng mục nộp bài này?",
+        "description": "Nếu đã có đội nộp bài, hạng mục sẽ được lưu trữ và các bài nộp vẫn được giữ lại."
+      },
+      "deleteConfirmation": {
+        "title": "Xóa vòng thi này?",
+        "description": "{round} chưa có đội nào. Toàn bộ cấu hình, track và hạng mục nộp bài của vòng sẽ bị xóa."
+      },
+      "columns": {
+        "order": "Thứ tự",
+        "round": "Vòng thi",
+        "admission": "Cách xét tuyển",
+        "tracks": "Track",
+        "deliverables": "Hạng mục nộp",
+        "teams": "Số đội",
+        "actions": "Thao tác"
+      },
+      "sections": {
+        "general": "Thông tin chung",
+        "generalDescription": "Tên vòng, nội dung hiển thị trên Dashboard, số thành viên và cách chia track.",
+        "admission": "Xét tuyển",
+        "admissionDescription": "Cách đội vào vòng này: đăng ký trực tiếp, nộp hồ sơ xét duyệt và/hoặc đi tiếp từ vòng trước.",
+        "deliverables": "Nộp bài",
+        "deliverablesDescription": "Các tệp đội cần nộp trong vòng này. Mỗi hạng mục có định dạng tệp và số lần nộp riêng.",
+        "tracks": "Track và đề bài"
+      },
+      "languages": {
+        "en": "Tiếng Anh",
+        "vi": "Tiếng Việt"
+      },
+      "fields": {
+        "slug": "Đường dẫn (slug)",
+        "slugHint": "Dùng trong đường dẫn Dashboard và trang quản trị, ví dụ /dashboard/round-6. Chỉ gồm chữ thường, số, dấu chấm và dấu gạch ngang.",
+        "name": "Tên vòng",
+        "nameEn": "Tên vòng (tiếng Anh)",
+        "nameVi": "Tên vòng (tiếng Việt)",
+        "tagline": "Tên gọi trên thẻ vòng thi",
+        "hubDescription": "Mô tả trên thẻ vòng thi",
+        "eliminationMessage": "Thông báo cho đội bị loại",
+        "teamSizeMin": "Số thành viên tối thiểu",
+        "teamSizeMax": "Số thành viên tối đa",
+        "trackMode": "Cách chia track",
+        "preferenceCount": "Số nguyện vọng mỗi đội",
+        "registrationKind": "Hình thức đăng ký",
+        "formOptions": "Tùy chọn biểu mẫu",
+        "autoApprove": "Tự động duyệt",
+        "awarenessSource": "Hỏi đội biết đến MASC qua đâu",
+        "gmailOnly": "Thành viên phải dùng Gmail",
+        "cv": "CV của từng thành viên",
+        "proofs": "Minh chứng cho CV",
+        "collectPreferences": "Nhận nguyện vọng track",
+        "memberPhone": "Số điện thoại thành viên",
+        "memberFacebook": "Facebook cá nhân của thành viên",
+        "proofsPerMember": "Số minh chứng tối đa mỗi người",
+        "proofMembers": "Số thành viên cần nộp minh chứng",
+        "promotionSources": "Vòng được đi tiếp vào",
+        "customFields": "Câu hỏi bổ sung",
+        "fieldKey": "Key",
+        "fieldType": "Loại câu hỏi",
+        "fieldScope": "Hỏi cho",
+        "fieldRequired": "Bắt buộc",
+        "fieldLabel": "Câu hỏi",
+        "fieldOptions": "Lựa chọn",
+        "deliverableName": "Tên hạng mục",
+        "filenameLabel": "Nhãn tên tệp",
+        "maxAttempts": "Số lần nộp",
+        "maxFileSize": "Dung lượng tối đa (MiB)",
+        "maxFileSizeDefault": "Theo giới hạn chung",
+        "acceptedFileTypes": "Định dạng tệp được nhận",
+        "deliverableOptions": "Trạng thái",
+        "isOpen": "Đang nhận bài",
+        "requiresTrack": "Chỉ dành cho đội đã được phân track"
+      },
+      "trackModes": {
+        "none": "Không chia track",
+        "admin_assign": "Ban tổ chức phân track",
+        "ranked_preferences": "Đội đăng ký nguyện vọng, Ban tổ chức phân track"
+      },
+      "trackModeHints": {
+        "none": "Tất cả các đội trong vòng làm chung một đề bài.",
+        "admin_assign": "Ban tổ chức phân từng đội đã được duyệt vào một track tại trang xét duyệt.",
+        "ranked_preferences": "Đội trưởng sắp xếp nguyện vọng track, sau đó Ban tổ chức chọn một track trong số đó tại trang xét duyệt."
+      },
+      "admissionKinds": {
+        "none": "Không mở đăng ký (chỉ đi tiếp từ vòng trước)",
+        "open_registration": "Đăng ký trực tiếp",
+        "application": "Nộp hồ sơ xét duyệt",
+        "promotion": "Đi tiếp từ vòng trước"
+      },
+      "admissionKindHints": {
+        "none": "Đội chỉ vào được vòng này khi được chọn đi tiếp từ vòng khác.",
+        "open_registration": "Đội đăng ký trên Dashboard và được xét duyệt tại trang Đội thi.",
+        "application": "Đội nộp hồ sơ trên Dashboard (ví dụ kèm CV) và được xét duyệt tại trang Xét duyệt hồ sơ."
+      },
+      "requirements": {
+        "off": "Không thu thập",
+        "optional": "Không bắt buộc",
+        "required": "Bắt buộc"
+      },
+      "fieldTypes": {
+        "text": "Văn bản ngắn",
+        "textarea": "Văn bản dài",
+        "url": "Đường link",
+        "select": "Danh sách chọn"
+      },
+      "fieldScopes": {
+        "team": "Cả đội",
+        "member": "Từng thành viên"
+      },
+      "errors": {
+        "slug": "Slug dài 1–64 ký tự, chỉ gồm chữ thường, số, dấu chấm hoặc gạch ngang và bắt đầu bằng chữ hoặc số.",
+        "slugExists": "Slug này đã được một vòng khác sử dụng.",
+        "name": "Vui lòng nhập tên bằng cả tiếng Anh và tiếng Việt.",
+        "teamSize": "Số thành viên phải từ 1 đến 10 và số tối đa không được nhỏ hơn số tối thiểu.",
+        "preferenceCount": "Số nguyện vọng mỗi đội phải từ 1 đến 10.",
+        "tracksInUse": "Đã có đội được phân track hoặc gửi nguyện vọng trong vòng này nên không thể đổi cách chia track như vậy.",
+        "form": "Vui lòng kiểm tra lại tùy chọn và câu hỏi bổ sung. Key không được trùng và danh sách chọn cần ít nhất 2 lựa chọn.",
+        "proofMembers": "Số thành viên cần nộp minh chứng không được vượt quá số thành viên tối đa.",
+        "pathInUse": "Đã có đội tham gia qua hình thức này nên không thể đổi hoặc gỡ bỏ.",
+        "attempts": "Số lần nộp phải là số nguyên từ 1 đến 20.",
+        "fileSize": "Nhập số MiB nguyên, hoặc để trống để dùng giới hạn chung.",
+        "fileTypes": "Vui lòng chọn ít nhất một định dạng tệp."
+      }
     }
   },
   "UserMenu": {

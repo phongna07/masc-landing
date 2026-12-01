@@ -1,294 +1,223 @@
-import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { db } from "@masc-landing/db";
 import {
-  members,
-  roundOneMemberCvs,
-  roundOneMembers,
-  roundOneTeams,
-  teams,
+	roundEntries,
+	roundEntryFiles,
+	roundEntryMembers,
+	roundEntryPreferences,
 } from "@masc-landing/db/schema/index";
-import { env } from "@masc-landing/env/server";
 import { TRPCError } from "@trpc/server";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { getAdmissionSettings, requireAdmissionOpen } from "../admission-settings";
 import { freshProtectedProcedure, protectedProcedure, router } from "../index";
 import { getRoundMembership, getRoundMemberships } from "../registration-memberships";
-import { roundSchema } from "../rounds";
 import {
-  awarenessSourcesRequiringDetail,
-  createRoundOneTeamDetailsInputSchema,
-  createTeamInputSchema,
+	registrationInputSchema,
+	type RegistrationFile,
+	validateRegistration,
 } from "../registration-schema";
+import { roundOneCvProofFileInfo } from "../round-one-cv-proof-files";
+import { activeTracks, listPublicRounds, requireRoundConfig, type RoundConfig } from "../round-store";
+import { roundIdSchema } from "../rounds";
 import {
-  getRoundOnePreferenceSettings,
-  requireActiveRoundOnePreferences,
-  ROUND_ONE_PREFERENCE_COUNT,
-} from "../round-one-preferences";
-import {
-  countRoundOneCvProofMembers,
-  MAX_ROUND_ONE_CV_PROOFS_PER_MEMBER,
-  MIN_ROUND_ONE_CV_PROOF_MEMBERS,
-  roundOneCvProofFileInfo,
-} from "../round-one-cv-proof-files";
-import {
-  getUploadLimits,
-  MAX_UPLOAD_LIMIT_BYTES,
-  requireCurrentUploadLimit,
-  requireFileWithinUploadLimit,
-} from "../upload-limits";
+	bestEffortDelete,
+	createDownloadUrl,
+	createUploadUrl,
+	isUniqueViolation,
+	URL_EXPIRY_SECONDS,
+	verifyUpload,
+} from "../storage";
+import { getUploadLimits, MAX_UPLOAD_LIMIT_BYTES, requireFileWithinUploadLimit } from "../upload-limits";
 
-export { createTeamInputSchema } from "../registration-schema";
-
-const URL_EXPIRY_SECONDS = 300;
-const cvFileSchema = z.object({
-  uploadId: z.uuid(),
-  filename: z.string().trim().min(1).max(255),
-  mimeType: z.literal("application/pdf"),
-  fileSize: z.number().int().nonnegative().max(MAX_UPLOAD_LIMIT_BYTES),
-});
-const proofFileSchema = z.object({
-  uploadId: z.uuid(),
-  filename: z.string().trim().min(1).max(255),
-  mimeType: z.string().trim().min(1).max(255),
-  fileSize: z.number().int().nonnegative().max(MAX_UPLOAD_LIMIT_BYTES),
-});
-const preferenceIdsSchema = z.array(z.string().trim().min(1).max(128)).length(ROUND_ONE_PREFERENCE_COUNT);
-const createRoundOneTeamInputSchema = createRoundOneTeamDetailsInputSchema.safeExtend({
-  cvs: z.array(cvFileSchema.extend({
-    proofs: z.array(proofFileSchema).max(MAX_ROUND_ONE_CV_PROOFS_PER_MEMBER),
-  })).length(3),
-  preferenceIds: preferenceIdsSchema,
+const uploadRequestSchema = z.object({
+	round: roundIdSchema,
+	kind: z.enum(["cv", "proof"]),
+	filename: z.string().trim().min(1).max(255),
+	mimeType: z.string().trim().min(1).max(255),
+	fileSize: z.number().int().nonnegative().max(MAX_UPLOAD_LIMIT_BYTES),
 });
 
-const s3 = new S3Client({
-  region: "auto",
-  endpoint: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-  credentials: { accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY },
-});
-
-function isUniqueViolation(error: unknown) {
-  let current = error;
-  for (let depth = 0; depth < 4; depth += 1) {
-    if (typeof current !== "object" || current === null) return false;
-    if ("code" in current && current.code === "23505") return true;
-    current = "cause" in current ? current.cause : null;
-  }
-  return false;
+function requireOpenRegistration(config: RoundConfig) {
+	const path = config.registrationPath;
+	if (!path || config.archivedAt) throw new TRPCError({ code: "FORBIDDEN", message: "ROUND_HAS_NO_REGISTRATION" });
+	if (!config.admissionOpen) throw new TRPCError({ code: "FORBIDDEN", message: "ROUND_ADMISSION_CLOSED" });
+	return path;
 }
 
-function cvObjectKey(userId: string, uploadId: string) {
-  return `round-1-cvs/${userId}/${uploadId}.pdf`;
+/** Resolves the stored MIME type and extension of a registration file, rejecting unsupported files. */
+function registrationFileInfo(file: { kind: "cv" | "proof"; filename: string; mimeType: string }) {
+	if (file.kind === "cv") {
+		if (!file.filename.toLowerCase().endsWith(".pdf") || file.mimeType !== "application/pdf") {
+			throw new TRPCError({ code: "BAD_REQUEST", message: "UNSUPPORTED_FILE" });
+		}
+		return { extension: "pdf", mimeType: "application/pdf" };
+	}
+	const info = roundOneCvProofFileInfo(file.filename, file.mimeType);
+	if (!info || info.mimeType !== file.mimeType) throw new TRPCError({ code: "BAD_REQUEST", message: "UNSUPPORTED_FILE" });
+	return { extension: info.extension, mimeType: info.mimeType };
 }
 
-function proofFileInfo(file: { filename: string; mimeType: string }) {
-  const info = roundOneCvProofFileInfo(file.filename, file.mimeType);
-  if (!info || info.mimeType !== file.mimeType) {
-    throw new TRPCError({ code: "BAD_REQUEST", message: "UNSUPPORTED_FILE" });
-  }
-  return info;
+function registrationFileKey(round: string, userId: string, file: Pick<RegistrationFile, "kind" | "uploadId">, extension: string) {
+	return `round-${round}-${file.kind === "cv" ? "cvs" : "cv-proofs"}/${userId}/${file.uploadId}.${extension}`;
 }
-
-function proofObjectKey(userId: string, uploadId: string, extension: string) {
-  return `round-1-cv-proofs/${userId}/${uploadId}.${extension}`;
-}
-
-function validateCvFilename(filename: string) {
-  if (!filename.toLowerCase().endsWith(".pdf")) {
-    throw new TRPCError({ code: "BAD_REQUEST", message: "UNSUPPORTED_FILE" });
-  }
-}
-
-async function bestEffortDelete(keys: string[]) {
-  await Promise.all(keys.map(async (key) => {
-    try { await s3.send(new DeleteObjectCommand({ Bucket: env.R2_BUCKET, Key: key })); } catch { /* lifecycle cleanup handles abandoned files */ }
-  }));
-}
-
-const createRoundHalfTeam = freshProtectedProcedure.input(createTeamInputSchema).mutation(async ({ ctx, input }) => {
-  await requireAdmissionOpen("0.5");
-  const captainEmail = ctx.session.user.email.trim().toLowerCase();
-  const allEmails = [captainEmail, ...input.teammates.map((member) => member.email)];
-  if (new Set(allEmails).size !== allEmails.length) throw new TRPCError({ code: "BAD_REQUEST", message: "DUPLICATE_EMAILS" });
-  const existingMembers = await db.select({ email: members.email }).from(members)
-    .where(inArray(sql<string>`lower(${members.email})`, allEmails)).limit(1);
-  if (existingMembers.length) throw new TRPCError({ code: "CONFLICT", message: "EMAIL_ALREADY_REGISTERED" });
-  const teamId = crypto.randomUUID();
-  const roster = [{ id: crypto.randomUUID(), teamId, isCaptain: true, fullName: input.captainFullName,
-    email: captainEmail, birthdate: input.captainBirthdate, universityName: input.captainUniversityName },
-    ...input.teammates.map((member) => ({ id: crypto.randomUUID(), teamId, isCaptain: false, ...member }))];
-  try {
-    await db.batch([db.insert(teams).values({ id: teamId, teamName: input.teamName, captainId: ctx.session.user.id,
-      captainPhone: input.captainPhone, awarenessSource: input.awarenessSource,
-      awarenessSourceDetail: awarenessSourcesRequiringDetail.includes(input.awarenessSource) ? input.awarenessSourceDetail : null }),
-    db.insert(members).values(roster)]);
-  } catch (error) {
-    if (isUniqueViolation(error)) throw new TRPCError({ code: "CONFLICT", message: "EMAIL_ALREADY_REGISTERED" });
-    throw error;
-  }
-  return { teamId };
-});
 
 export const registrationRouter = router({
-  settings: protectedProcedure.query(getAdmissionSettings),
-  roundOnePreferenceSettings: protectedProcedure.query(() => getRoundOnePreferenceSettings(true)),
-  memberships: protectedProcedure.query(async ({ ctx }) => {
-    const user = { id: ctx.session.user.id, email: ctx.session.user.email };
-    return getRoundMemberships(user);
-  }),
-  current: protectedProcedure.input(z.object({ round: roundSchema })).query(async ({ ctx, input }) => {
-    const user = { id: ctx.session.user.id, email: ctx.session.user.email };
-    return getRoundMembership(user, input.round);
-  }),
-  createRoundHalfTeam,
-  createTeam: createRoundHalfTeam,
-  createRoundOneCvUploadUrl: freshProtectedProcedure.input(cvFileSchema.omit({ uploadId: true })).mutation(async ({ ctx, input }) => {
-    await requireAdmissionOpen("1"); validateCvFilename(input.filename);
-    await requireCurrentUploadLimit("participantCv", input.fileSize);
-    const uploadId = crypto.randomUUID();
-    const uploadUrl = await getSignedUrl(s3, new PutObjectCommand({ Bucket: env.R2_BUCKET,
-      Key: cvObjectKey(ctx.session.user.id, uploadId), ContentType: input.mimeType, ContentLength: input.fileSize }),
-    { expiresIn: URL_EXPIRY_SECONDS });
-    return { uploadId, uploadUrl, expiresIn: URL_EXPIRY_SECONDS };
-  }),
-  createRoundOneProofUploadUrl: freshProtectedProcedure.input(proofFileSchema.omit({ uploadId: true })).mutation(async ({ ctx, input }) => {
-    await requireAdmissionOpen("1");
-    const info = proofFileInfo(input);
-    await requireCurrentUploadLimit("participantCv", input.fileSize);
-    const uploadId = crypto.randomUUID();
-    const uploadUrl = await getSignedUrl(s3, new PutObjectCommand({
-      Bucket: env.R2_BUCKET,
-      Key: proofObjectKey(ctx.session.user.id, uploadId, info.extension),
-      ContentType: input.mimeType,
-      ContentLength: input.fileSize,
-    }), { expiresIn: URL_EXPIRY_SECONDS });
-    return { uploadId, uploadUrl, expiresIn: URL_EXPIRY_SECONDS };
-  }),
-  createRoundOneTeam: freshProtectedProcedure.input(createRoundOneTeamInputSchema).mutation(async ({ ctx, input }) => {
-    await requireAdmissionOpen("1"); input.cvs.forEach((cv) => validateCvFilename(cv.filename));
-    const cvKeys = input.cvs.map((cv) => cvObjectKey(ctx.session.user.id, cv.uploadId));
-    const proofUploads = input.cvs.flatMap((cv, cvIndex) => cv.proofs.map((proof) => {
-      const info = proofFileInfo(proof);
-      return {
-        cvIndex,
-        input: proof,
-        key: proofObjectKey(ctx.session.user.id, proof.uploadId, info.extension),
-      };
-    }));
-    const keys = [...cvKeys, ...proofUploads.map((proof) => proof.key)];
-    try {
-      if (countRoundOneCvProofMembers(input.cvs.map((cv) => cv.proofs)) < MIN_ROUND_ONE_CV_PROOF_MEMBERS) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "INSUFFICIENT_CV_PROOFS" });
-      }
-      await requireActiveRoundOnePreferences(input.preferenceIds);
-      const limits = await getUploadLimits();
-      input.cvs.forEach((cv) => requireFileWithinUploadLimit(cv.fileSize, limits.participantCv));
-      proofUploads.forEach(({ input: proof }) => requireFileWithinUploadLimit(proof.fileSize, limits.participantCv));
-      const proofUploadIds = proofUploads.map(({ input: proof }) => proof.uploadId);
-      if (new Set(proofUploadIds).size !== proofUploadIds.length) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "DUPLICATE_UPLOADS" });
-      }
-    } catch (error) {
-      await bestEffortDelete(keys);
-      throw error;
-    }
-    const captainEmail = ctx.session.user.email.trim().toLowerCase();
-    const allEmails = [captainEmail, ...input.teammates.map((member) => member.email)];
-    if (new Set(allEmails).size !== allEmails.length) {
-      await bestEffortDelete(keys);
-      throw new TRPCError({ code: "BAD_REQUEST", message: "DUPLICATE_EMAILS" });
-    }
-    const existing = await db.select({ email: roundOneMembers.email }).from(roundOneMembers)
-      .where(inArray(sql<string>`lower(${roundOneMembers.email})`, allEmails)).limit(1);
-    if (existing.length) {
-      await bestEffortDelete(keys);
-      throw new TRPCError({ code: "CONFLICT", message: "EMAIL_ALREADY_REGISTERED" });
-    }
-    try {
-      const uploadedFiles = [
-        ...input.cvs.map((cv, index) => ({ key: cvKeys[index]!, input: cv })),
-        ...proofUploads.map((proof) => ({ key: proof.key, input: proof.input })),
-      ];
-      const objects = await Promise.all(uploadedFiles.map(({ key: Key }) =>
-        s3.send(new HeadObjectCommand({ Bucket: env.R2_BUCKET, Key }))));
-      objects.forEach((object, index) => {
-        const file = uploadedFiles[index]!.input;
-        if (object.ContentLength !== file.fileSize || object.ContentType !== file.mimeType) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "UPLOAD_MISMATCH" });
-        }
-      });
-    } catch (error) {
-      await bestEffortDelete(keys);
-      if (error instanceof TRPCError) throw error;
-      throw new TRPCError({ code: "BAD_REQUEST", message: "UPLOAD_NOT_FOUND" });
-    }
-    const teamId = crypto.randomUUID();
-    const roster = [{ id: crypto.randomUUID(), teamId, isCaptain: true, fullName: input.captainFullName,
-      email: captainEmail, birthdate: input.captainBirthdate, universityName: input.captainUniversityName,
-      phone: input.captainPhone, facebookProfileUrl: input.captainFacebookProfileUrl },
-      ...input.teammates.map((member) => ({ id: crypto.randomUUID(), teamId, isCaptain: false, ...member }))];
-    try {
-      await db.batch([
-        db.insert(roundOneTeams).values({ id: teamId, teamName: input.teamName, captainId: ctx.session.user.id,
-          captainPhone: input.captainPhone, awarenessSource: input.awarenessSource, admissionMethod: "cv_screening",
-          awarenessSourceDetail: awarenessSourcesRequiringDetail.includes(input.awarenessSource) ? input.awarenessSourceDetail : null,
-          preferenceStatus: "submitted", preferences: input.preferenceIds, preferenceSubmittedAt: new Date() }),
-        db.insert(roundOneMembers).values(roster),
-        db.insert(roundOneMemberCvs).values(roster.map((member, index) => ({ memberId: member.id,
-          objectKey: cvKeys[index]!, originalFilename: input.cvs[index]!.filename,
-          mimeType: input.cvs[index]!.mimeType, fileSize: input.cvs[index]!.fileSize,
-          proofFiles: proofUploads.filter((proof) => proof.cvIndex === index).map((proof) => ({
-            id: proof.input.uploadId,
-            objectKey: proof.key,
-            originalFilename: proof.input.filename,
-            mimeType: proof.input.mimeType,
-            fileSize: proof.input.fileSize,
-          })),
-        }))),
-      ]);
-    } catch (error) {
-      await bestEffortDelete(keys);
-      if (isUniqueViolation(error)) throw new TRPCError({ code: "CONFLICT", message: "EMAIL_ALREADY_REGISTERED" });
-      throw error;
-    }
-    return { teamId };
-  }),
-  submitRoundOnePreferences: freshProtectedProcedure.input(z.object({ preferenceIds: preferenceIdsSchema }))
-    .mutation(async ({ ctx, input }) => {
-      const membership = await getRoundMembership({ id: ctx.session.user.id, email: ctx.session.user.email }, "1");
-      if (!membership.registered) throw new TRPCError({ code: "NOT_FOUND", message: "ROUND_ONE_TEAM_NOT_FOUND" });
-      if (membership.role !== "captain") throw new TRPCError({ code: "FORBIDDEN", message: "CAPTAIN_REQUIRED" });
-      if (!("preferenceStatus" in membership.team)) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "ROUND_ONE_TEAM_NOT_FOUND" });
-      }
-      if (membership.team.preferenceStatus !== "not_submitted") {
-        throw new TRPCError({ code: "CONFLICT", message: "PREFERENCES_ALREADY_SUBMITTED" });
-      }
-      await requireActiveRoundOnePreferences(input.preferenceIds);
-      const [updated] = await db.update(roundOneTeams).set({
-        preferences: input.preferenceIds,
-        preferenceStatus: "submitted",
-        preferenceSubmittedAt: new Date(),
-      }).where(and(
-        eq(roundOneTeams.id, membership.team.id),
-        eq(roundOneTeams.captainId, ctx.session.user.id),
-        eq(roundOneTeams.preferenceStatus, "not_submitted"),
-      )).returning({ id: roundOneTeams.id });
-      if (!updated) throw new TRPCError({ code: "CONFLICT", message: "PREFERENCES_ALREADY_SUBMITTED" });
-      return { teamId: updated.id, preferenceStatus: "submitted" as const };
-    }),
-  createRoundOneCvDownloadUrl: freshProtectedProcedure.input(z.object({ memberId: z.string().min(1).max(128) }))
-    .mutation(async ({ ctx, input }) => {
-      const [cv] = await db.select({ objectKey: roundOneMemberCvs.objectKey,
-        filename: roundOneMemberCvs.originalFilename }).from(roundOneMemberCvs)
-        .innerJoin(roundOneMembers, eq(roundOneMemberCvs.memberId, roundOneMembers.id))
-        .innerJoin(roundOneTeams, eq(roundOneMembers.teamId, roundOneTeams.id))
-        .where(and(eq(roundOneMemberCvs.memberId, input.memberId), eq(roundOneTeams.captainId, ctx.session.user.id))).limit(1);
-      if (!cv) throw new TRPCError({ code: "FORBIDDEN", message: "CV_ACCESS_DENIED" });
-      const safeFilename = cv.filename.replace(/[^a-zA-Z0-9._ -]/g, "_");
-      return { downloadUrl: await getSignedUrl(s3, new GetObjectCommand({ Bucket: env.R2_BUCKET, Key: cv.objectKey,
-        ResponseContentDisposition: `attachment; filename="${safeFilename}"` }), { expiresIn: URL_EXPIRY_SECONDS }) };
-    }),
+	rounds: protectedProcedure.query(listPublicRounds),
+	memberships: protectedProcedure.query(({ ctx }) =>
+		getRoundMemberships({ id: ctx.session.user.id, email: ctx.session.user.email })),
+	current: protectedProcedure.input(z.object({ round: roundIdSchema })).query(({ ctx, input }) =>
+		getRoundMembership({ id: ctx.session.user.id, email: ctx.session.user.email }, input.round)),
+
+	createUploadUrl: freshProtectedProcedure.input(uploadRequestSchema).mutation(async ({ ctx, input }) => {
+		const config = await requireRoundConfig(input.round);
+		const path = requireOpenRegistration(config);
+		if (input.kind === "cv" ? !path.form.cv : !path.form.proofs.enabled) {
+			throw new TRPCError({ code: "BAD_REQUEST", message: "FILE_NOT_ACCEPTED" });
+		}
+		const info = registrationFileInfo(input);
+		const limits = await getUploadLimits();
+		requireFileWithinUploadLimit(input.fileSize, limits.participantCv);
+		const uploadId = crypto.randomUUID();
+		const uploadUrl = await createUploadUrl(
+			registrationFileKey(config.id, ctx.session.user.id, { kind: input.kind, uploadId }, info.extension),
+			info.mimeType, input.fileSize);
+		return { uploadId, uploadUrl, expiresIn: URL_EXPIRY_SECONDS };
+	}),
+
+	register: freshProtectedProcedure.input(registrationInputSchema).mutation(async ({ ctx, input }) => {
+		const config = await requireRoundConfig(input.round);
+		const path = requireOpenRegistration(config);
+		const userId = ctx.session.user.id;
+		const files = input.files.map((file) => {
+			const info = registrationFileInfo(file);
+			return { ...file, mimeType: info.mimeType, key: registrationFileKey(config.id, userId, file, info.extension) };
+		});
+		const keys = files.map((file) => file.key);
+		const fail = async (code: "BAD_REQUEST" | "CONFLICT", message: string): Promise<never> => {
+			await bestEffortDelete(keys);
+			throw new TRPCError({ code, message });
+		};
+
+		const result = validateRegistration(input, ctx.session.user.email, {
+			form: path.form,
+			teamSizeMin: config.teamSizeMin,
+			teamSizeMax: config.teamSizeMax,
+			collectPreferences: path.form.preferences && config.trackMode === "ranked_preferences",
+			preferenceCount: config.preferenceCount,
+			activeTrackIds: activeTracks(config).map((track) => track.id),
+		});
+		if (result.issues.length) {
+			const duplicate = result.issues.includes("teammates:DUPLICATE_EMAILS");
+			const proofs = result.issues.includes("proofs:INSUFFICIENT_CV_PROOFS");
+			return fail("BAD_REQUEST", duplicate ? "DUPLICATE_EMAILS" : proofs ? "INSUFFICIENT_CV_PROOFS" : `INVALID_REGISTRATION:${result.issues.slice(0, 5).join(",")}`);
+		}
+
+		const limits = await getUploadLimits();
+		try {
+			files.forEach((file) => requireFileWithinUploadLimit(file.fileSize, limits.participantCv));
+			await Promise.all(files.map((file) => verifyUpload(file.key, file.fileSize, file.mimeType)));
+		} catch (error) {
+			await bestEffortDelete(keys);
+			throw error;
+		}
+
+		const emails = result.roster.map((member) => member.email);
+		const existing = await db.select({ email: roundEntryMembers.email }).from(roundEntryMembers)
+			.where(and(eq(roundEntryMembers.roundId, config.id),
+				inArray(sql<string>`lower(${roundEntryMembers.email})`, emails))).limit(1);
+		if (existing.length) return fail("CONFLICT", "EMAIL_ALREADY_REGISTERED");
+
+		const entryId = crypto.randomUUID();
+		const roster = result.roster.map((member, index) => ({
+			id: crypto.randomUUID(), entryId, roundId: config.id, isCaptain: index === 0, ...member,
+		}));
+		try {
+			await db.batch([
+				db.insert(roundEntries).values({
+					id: entryId,
+					roundId: config.id,
+					admissionPathId: path.id,
+					lineageId: entryId,
+					teamName: input.teamName,
+					captainId: userId,
+					captainPhone: input.captainPhone,
+					status: path.autoApprove ? "approved" : "pending",
+					awarenessSource: result.awarenessSource,
+					awarenessSourceDetail: result.awarenessSourceDetail,
+					preferenceSubmittedAt: result.preferenceIds.length ? new Date() : null,
+					answers: result.teamAnswers,
+				}),
+				db.insert(roundEntryMembers).values(roster),
+				...(files.length ? [db.insert(roundEntryFiles).values(files.map((file) => ({
+					id: file.uploadId,
+					entryId,
+					memberId: roster[file.memberIndex]!.id,
+					kind: file.kind,
+					objectKey: file.key,
+					originalFilename: file.filename,
+					mimeType: file.mimeType,
+					fileSize: file.fileSize,
+				})))] : []),
+				...(result.preferenceIds.length ? [db.insert(roundEntryPreferences).values(result.preferenceIds.map((trackId, index) => ({
+					entryId, roundId: config.id, trackId, rank: index + 1,
+				})))] : []),
+			]);
+		} catch (error) {
+			if (isUniqueViolation(error)) return fail("CONFLICT", "EMAIL_ALREADY_REGISTERED");
+			await bestEffortDelete(keys);
+			throw error;
+		}
+		return { teamId: entryId };
+	}),
+
+	submitPreferences: freshProtectedProcedure.input(z.object({
+		round: roundIdSchema,
+		preferenceIds: z.array(z.string().trim().min(1).max(128)).min(1).max(10),
+	})).mutation(async ({ ctx, input }) => {
+		const config = await requireRoundConfig(input.round);
+		if (config.trackMode !== "ranked_preferences") {
+			throw new TRPCError({ code: "BAD_REQUEST", message: "ROUND_HAS_NO_PREFERENCES" });
+		}
+		const membership = await getRoundMembership({ id: ctx.session.user.id, email: ctx.session.user.email }, config.id);
+		if (!membership.registered) throw new TRPCError({ code: "NOT_FOUND", message: "TEAM_NOT_FOUND" });
+		if (membership.role !== "captain") throw new TRPCError({ code: "FORBIDDEN", message: "CAPTAIN_REQUIRED" });
+		if (membership.team.preferenceStatus !== "not_submitted") {
+			throw new TRPCError({ code: "CONFLICT", message: "PREFERENCES_ALREADY_SUBMITTED" });
+		}
+		const active = new Set(activeTracks(config).map((track) => track.id));
+		if (input.preferenceIds.length !== config.preferenceCount
+			|| new Set(input.preferenceIds).size !== input.preferenceIds.length) {
+			throw new TRPCError({ code: "BAD_REQUEST", message: "INVALID_PREFERENCES" });
+		}
+		if (input.preferenceIds.some((id) => !active.has(id))) {
+			throw new TRPCError({ code: "BAD_REQUEST", message: "INACTIVE_PREFERENCE" });
+		}
+		const [claimed] = await db.update(roundEntries).set({ preferenceSubmittedAt: new Date(), updatedAt: new Date() })
+			.where(and(eq(roundEntries.id, membership.team.id), eq(roundEntries.captainId, ctx.session.user.id),
+				isNull(roundEntries.preferenceSubmittedAt), isNull(roundEntries.trackId)))
+			.returning({ id: roundEntries.id });
+		if (!claimed) throw new TRPCError({ code: "CONFLICT", message: "PREFERENCES_ALREADY_SUBMITTED" });
+		try {
+			await db.insert(roundEntryPreferences).values(input.preferenceIds.map((trackId, index) => ({
+				entryId: membership.team.id, roundId: config.id, trackId, rank: index + 1,
+			})));
+		} catch (error) {
+			await db.update(roundEntries).set({ preferenceSubmittedAt: null })
+				.where(and(eq(roundEntries.id, membership.team.id), isNull(roundEntries.trackId)));
+			if (isUniqueViolation(error)) throw new TRPCError({ code: "CONFLICT", message: "PREFERENCES_ALREADY_SUBMITTED" });
+			throw error;
+		}
+		return { teamId: membership.team.id, preferenceStatus: "submitted" as const };
+	}),
+
+	createMemberCvDownloadUrl: freshProtectedProcedure.input(z.object({ memberId: z.string().min(1).max(128) }))
+		.mutation(async ({ ctx, input }) => {
+			const [file] = await db.select({ objectKey: roundEntryFiles.objectKey, filename: roundEntryFiles.originalFilename })
+				.from(roundEntryFiles)
+				.innerJoin(roundEntries, eq(roundEntryFiles.entryId, roundEntries.id))
+				.where(and(eq(roundEntryFiles.memberId, input.memberId), eq(roundEntryFiles.kind, "cv"),
+					eq(roundEntries.captainId, ctx.session.user.id))).limit(1);
+			if (!file) throw new TRPCError({ code: "FORBIDDEN", message: "CV_ACCESS_DENIED" });
+			return { downloadUrl: await createDownloadUrl(file.objectKey, file.filename) };
+		}),
 });

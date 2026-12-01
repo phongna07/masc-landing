@@ -2,13 +2,12 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { MAX_PROBLEM_STATEMENT_FILE_SIZE } from "./round-one-problem-statements";
-import type { RoundId } from "./rounds";
+import { roundIdSchema, type RoundId } from "./rounds";
 import { resolveSubmissionAvailability } from "./submission-availability-policy";
 
-export const problemStatementRoundSchema = z.enum(["2", "3", "4", "5"]);
-export type ProblemStatementRound = z.infer<typeof problemStatementRoundSchema>;
 export const problemStatementFileSchema = z.object({
-	round: problemStatementRoundSchema,
+	round: roundIdSchema,
+	trackId: z.string().trim().min(1).max(128).nullable().default(null),
 	filename: z.string().trim().min(1).max(255).refine((name) => name.toLowerCase().endsWith(".pdf"), "UNSUPPORTED_FILE"),
 	mimeType: z.literal("application/pdf"),
 	fileSize: z.number().int().positive().max(MAX_PROBLEM_STATEMENT_FILE_SIZE),
@@ -17,28 +16,34 @@ export const problemStatementFileSchema = z.object({
 type ProblemStatementMembership = {
 	registered: boolean;
 	round: RoundId;
-	team?: { status: "pending" | "approved" | "rejected"; preferenceStatus?: string; assignedTrack?: { isSubmissionOpen: boolean } | null };
+	team?: { status: "pending" | "approved" | "rejected"; assignedTrack?: { isSubmissionOpen: boolean } | null };
 };
 
-export function isAdmittedToProblemStatementRound(round: RoundId, membership: ProblemStatementMembership) {
-	return round !== "0.5" && membership.round === round && membership.registered
+/** Approved teams of the round may read its documents; track documents also need an assigned track. */
+export function isAdmittedToProblemStatementRound(round: RoundId, membership: ProblemStatementMembership,
+	options: { requiresTrack?: boolean } = {}) {
+	return membership.round === round && membership.registered
 		&& membership.team?.status === "approved"
-		&& (round !== "1" || (membership.team.preferenceStatus === "assigned" && membership.team.assignedTrack != null));
+		&& (!options.requiresTrack || membership.team.assignedTrack != null);
 }
 
+/** Reminds approved teams once statements are published and at least one deliverable is accepting their uploads. */
 export function shouldShowProblemStatementReminder(input: {
 	round: RoundId;
 	membership: ProblemStatementMembership;
 	isPublished: boolean;
 	isSubmissionOpen: boolean;
+	deliverables: { isOpen: boolean; requiresTrack: boolean }[];
 }) {
-	return input.isPublished && isAdmittedToProblemStatementRound(input.round, input.membership)
-		&& resolveSubmissionAvailability({
-			round: input.round,
-			roundOpen: input.isSubmissionOpen,
-			roundOneTrackAssigned: input.membership.team?.preferenceStatus === "assigned" && input.membership.team.assignedTrack != null,
-			roundOneTrackOpen: input.membership.team?.assignedTrack?.isSubmissionOpen,
-		}).isOpen;
+	if (!input.isPublished || !isAdmittedToProblemStatementRound(input.round, input.membership)) return false;
+	const track = input.membership.team?.assignedTrack;
+	return input.deliverables.some((deliverable) => resolveSubmissionAvailability({
+		roundOpen: input.isSubmissionOpen,
+		deliverableOpen: deliverable.isOpen,
+		requiresTrack: deliverable.requiresTrack,
+		trackAssigned: track != null,
+		trackOpen: track?.isSubmissionOpen,
+	}).isOpen);
 }
 
 // Keep the previous PDF available until the verified replacement is persisted.

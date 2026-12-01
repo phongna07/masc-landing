@@ -1,7 +1,7 @@
 "use client";
 
 import { canAccessAdminArea, type AdminArea, type AdminRole } from "@masc-landing/api/admin-roles";
-import { ClipboardCheckIcon, FileTextIcon, HistoryIcon, LayoutDashboardIcon, MailIcon, MegaphoneIcon, MenuIcon, UsersIcon, XIcon } from "lucide-react";
+import { ClipboardCheckIcon, FileTextIcon, HistoryIcon, LayersIcon, LayoutDashboardIcon, MailIcon, MegaphoneIcon, MenuIcon, UsersIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
 import { useTranslations } from "next-intl";
@@ -14,12 +14,13 @@ import UserMenu from "@/components/user-menu";
 
 const items = [
   { href: "/admin", key: "overview", area: "overview", icon: LayoutDashboardIcon },
+  { href: "/admin/rounds", key: "rounds", area: "roundConfig", icon: LayersIcon },
   { href: "/admin/announcements", key: "announcements", area: "announcements", icon: MegaphoneIcon },
   { href: "/admin/manage-admins", key: "manageAdmins", area: "manageAdmins", icon: UsersIcon },
   { href: "/admin/users", key: "users", area: "users", icon: UsersIcon },
   { href: "/admin/activity-log", key: "activityLogs", area: "activityLogs", icon: HistoryIcon },
   { href: "/admin/teams", key: "teams", area: "teams", icon: UsersIcon },
-  { href: "/admin/cv-screening-round-1", key: "roundOneCvScreening", area: "roundOneCvScreening", icon: ClipboardCheckIcon },
+  { href: "/admin/screening", key: "screening", area: "screening", icon: ClipboardCheckIcon },
   { href: "/admin/mail", key: "mail", area: "mail", icon: MailIcon },
   { href: "/admin/tickets", key: "tickets", area: "tickets", icon: FileTextIcon },
   { href: "/admin/sales-log", key: "salesLog", area: "salesLog", icon: FileTextIcon },

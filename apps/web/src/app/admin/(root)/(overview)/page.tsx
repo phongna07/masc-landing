@@ -1,69 +1,53 @@
 "use client";
 
+import type { RoundFlag } from "@masc-landing/api/rounds";
 import type { UploadLimitKind } from "@masc-landing/api/upload-limits";
 import { MAX_UPLOAD_LIMIT_BYTES, MEBIBYTE } from "@masc-landing/api/upload-limit-validation";
 import { MAX_PROBLEM_STATEMENT_FILE_SIZE } from "@masc-landing/api/round-one-problem-statements";
 import { Button } from "@masc-landing/ui/components/button";
 import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger } from "@masc-landing/ui/components/accordion";
-import { roundIds } from "@masc-landing/api/rounds";
 import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
 import { ConfirmationDialog } from "@masc-landing/ui/components/confirmation-dialog";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@masc-landing/ui/components/dialog";
 import { Input } from "@masc-landing/ui/components/input";
 import { Label } from "@masc-landing/ui/components/label";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, DownloadIcon, FileTextIcon, PencilIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import { localize } from "@masc-landing/api/rounds";
 
 import FileInput from "@/components/file-input";
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { trpc } from "@/utils/trpc";
 
-import { AdminError, AdminHeading, AdminLoading } from "../../admin-state";
+import { AdminEmpty, AdminError, AdminHeading, AdminLoading } from "../../admin-state";
 import RichTextEditor from "../../mail/rich-text-editor";
+import type { AdminRound } from "../../use-round-options";
 import CountdownSettingsSection from "./countdown-settings-section";
 import RoundProblemStatementsSection from "./round-problem-statements-section";
 
 const MAX_UPLOAD_LIMIT_MIB = MAX_UPLOAD_LIMIT_BYTES / MEBIBYTE;
 
+type FlagCopy = {
+	description: string;
+	on: string;
+	off: string;
+	turnOn: string;
+	turnOff: string;
+	invert?: boolean;
+};
+
 export default function AdminPage() {
 	const t = useTranslations("Admin");
-	const roundLabel = useRoundLabel();
-	const dashboardTabSettings = useQuery(trpc.admin.getDashboardTabSettings.queryOptions());
-	const roundEndSettings = useQuery(trpc.admin.getRoundEndSettings.queryOptions());
-	const settings = useQuery(trpc.admin.getSubmissionSettings.queryOptions());
-	const trackSubmissionSettings = useQuery(trpc.admin.getRoundOnePreferenceSettings.queryOptions());
-	const admissionSettings = useQuery(trpc.admin.getAdmissionSettings.queryOptions());
+	const rounds = useQuery(trpc.admin.listRounds.queryOptions());
 	const uploadLimits = useQuery(trpc.admin.getUploadLimits.queryOptions());
-	const updateDashboardTab = useMutation(trpc.admin.setDashboardTabVisible.mutationOptions({
-		onSuccess: async () => { await dashboardTabSettings.refetch(); toast.success(t("overview.visibilitySuccess")); },
-		onError: () => toast.error(t("overview.visibilityError")),
-	}));
-	const updateRoundEnded = useMutation(trpc.admin.setRoundEnded.mutationOptions({
-		onSuccess: async () => { await roundEndSettings.refetch(); toast.success(t("overview.roundEndSuccess")); },
-		onError: () => toast.error(t("overview.roundEndError")),
-	}));
-	const update = useMutation(trpc.admin.setRoundSubmissionOpen.mutationOptions({
-		onSuccess: async (data) => {
-			settings.refetch();
-			toast.success(t("overview.success"));
-			return data;
-		},
-		onError: () => toast.error(t("overview.error")),
-	}));
-	const updateAdmission = useMutation(trpc.admin.setRoundAdmissionOpen.mutationOptions({
-		onSuccess: async () => { await admissionSettings.refetch(); toast.success(t("overview.admissionSuccess")); },
-		onError: () => toast.error(t("overview.admissionError")),
-	}));
-	const updateTrackSubmission = useMutation(trpc.admin.setRoundOneTrackSubmissionOpen.mutationOptions({
-		onSuccess: async () => {
-			await trackSubmissionSettings.refetch();
-			toast.success(t("overview.trackSubmissions.success"));
-		},
-		onError: () => toast.error(t("overview.trackSubmissions.error")),
-	}));
+	const roundList = rounds.data ?? [];
+	const roundsState = rounds.isPending ? <AdminLoading /> : rounds.isError
+		? <AdminError title={t("errors.loadTitle")} description={t("overview.loadError")} retry={() => rounds.refetch()} retryLabel={t("actions.retry")} />
+		: roundList.length === 0 ? <AdminEmpty title={t("rounds.emptyTitle")} description={t("rounds.emptyDescription")} /> : null;
+	const refresh = () => rounds.refetch();
 
 	return <>
 		<AdminHeading eyebrow={t("eyebrow")} title={t("overview.title")} description={t("overview.description")} />
@@ -73,70 +57,20 @@ export default function AdminPage() {
 				<section className="admin-setting-section" aria-labelledby="admission-settings-title">
 					<div className="admin-setting-section-heading"><h3 id="admission-settings-title">{t("overview.admissionSectionTitle")}</h3>
 						<p>{t("overview.admissionSectionDescription")}</p></div>
-					{admissionSettings.isPending ? <AdminLoading /> : admissionSettings.isError ?
-						<AdminError title={t("errors.loadTitle")} description={t("overview.admissionLoadError")} retry={() => admissionSettings.refetch()} retryLabel={t("actions.retry")} /> :
-						<div className="admin-round-settings">{(["0.5", "1"] as const).map((round) => { const displayRound = roundLabel(round); const isOpen = admissionSettings.data[round]; return <Card className="admin-round-setting" key={round}>
-							<CardHeader><div><CardTitle>{t("overview.roundTitle", { roundLabel: displayRound })}</CardTitle><p>{t("overview.admissionRoundDescription", { roundLabel: displayRound })}</p></div>
-								<span className={isOpen ? "is-open" : "is-closed"}>{t(isOpen ? "overview.open" : "overview.closed")}</span></CardHeader>
-							<CardContent><Button role="switch" aria-checked={isOpen} disabled={updateAdmission.isPending}
-								onClick={() => updateAdmission.mutate({ round, isOpen: !isOpen })}>{t(isOpen ? "overview.closeAdmission" : "overview.openAdmission")}</Button></CardContent>
-						</Card>; })}</div>}
+					{roundsState ?? <RoundFlagCards rounds={roundList.filter((round) => round.registrationKind !== null)} flag="admissionOpen"
+						onChanged={refresh} copy={(roundLabel) => ({
+							description: t("overview.admissionRoundDescription", { roundLabel }),
+							on: t("overview.open"), off: t("overview.closed"),
+							turnOn: t("overview.openAdmission"), turnOff: t("overview.closeAdmission"),
+						})} />}
 				</section>
 				<section className="admin-setting-section" aria-labelledby="submission-settings-title">
 					<div className="admin-setting-section-heading">
 						<h3 id="submission-settings-title">{t("overview.submissionSectionTitle")}</h3>
 						<p>{t("overview.submissionSectionDescription")}</p>
 					</div>
-					{settings.isPending ? <AdminLoading /> : settings.isError ? (
-						<AdminError title={t("errors.loadTitle")} description={t("overview.loadError")} retry={() => settings.refetch()} retryLabel={t("actions.retry")} />
-					) : <div className="admin-round-settings">
-						{roundIds.map((round) => {
-							const displayRound = roundLabel(round);
-							const isOpen = settings.data[round];
-							const isUpdating = update.isPending && update.variables?.round === round;
-							return <Card className={`admin-round-setting${round === "1" ? " admin-round-one-submission-setting" : ""}`} key={round}>
-								<CardHeader><div><CardTitle>{t("overview.roundTitle", { roundLabel: displayRound })}</CardTitle><p>{t("overview.roundDescription", { roundLabel: displayRound })}</p></div>
-									<span className={isOpen ? "is-open" : "is-closed"}>{t(isOpen ? "overview.open" : "overview.closed")}</span>
-								</CardHeader>
-								<CardContent className={round === "1" ? "admin-round-one-submission-content" : undefined}>
-									<Button variant={isOpen ? "default" : "outline"} role="switch" aria-checked={isOpen}
-									disabled={update.isPending} onClick={() => update.mutate({ round, isOpen: !isOpen })}
-									>{isUpdating ? t("overview.updating") : t(isOpen ? "overview.closeAction" : "overview.openAction")}</Button>
-									{round === "1" && <div className="admin-track-submission-settings">
-										<div className="admin-track-submission-heading"><strong>{t("overview.trackSubmissions.title")}</strong>
-											<p>{t("overview.trackSubmissions.description")}</p></div>
-										{!isOpen && <p className="admin-track-submission-master-note">
-											{t("overview.trackSubmissions.masterClosed")}
-										</p>}
-										{trackSubmissionSettings.isPending ? <p className="admin-track-submission-message">{t("actions.loading")}</p>
-											: trackSubmissionSettings.isError ? <div className="admin-track-submission-message admin-track-submission-error">
-												<p>{t("overview.trackSubmissions.loadError")}</p>
-												<Button type="button" size="sm" variant="outline" onClick={() => trackSubmissionSettings.refetch()}>
-													{t("actions.retry")}
-												</Button>
-											</div> : <div className="admin-track-submission-list">
-												{trackSubmissionSettings.data.map((track) => {
-													const isTrackUpdating = updateTrackSubmission.isPending
-														&& updateTrackSubmission.variables?.trackId === track.id;
-													return <div className="admin-track-submission-row" key={track.id}>
-														<div><strong>{track.name}</strong><span>{t(track.isActive
-															? "overview.trackSubmissions.active" : "overview.trackSubmissions.inactive")}</span></div>
-														<span className={track.isSubmissionOpen ? "is-open" : "is-closed"}>{t(track.isSubmissionOpen
-															? "overview.trackSubmissions.configuredOpen" : "overview.trackSubmissions.configuredClosed")}</span>
-														<Button type="button" size="sm" variant={track.isSubmissionOpen ? "default" : "outline"}
-															role="switch" aria-checked={track.isSubmissionOpen} disabled={updateTrackSubmission.isPending}
-															onClick={() => updateTrackSubmission.mutate({ trackId: track.id, isOpen: !track.isSubmissionOpen })}>
-															{isTrackUpdating ? t("overview.updating") : t(track.isSubmissionOpen
-																? "overview.trackSubmissions.closeAction" : "overview.trackSubmissions.openAction")}
-														</Button>
-													</div>;
-												})}
-											</div>}
-									</div>}
-								</CardContent>
-							</Card>;
-						})}
-					</div>}
+					{roundsState ?? <div className="admin-round-settings">{roundList.map((round) =>
+						<SubmissionSettingCard key={round.id} round={round} onChanged={refresh} />)}</div>}
 				</section>
 				<section className="admin-setting-section" aria-labelledby="upload-limit-settings-title">
 					<div className="admin-setting-section-heading"><h3 id="upload-limit-settings-title">{t("overview.uploadLimits.title")}</h3>
@@ -153,51 +87,131 @@ export default function AdminPage() {
 			</SettingsGroup>
 			<SettingsGroup value="content" title={t("overview.groups.content.title")}
 				description={t("overview.groups.content.description")}>
-				<PreferenceSettingsSection />
-				<RoundProblemStatementsSection />
+				{roundsState ?? <>
+					{roundList.filter((round) => round.trackMode !== "none").map((round) => <TrackSettingsSection key={round.id} round={round} />)}
+					<RoundProblemStatementsSection rounds={roundList} onPublicationChanged={refresh} />
+				</>}
 			</SettingsGroup>
 			<SettingsGroup value="display" title={t("overview.groups.display.title")}
 				description={t("overview.groups.display.description")}>
 				<section className="admin-setting-section" aria-labelledby="dashboard-visibility-settings-title">
 					<div className="admin-setting-section-heading"><h3 id="dashboard-visibility-settings-title">{t("overview.visibilitySectionTitle")}</h3>
 						<p>{t("overview.visibilitySectionDescription")}</p></div>
-					{dashboardTabSettings.isPending ? <AdminLoading /> : dashboardTabSettings.isError ?
-						<AdminError title={t("errors.loadTitle")} description={t("overview.visibilityLoadError")} retry={() => dashboardTabSettings.refetch()} retryLabel={t("actions.retry")} /> :
-						<div className="admin-round-settings">{roundIds.map((round) => {
-							const displayRound = roundLabel(round);
-							const isVisible = dashboardTabSettings.data[round];
-							const isUpdating = updateDashboardTab.isPending && updateDashboardTab.variables?.round === round;
-							return <Card className="admin-round-setting" key={round}>
-								<CardHeader><div><CardTitle>{t("overview.roundTitle", { roundLabel: displayRound })}</CardTitle><p>{t("overview.visibilityRoundDescription", { roundLabel: displayRound })}</p></div>
-									<span className={isVisible ? "is-open" : "is-closed"}>{t(isVisible ? "overview.visible" : "overview.hidden")}</span></CardHeader>
-								<CardContent><Button variant={isVisible ? "default" : "outline"} role="switch" aria-checked={isVisible}
-									disabled={updateDashboardTab.isPending} onClick={() => updateDashboardTab.mutate({ round, isVisible: !isVisible })}
-								>{isUpdating ? t("overview.updating") : t(isVisible ? "overview.hideAction" : "overview.showAction")}</Button></CardContent>
-							</Card>;
-						})}</div>}
+					{roundsState ?? <RoundFlagCards rounds={roundList} flag="dashboardVisible" onChanged={refresh} copy={(roundLabel) => ({
+						description: t("overview.visibilityRoundDescription", { roundLabel }),
+						on: t("overview.visible"), off: t("overview.hidden"),
+						turnOn: t("overview.showAction"), turnOff: t("overview.hideAction"),
+					})} />}
 				</section>
 				<section className="admin-setting-section" aria-labelledby="round-end-settings-title">
 					<div className="admin-setting-section-heading"><h3 id="round-end-settings-title">{t("overview.roundEndSectionTitle")}</h3>
 						<p>{t("overview.roundEndSectionDescription")}</p></div>
-					{roundEndSettings.isPending ? <AdminLoading /> : roundEndSettings.isError ?
-						<AdminError title={t("errors.loadTitle")} description={t("overview.roundEndLoadError")} retry={() => roundEndSettings.refetch()} retryLabel={t("actions.retry")} /> :
-						<div className="admin-round-settings">{roundIds.map((round) => {
-							const displayRound = roundLabel(round);
-							const isEnded = roundEndSettings.data[round];
-							const isUpdating = updateRoundEnded.isPending && updateRoundEnded.variables?.round === round;
-							return <Card className="admin-round-setting" key={round}>
-								<CardHeader><div><CardTitle>{t("overview.roundTitle", { roundLabel: displayRound })}</CardTitle><p>{t("overview.roundEndRoundDescription", { roundLabel: displayRound })}</p></div>
-									<span className={isEnded ? "is-closed" : "is-open"}>{t(isEnded ? "overview.ended" : "overview.notEnded")}</span></CardHeader>
-								<CardContent><Button variant={isEnded ? "default" : "outline"} role="switch" aria-checked={isEnded}
-									disabled={updateRoundEnded.isPending} onClick={() => updateRoundEnded.mutate({ round, isEnded: !isEnded })}
-								>{isUpdating ? t("overview.updating") : t(isEnded ? "overview.markNotEnded" : "overview.markEnded")}</Button></CardContent>
-							</Card>;
-						})}</div>}
+					{roundsState ?? <RoundFlagCards rounds={roundList} flag="isEnded" onChanged={refresh} copy={(roundLabel) => ({
+						description: t("overview.roundEndRoundDescription", { roundLabel }),
+						on: t("overview.ended"), off: t("overview.notEnded"),
+						turnOn: t("overview.markEnded"), turnOff: t("overview.markNotEnded"), invert: true,
+					})} />}
 				</section>
 				<CountdownSettingsSection />
 			</SettingsGroup>
 		</Accordion>
 	</>;
+}
+
+function useRoundFlagMutation(onChanged: () => Promise<unknown>) {
+	const t = useTranslations("Admin");
+	return useMutation(trpc.admin.setRoundFlag.mutationOptions({
+		onSuccess: async () => { await onChanged(); toast.success(t("overview.success")); },
+		onError: () => toast.error(t("overview.error")),
+	}));
+}
+
+/** One switch card per round for a boolean round flag. */
+function RoundFlagCards({ rounds, flag, copy, onChanged }: {
+	rounds: AdminRound[];
+	flag: RoundFlag;
+	copy: (roundLabel: string) => FlagCopy;
+	onChanged: () => Promise<unknown>;
+}) {
+	const t = useTranslations("Admin");
+	const roundLabel = useRoundLabel();
+	const update = useRoundFlagMutation(onChanged);
+	if (rounds.length === 0) return <p className="field-hint">{t("overview.noApplicableRounds")}</p>;
+	return <div className="admin-round-settings">{rounds.map((round) => {
+		const label = roundLabel(round.id);
+		const text = copy(label);
+		const value = round[flag];
+		const isUpdating = update.isPending && update.variables?.round === round.id && update.variables.flag === flag;
+		const positive = text.invert ? !value : value;
+		return <Card className="admin-round-setting" key={round.id}>
+			<CardHeader><div><CardTitle>{t("overview.roundTitle", { roundLabel: label })}</CardTitle><p>{text.description}</p></div>
+				<span className={positive ? "is-open" : "is-closed"}>{value ? text.on : text.off}</span></CardHeader>
+			<CardContent><Button variant={value ? "default" : "outline"} role="switch" aria-checked={value}
+				disabled={update.isPending} onClick={() => update.mutate({ round: round.id, flag, value: !value })}
+			>{isUpdating ? t("overview.updating") : value ? text.turnOff : text.turnOn}</Button></CardContent>
+		</Card>;
+	})}</div>;
+}
+
+function SubmissionSettingCard({ round, onChanged }: { round: AdminRound; onChanged: () => Promise<unknown> }) {
+	const t = useTranslations("Admin");
+	const locale = useLocale();
+	const displayRound = useRoundLabel()(round.id);
+	const update = useRoundFlagMutation(onChanged);
+	const updateDeliverable = useMutation(trpc.admin.setDeliverableOpen.mutationOptions({
+		onSuccess: async () => { await onChanged(); toast.success(t("overview.success")); },
+		onError: () => toast.error(t("overview.error")),
+	}));
+	const updateTrack = useMutation(trpc.admin.updateTrack.mutationOptions({
+		onSuccess: async () => { await onChanged(); toast.success(t("overview.trackSubmissions.success")); },
+		onError: () => toast.error(t("overview.trackSubmissions.error")),
+	}));
+	const isOpen = round.submissionOpen;
+	const deliverables = round.deliverables.filter((deliverable) => !deliverable.archivedAt);
+	const needsTracks = deliverables.some((deliverable) => deliverable.requiresTrack);
+	return <Card className={`admin-round-setting${needsTracks || deliverables.length > 1 ? " admin-round-one-submission-setting" : ""}`}>
+		<CardHeader><div><CardTitle>{t("overview.roundTitle", { roundLabel: displayRound })}</CardTitle><p>{t("overview.roundDescription", { roundLabel: displayRound })}</p></div>
+			<span className={isOpen ? "is-open" : "is-closed"}>{t(isOpen ? "overview.open" : "overview.closed")}</span>
+		</CardHeader>
+		<CardContent className={needsTracks || deliverables.length > 1 ? "admin-round-one-submission-content" : undefined}>
+			<Button variant={isOpen ? "default" : "outline"} role="switch" aria-checked={isOpen}
+				disabled={update.isPending} onClick={() => update.mutate({ round: round.id, flag: "submissionOpen", value: !isOpen })}
+			>{update.isPending ? t("overview.updating") : t(isOpen ? "overview.closeAction" : "overview.openAction")}</Button>
+			{deliverables.length > 1 && <div className="admin-track-submission-settings">
+				<div className="admin-track-submission-heading"><strong>{t("overview.deliverables.title")}</strong>
+					<p>{t("overview.deliverables.description")}</p></div>
+				<div className="admin-track-submission-list">{deliverables.map((deliverable) => <div className="admin-track-submission-row" key={deliverable.id}>
+					<div><strong>{localize(deliverable.name, locale)}</strong><span>{deliverable.acceptedFileTypes.join(", ").toUpperCase()}</span></div>
+					<span className={deliverable.isOpen ? "is-open" : "is-closed"}>{t(deliverable.isOpen ? "overview.open" : "overview.closed")}</span>
+					<Button type="button" size="sm" variant={deliverable.isOpen ? "default" : "outline"} role="switch" aria-checked={deliverable.isOpen}
+						disabled={updateDeliverable.isPending} onClick={() => updateDeliverable.mutate({ deliverableId: deliverable.id, isOpen: !deliverable.isOpen })}>
+						{t(deliverable.isOpen ? "overview.closeAction" : "overview.openAction")}</Button>
+				</div>)}</div>
+			</div>}
+			{needsTracks && <div className="admin-track-submission-settings">
+				<div className="admin-track-submission-heading"><strong>{t("overview.trackSubmissions.title")}</strong>
+					<p>{t("overview.trackSubmissions.description")}</p></div>
+				{!isOpen && <p className="admin-track-submission-master-note">{t("overview.trackSubmissions.masterClosed")}</p>}
+				<div className="admin-track-submission-list">
+					{round.tracks.map((track) => {
+						const isTrackUpdating = updateTrack.isPending && updateTrack.variables?.id === track.id;
+						return <div className="admin-track-submission-row" key={track.id}>
+							<div><strong>{track.name}</strong><span>{t(track.isActive
+								? "overview.trackSubmissions.active" : "overview.trackSubmissions.inactive")}</span></div>
+							<span className={track.submissionOpen ? "is-open" : "is-closed"}>{t(track.submissionOpen
+								? "overview.trackSubmissions.configuredOpen" : "overview.trackSubmissions.configuredClosed")}</span>
+							<Button type="button" size="sm" variant={track.submissionOpen ? "default" : "outline"}
+								role="switch" aria-checked={track.submissionOpen} disabled={updateTrack.isPending}
+								onClick={() => updateTrack.mutate({ id: track.id, submissionOpen: !track.submissionOpen })}>
+								{isTrackUpdating ? t("overview.updating") : t(track.submissionOpen
+									? "overview.trackSubmissions.closeAction" : "overview.trackSubmissions.openAction")}
+							</Button>
+						</div>;
+					})}
+				</div>
+			</div>}
+		</CardContent>
+	</Card>;
 }
 
 function SettingsGroup({ value, title, description, children }: {
@@ -222,74 +236,55 @@ function SettingsGroup({ value, title, description, children }: {
 	</AccordionItem>;
 }
 
-function PreferenceSettingsSection() {
+function TrackSettingsSection({ round }: { round: AdminRound }) {
 	const t = useTranslations("Admin");
-	const settings = useQuery(trpc.admin.getRoundOnePreferenceSettings.queryOptions());
-	const publicationSettings = useQuery(trpc.admin.getProblemStatementPublicationSettings.queryOptions());
+	const roundLabel = useRoundLabel()(round.id);
+	const tracks = useQuery(trpc.admin.listTracks.queryOptions({ round: round.id }));
+	const documents = useQuery(trpc.roundProblemStatement.adminList.queryOptions({ round: round.id }));
 	const [newName, setNewName] = useState("");
-	const create = useMutation(trpc.admin.createRoundOnePreferenceSetting.mutationOptions({
-		onSuccess: async () => { setNewName(""); await settings.refetch(); toast.success(t("overview.preferences.success")); },
+	const refresh = async () => { await Promise.all([tracks.refetch(), documents.refetch()]); };
+	const create = useMutation(trpc.admin.createTrack.mutationOptions({
+		onSuccess: async () => { setNewName(""); await refresh(); toast.success(t("overview.preferences.success")); },
 		onError: () => toast.error(t("overview.preferences.error")),
 	}));
-	const update = useMutation(trpc.admin.updateRoundOnePreferenceSetting.mutationOptions({
-		onSuccess: async () => { await settings.refetch(); toast.success(t("overview.preferences.success")); },
-		onError: () => toast.error(t("overview.preferences.error")),
+	const update = useMutation(trpc.admin.updateTrack.mutationOptions({
+		onSuccess: async () => { await refresh(); toast.success(t("overview.preferences.success")); },
+		onError: (error) => toast.error(error.message === "NOT_ENOUGH_ACTIVE_TRACKS"
+			? t("overview.preferences.minimumActive", { count: round.preferenceCount }) : t("overview.preferences.error")),
 	}));
-	const updatePublication = useMutation(trpc.admin.setProblemStatementPublished.mutationOptions({
-		onSuccess: async () => {
-			await publicationSettings.refetch();
-			toast.success(t("overview.preferences.publication.success"));
-		},
-		onError: () => toast.error(t("overview.preferences.publication.error")),
-	}));
-	const reorder = useMutation(trpc.admin.reorderRoundOnePreferenceSettings.mutationOptions({
-		onSuccess: async () => { await settings.refetch(); toast.success(t("overview.preferences.success")); },
+	const reorder = useMutation(trpc.admin.reorderTracks.mutationOptions({
+		onSuccess: async () => { await refresh(); toast.success(t("overview.preferences.success")); },
 		onError: () => toast.error(t("overview.preferences.error")),
 	}));
 	const move = (index: number, direction: -1 | 1) => {
-		if (!settings.data) return;
+		if (!tracks.data) return;
 		const target = index + direction;
-		if (target < 0 || target >= settings.data.length) return;
-		const orderedIds = settings.data.map((setting) => setting.id);
+		if (target < 0 || target >= tracks.data.length) return;
+		const orderedIds = tracks.data.map((track) => track.id);
 		[orderedIds[index], orderedIds[target]] = [orderedIds[target]!, orderedIds[index]!];
-		reorder.mutate({ orderedIds });
+		reorder.mutate({ round: round.id, orderedIds });
 	};
 	const add = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		const name = newName.trim();
-		if (name) create.mutate({ name });
+		if (name) create.mutate({ round: round.id, name });
 	};
-	return <section className="admin-setting-section" aria-labelledby="preference-settings-title">
-		<div className="admin-setting-section-heading"><h3 id="preference-settings-title">{t("overview.preferences.title")}</h3>
-			<p>{t("overview.preferences.description")}</p></div>
-		{publicationSettings.isPending ? <AdminLoading /> : publicationSettings.isError ?
-			<AdminError title={t("errors.loadTitle")} description={t("overview.preferences.publication.loadError")}
-				retry={() => publicationSettings.refetch()} retryLabel={t("actions.retry")} /> :
-			<Card className="admin-round-setting admin-problem-publication">
-				<CardHeader><div><CardTitle>{t("overview.preferences.publication.title")}</CardTitle>
-					<p>{t("overview.preferences.publication.description")}</p></div>
-					<span className={publicationSettings.data["1"] ? "is-open" : "is-closed"}>
-						{t(publicationSettings.data["1"] ? "overview.preferences.publication.published" : "overview.preferences.publication.unpublished")}
-					</span></CardHeader>
-				<CardContent><Button type="button" role="switch" aria-checked={publicationSettings.data["1"]}
-					disabled={updatePublication.isPending}
-					onClick={() => updatePublication.mutate({ round: "1", isPublished: !publicationSettings.data["1"] })}>
-					{updatePublication.isPending ? t("overview.updating") : t(publicationSettings.data["1"]
-						? "overview.preferences.publication.unpublish" : "overview.preferences.publication.publish")}
-				</Button></CardContent>
-			</Card>}
-		{settings.isPending ? <AdminLoading /> : settings.isError ? <AdminError title={t("errors.loadTitle")}
-			description={t("overview.preferences.loadError")} retry={() => settings.refetch()} retryLabel={t("actions.retry")} /> : <>
-			<div className="admin-preference-settings">{settings.data.map((setting, index) => <PreferenceSettingRow key={setting.id}
-				setting={setting} disabled={update.isPending || reorder.isPending}
-				onChanged={() => settings.refetch()}
-				onSave={(name) => update.mutate({ id: setting.id, name })}
-				onSaveDescription={(description) => update.mutateAsync({ id: setting.id, description })}
-				onToggle={() => update.mutate({ id: setting.id, isActive: !setting.isActive })}
+	const statementFor = (trackId: string) => documents.data?.tracks.find((track) => track.id === trackId)?.document ?? null;
+	return <section className="admin-setting-section" aria-labelledby={`track-settings-${round.id}`}>
+		<div className="admin-setting-section-heading"><h3 id={`track-settings-${round.id}`}>{t("overview.preferences.title", { roundLabel })}</h3>
+			<p>{t("overview.preferences.description", { roundLabel })}</p></div>
+		{tracks.isPending ? <AdminLoading /> : tracks.isError ? <AdminError title={t("errors.loadTitle")}
+			description={t("overview.preferences.loadError")} retry={() => tracks.refetch()} retryLabel={t("actions.retry")} /> : <>
+			<div className="admin-preference-settings">{tracks.data.map((track, index) => <PreferenceSettingRow key={track.id}
+				round={round.id} setting={{ ...track, problemStatement: statementFor(track.id) }} disabled={update.isPending || reorder.isPending}
+				onChanged={refresh}
+				onSave={(name) => update.mutate({ id: track.id, name })}
+				onSaveDescription={(description) => update.mutateAsync({ id: track.id, description })}
+				onToggle={() => update.mutate({ id: track.id, isActive: !track.isActive })}
 				onMoveUp={() => move(index, -1)} onMoveDown={() => move(index, 1)}
-				first={index === 0} last={index === settings.data.length - 1} />)}</div>
-			<form className="admin-preference-add" onSubmit={add}><Label htmlFor="new-preference-name">{t("overview.preferences.newLabel")}</Label>
-				<div><Input id="new-preference-name" value={newName} maxLength={160} onChange={(event) => setNewName(event.target.value)}
+				first={index === 0} last={index === tracks.data.length - 1} />)}</div>
+			<form className="admin-preference-add" onSubmit={add}><Label htmlFor={`new-track-${round.id}`}>{t("overview.preferences.newLabel")}</Label>
+				<div><Input id={`new-track-${round.id}`} value={newName} maxLength={160} onChange={(event) => setNewName(event.target.value)}
 					placeholder={t("overview.preferences.newPlaceholder")} />
 					<Button type="submit" disabled={!newName.trim() || create.isPending}><PlusIcon />{t("overview.preferences.add")}</Button></div>
 			</form>
@@ -297,7 +292,8 @@ function PreferenceSettingsSection() {
 	</section>;
 }
 
-function PreferenceSettingRow({ setting, disabled, onChanged, onSave, onSaveDescription, onToggle, onMoveUp, onMoveDown, first, last }: {
+function PreferenceSettingRow({ round, setting, disabled, onChanged, onSave, onSaveDescription, onToggle, onMoveUp, onMoveDown, first, last }: {
+	round: string;
 	setting: {
 		id: string;
 		name: string;
@@ -321,13 +317,13 @@ function PreferenceSettingRow({ setting, disabled, onChanged, onSave, onSaveDesc
 	const [fileError, setFileError] = useState<string | null>(null);
 	const [isUploading, setIsUploading] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
-	const createUploadUrl = useMutation(trpc.roundOneProblemStatement.createUploadUrl.mutationOptions());
-	const replace = useMutation(trpc.roundOneProblemStatement.replace.mutationOptions());
-	const download = useMutation(trpc.roundOneProblemStatement.createAdminDownloadUrl.mutationOptions({
+	const createUploadUrl = useMutation(trpc.roundProblemStatement.createUploadUrl.mutationOptions());
+	const replace = useMutation(trpc.roundProblemStatement.replace.mutationOptions());
+	const download = useMutation(trpc.roundProblemStatement.createAdminDownloadUrl.mutationOptions({
 		onSuccess: ({ downloadUrl }) => window.location.assign(downloadUrl),
 		onError: () => toast.error(t("overview.preferences.problemStatement.downloadError")),
 	}));
-	const remove = useMutation(trpc.roundOneProblemStatement.remove.mutationOptions({
+	const remove = useMutation(trpc.roundProblemStatement.remove.mutationOptions({
 		onSuccess: async () => {
 			await onChanged();
 			toast.success(t("overview.preferences.problemStatement.deleteSuccess"));
@@ -348,6 +344,7 @@ function PreferenceSettingRow({ setting, disabled, onChanged, onSave, onSaveDesc
 			return setFileError(t("overview.preferences.problemStatement.validation.size"));
 		}
 		const metadata = {
+			round,
 			trackId: setting.id,
 			filename: file.name,
 			mimeType: "application/pdf" as const,
@@ -401,7 +398,7 @@ function PreferenceSettingRow({ setting, disabled, onChanged, onSave, onSaveDesc
 				{setting.problemStatement && <div className="admin-problem-statement-current"><FileTextIcon aria-hidden="true" />
 					<div><strong title={setting.problemStatement.originalFilename}>{setting.problemStatement.originalFilename}</strong><span>{formatFileSize(setting.problemStatement.fileSize)}</span></div>
 					<Button type="button" size="sm" variant="outline" disabled={download.isPending}
-						onClick={() => download.mutate({ trackId: setting.id })}><DownloadIcon aria-hidden="true" />
+						onClick={() => download.mutate({ round, trackId: setting.id })}><DownloadIcon aria-hidden="true" />
 						{t("overview.preferences.problemStatement.download")}</Button></div>}
 			</div>
 			<div className="admin-problem-statement-controls">
@@ -417,7 +414,7 @@ function PreferenceSettingRow({ setting, disabled, onChanged, onSave, onSaveDesc
 					description={t("overview.preferences.problemStatement.deleteConfirmation.description", { track: setting.name })}
 					confirmLabel={t("overview.preferences.problemStatement.deleteConfirmation.confirm")}
 					cancelLabel={t("actions.cancel")}
-					icon={<Trash2Icon />} tone="destructive" onConfirm={() => remove.mutate({ trackId: setting.id })} />}
+					icon={<Trash2Icon />} tone="destructive" onConfirm={() => remove.mutate({ round, trackId: setting.id })} />}
 			</div>
 			{fileError && <p className="admin-file-error" role="alert">{fileError}</p>}
 		</div>

@@ -9,7 +9,8 @@ export const adminAreas = [
   "teams",
   "mail",
   "rounds",
-  "roundOneCvScreening",
+  "screening",
+  "roundConfig",
   "activityLogs",
   "tickets",
   "salesLog",
@@ -27,11 +28,11 @@ export const adminRoleConfig = {
   },
   root: {
     defaultRoute: "/admin",
-    allowedAreas: adminAreas.filter((area) => area !== "manageAdmins"),
+    allowedAreas: adminAreas.filter((area) => area !== "manageAdmins" && area !== "roundConfig"),
   },
   professional: {
-    defaultRoute: "/admin/cv-screening-round-1",
-    allowedAreas: ["rounds", "roundOneCvScreening"],
+    defaultRoute: "/admin/screening",
+    allowedAreas: ["rounds", "screening"],
   },
   "entrance-staff": {
     defaultRoute: "/admin/check-in",

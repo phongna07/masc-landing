@@ -3,27 +3,16 @@ import { Upload } from "@aws-sdk/lib-storage";
 import { createDbForUrl } from "@masc-landing/db/client";
 import {
 	pdfExportJobs,
-	roundOneSubmissions,
-	roundOneTeams,
-	roundSubmissions,
-	roundThreeSubmissions,
-	roundThreeTeams,
-	roundTwoSubmissions,
-	roundTwoTeams,
-	teams,
-	roundFourTeams,
-	roundFourSubmissions,
-	roundFiveTeams,
-	roundFiveSubmissions,
+	roundDeliverables,
+	roundEntries,
+	roundEntrySubmissions,
 } from "@masc-landing/db/schema/index";
 import archiver, { type Archiver } from "archiver";
-import { and, asc, eq, getTableName, lt, sql } from "drizzle-orm";
+import { and, asc, eq, lt, sql } from "drizzle-orm";
 import { createServer } from "node:http";
 import { PassThrough, Readable } from "node:stream";
 
 import { uniqueEntryName } from "./archive-files";
-
-type RoundId = "0.5" | "1" | "2" | "3" | "4" | "5";
 
 const config = {
 	databaseUrl: requiredEnv("DATABASE_URL"),
@@ -101,7 +90,8 @@ async function poll() {
 
 type ClaimedJob = {
 	id: string;
-	round: RoundId;
+	round: string;
+	deliverableId: string;
 	attemptCount: number;
 };
 
@@ -124,23 +114,25 @@ async function claimNextJob(): Promise<ClaimedJob | null> {
 			attempt_count = job.attempt_count + 1, error_message = null, updated_at = now()
 		from candidate
 		where job.id = candidate.id
-		returning job.id, job.round, job.attempt_count
+		returning job.id, job.round, job.deliverable_id, job.attempt_count
 	`);
-	const row = result.rows[0] as { id: string; round: RoundId; attempt_count: number } | undefined;
-	return row ? { id: row.id, round: row.round, attemptCount: Number(row.attempt_count) } : null;
+	const row = result.rows[0] as { id: string; round: string; deliverable_id: string; attempt_count: number } | undefined;
+	return row ? { id: row.id, round: row.round, deliverableId: row.deliverable_id, attemptCount: Number(row.attempt_count) } : null;
 }
 
 async function processJob(job: ClaimedJob) {
-	const archiveKey = `pdf-exports/round-${job.round}/${job.id}/${workerId}.zip`;
-	const archiveFilename = archiveName(job.round);
+	const archiveKey = `pdf-exports/round-${job.round}/${job.deliverableId}/${job.id}/${workerId}.zip`;
 	const heartbeatTimer = setInterval(() => {
 		void heartbeat(job.id).catch((error) => console.error(`Heartbeat failed for PDF export ${job.id}`, error));
 	}, 15_000);
 
 	try {
-		const files = await latestSubmissions(job.round);
+		const [deliverable] = await db.select({ filenameLabel: roundDeliverables.filenameLabel })
+			.from(roundDeliverables).where(eq(roundDeliverables.id, job.deliverableId)).limit(1);
+		const archiveFilename = archiveName(deliverable?.filenameLabel ?? "Submission");
+		const files = await latestSubmissions(job.deliverableId);
 		if (files.length === 0) {
-			await markFailed(job.id, "No submissions were found for this round.");
+			await markFailed(job.id, "No submissions were found for this deliverable.");
 			return;
 		}
 
@@ -156,7 +148,7 @@ async function processJob(job: ClaimedJob) {
 				Key: archiveKey,
 				Body: output,
 				ContentType: "application/zip",
-				Metadata: { round: job.round, "job-id": job.id },
+				Metadata: { round: job.round, deliverable: job.deliverableId, "job-id": job.id },
 			},
 			queueSize: 4,
 			partSize: 10 * 1024 * 1024,
@@ -212,47 +204,23 @@ async function processJob(job: ClaimedJob) {
 	}
 }
 
-async function latestSubmissions(round: RoundId) {
-	const { team, submission } = tablesForRound(round);
-	const tableName = sql.identifier(getTableName(submission));
+async function latestSubmissions(deliverableId: string) {
 	return db.select({
-		objectKey: submission.objectKey,
-		filename: submission.originalFilename,
-		fileSize: submission.fileSize,
-		teamName: team.teamName,
-	}).from(submission).innerJoin(team, eq(submission.teamId, team.id)).where(and(
-		eq(submission.round, round),
-		sql`not exists (
-			select 1 from ${tableName} as newer_submission
-			where newer_submission.team_id = ${submission.teamId}
-				and newer_submission.round = ${submission.round}
-				and newer_submission.attempt_number > ${submission.attemptNumber}
-		)`,
-	)).orderBy(asc(team.teamName));
-}
-
-function tablesForRound(round: RoundId) {
-	if (round === "0.5") return { team: teams, submission: roundSubmissions };
-	if (round === "1") return {
-		team: roundOneTeams as unknown as typeof teams,
-		submission: roundOneSubmissions as unknown as typeof roundSubmissions,
-	};
-	if (round === "2") return {
-		team: roundTwoTeams as unknown as typeof teams,
-		submission: roundTwoSubmissions as unknown as typeof roundSubmissions,
-	};
-	if (round === "4") return {
-		team: roundFourTeams as unknown as typeof teams,
-		submission: roundFourSubmissions as unknown as typeof roundSubmissions,
-	};
-	if (round === "5") return {
-		team: roundFiveTeams as unknown as typeof teams,
-		submission: roundFiveSubmissions as unknown as typeof roundSubmissions,
-	};
-	return {
-		team: roundThreeTeams as unknown as typeof teams,
-		submission: roundThreeSubmissions as unknown as typeof roundSubmissions,
-	};
+		objectKey: roundEntrySubmissions.objectKey,
+		filename: roundEntrySubmissions.originalFilename,
+		fileSize: roundEntrySubmissions.fileSize,
+		teamName: roundEntries.teamName,
+	}).from(roundEntrySubmissions)
+		.innerJoin(roundEntries, eq(roundEntrySubmissions.entryId, roundEntries.id))
+		.where(and(
+			eq(roundEntrySubmissions.deliverableId, deliverableId),
+			sql`not exists (
+				select 1 from ${roundEntrySubmissions} as newer_submission
+				where newer_submission.deliverable_id = ${roundEntrySubmissions.deliverableId}
+					and newer_submission.entry_id = ${roundEntrySubmissions.entryId}
+					and newer_submission.attempt_number > ${roundEntrySubmissions.attemptNumber}
+			)`,
+		)).orderBy(asc(roundEntries.teamName));
 }
 
 async function heartbeat(jobId: string) {
@@ -337,16 +305,9 @@ function toReadable(body: unknown): Readable {
 	throw new Error("R2 returned an empty or unsupported object body.");
 }
 
-function archiveName(round: RoundId) {
-	const token: Record<RoundId, string> = {
-		"0.5": "Preliminary_Round",
-		"1": "Round_1",
-		"2": "Round_2",
-		"3": "Round_3",
-		"4": "Mini_Case",
-		"5": "Final_Slide_Presentation",
-	};
-	return `MASC'26_${token[round]}_Submissions.zip`;
+function archiveName(label: string) {
+	const token = label.trim().replace(/[<>:"/\\|?*\u0000-\u001F\u007F]/g, "_").replace(/\s+/g, "_") || "Submission";
+	return `MASC'26_${token}s.zip`;
 }
 
 function requiredEnv(name: string) {

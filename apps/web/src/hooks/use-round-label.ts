@@ -1,22 +1,22 @@
 "use client";
 
-import type { RoundId } from "@masc-landing/api/rounds";
-import { useTranslations } from "next-intl";
+import { localize, type RoundId } from "@masc-landing/api/rounds";
+import { useLocale, useTranslations } from "next-intl";
 
-const roundLabelKeys = {
-	"0.5": "preliminary",
-	"1": "round1",
-	"2": "round2",
-	"3": "round3",
-	"4": "round4",
-	"5": "round5",
-} as const satisfies Record<RoundId, "preliminary" | "round1" | "round2" | "round3" | "round4" | "round5">;
+import { useRoundSummaries } from "@/components/rounds-provider";
 
+/** Returns a function resolving a round id to its localized name. */
 export function useRoundLabel() {
 	const t = useTranslations("RoundLabels");
+	const locale = useLocale();
+	const rounds = useRoundSummaries();
 
 	return (round: RoundId | number) => {
-		const key = roundLabelKeys[String(round) as RoundId];
-		return key ? t(key) : t("numbered", { round });
+		const summary = rounds.find((candidate) => candidate.id === String(round));
+		return summary ? localize(summary.name, locale) : t("numbered", { round });
 	};
+}
+
+export function useRoundBySlug(slug: string) {
+	return useRoundSummaries().find((round) => round.slug === slug) ?? null;
 }

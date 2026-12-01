@@ -1,14 +1,13 @@
 "use client";
 
-import { roundSubmissionAccept, roundSubmissionExtension, roundSubmissionMimeTypes } from "@masc-landing/api/submission-files";
-import { MAX_SUBMISSION_ATTEMPTS, type RoundId } from "@masc-landing/api/rounds";
+import { localize, submissionAccept, submissionFileType, submissionFileTypes, type LocalizedText, type RoundId } from "@masc-landing/api/rounds";
 import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
 import { Input } from "@masc-landing/ui/components/input";
 import { Label } from "@masc-landing/ui/components/label";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { CheckCircle2Icon, Clock3Icon, DownloadIcon, FileTextIcon, MessageSquareQuoteIcon, RefreshCwIcon, UploadIcon } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -16,14 +15,16 @@ import FileInput from "@/components/file-input";
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { queryClient, trpc } from "@/utils/trpc";
 
-export default function RoundSubmission({ round, maxFileSize, sectionNumber = "01" }: {
+export default function RoundSubmission({ round, deliverable, showDeliverableName, sectionNumber = "01" }: {
   round: RoundId;
-  maxFileSize: number;
+  deliverable: { id: string; name: LocalizedText };
+  showDeliverableName: boolean;
   sectionNumber?: string;
 }) {
-  const t = useTranslations("Dashboard"); const format = useFormatter();
-  const roundLabel = useRoundLabel()(round);
-  const input = { round };
+  const t = useTranslations("Dashboard"); const format = useFormatter(); const locale = useLocale();
+  const roundName = useRoundLabel()(round);
+  const roundLabel = showDeliverableName ? `${roundName} · ${localize(deliverable.name, locale)}` : roundName;
+  const input = { deliverableId: deliverable.id };
   const submission = useQuery(trpc.roundSubmission.current.queryOptions(input));
   const [description, setDescription] = useState(""); const [file, setFile] = useState<File | null>(null);
   const [editing, setEditing] = useState(false); const [error, setError] = useState<string | null>(null);
@@ -43,10 +44,11 @@ export default function RoundSubmission({ round, maxFileSize, sectionNumber = "0
   const previewedSubmission = useRef<string | null>(null);
   const existing = submission.data?.submission ?? null;
   const isOpen = submission.data?.isSubmissionOpen ?? false;
-  const trackSubmissionClosed = round === "1"
-    && submission.data?.submissionClosedReason === "ROUND_ONE_TRACK_SUBMISSION_CLOSED";
+  const trackSubmissionClosed = submission.data?.submissionClosedReason === "TRACK_SUBMISSION_CLOSED";
   const attemptsUsed = submission.data?.attemptsUsed ?? 0;
-  const maxAttempts = submission.data?.maxAttempts ?? MAX_SUBMISSION_ATTEMPTS;
+  const maxAttempts = submission.data?.maxAttempts ?? 1;
+  const maxFileSize = submission.data?.maxFileSize ?? 0;
+  const acceptedFileTypes = submission.data?.acceptedFileTypes ?? [];
   const canSubmit = submission.data?.canSubmit ?? false;
   const showForm = canSubmit && (!existing || editing);
   const status = existing && !showForm
@@ -71,16 +73,17 @@ export default function RoundSubmission({ round, maxFileSize, sectionNumber = "0
   useEffect(() => {
     if (!previewKey || existing?.mimeType !== "application/pdf" || showForm || previewedSubmission.current === previewKey) return;
     previewedSubmission.current = previewKey;
-    preview.mutate({ round });
-  }, [previewKey, existing?.mimeType, showForm, round, preview.mutate]);
+    preview.mutate(input);
+  }, [previewKey, existing?.mimeType, showForm, deliverable.id, preview.mutate]);
   if (submission.isPending) return <StateCard loading />;
   if (submission.isError) return <StateCard title={t("round.errors.loadTitle", { roundLabel })} description={t("round.errors.load")} retry={() => submission.refetch()} />;
 
   const chooseFile = (selected: File | null) => {
     setFile(selected);
     if (!selected) return setError(null);
-    const extension = roundSubmissionExtension(selected.name);
-    if (!extension) return setError(t("round.errors.fileType"));
+    if (!submissionFileType(selected.name, acceptedFileTypes)) {
+      return setError(t("round.errors.fileType", { types: formatFileTypes(acceptedFileTypes) }));
+    }
     if (selected.size === 0) return setError(t("round.errors.fileEmpty"));
     if (selected.size > maxFileSize) {
       return setError(t("round.errors.fileSize", { maxSize: formatUploadLimit(maxFileSize) }));
@@ -92,14 +95,14 @@ export default function RoundSubmission({ round, maxFileSize, sectionNumber = "0
     event.preventDefault(); setError(null); const cleanDescription = description.trim();
     if (cleanDescription.length > 5000) return setError(t("round.errors.descriptionLength"));
     if (!file) return setError(t("round.errors.fileRequired"));
-    const extension = roundSubmissionExtension(file.name);
-    if (!extension) return setError(t("round.errors.fileType"));
+    const fileType = submissionFileType(file.name, acceptedFileTypes);
+    if (!fileType) return setError(t("round.errors.fileType", { types: formatFileTypes(acceptedFileTypes) }));
     if (file.size === 0) return setError(t("round.errors.fileEmpty"));
     if (file.size > maxFileSize) {
       return setError(t("round.errors.fileSize", { maxSize: formatUploadLimit(maxFileSize) }));
     }
-    const mimeType = roundSubmissionMimeTypes[extension];
-    const metadata = { round, filename: file.name, mimeType, fileSize: file.size };
+    const mimeType = submissionFileTypes[fileType];
+    const metadata = { ...input, filename: file.name, mimeType, fileSize: file.size };
     setIsSubmitting(true);
     try {
       const upload = await createUploadUrl.mutateAsync(metadata);
@@ -109,8 +112,8 @@ export default function RoundSubmission({ round, maxFileSize, sectionNumber = "0
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "";
       if (message === "FILE_TOO_LARGE") {
-        const latest = await queryClient.fetchQuery(trpc.uploadLimits.queryOptions());
-        setError(t("round.errors.fileSize", { maxSize: formatUploadLimit(latest.roundSubmission) }));
+        const latest = await submission.refetch();
+        setError(t("round.errors.fileSize", { maxSize: formatUploadLimit(latest.data?.maxFileSize ?? maxFileSize) }));
       } else if (message === "FILE_EMPTY") {
         setError(t("round.errors.fileEmpty"));
       } else if (message === "ATTEMPT_LIMIT_REACHED" || message === "SUBMISSION_CONFLICT") {
@@ -137,14 +140,14 @@ export default function RoundSubmission({ round, maxFileSize, sectionNumber = "0
       <div className="submission-description"><Label>{t("round.descriptionLabel")}</Label><p>{existing.description || t("round.noQuestionProvided")}</p></div>
       <div className="submission-file"><FileTextIcon aria-hidden="true" /><div><strong>{existing.originalFilename}</strong><span>{formatBytes(existing.fileSize)}</span></div>
         <Button variant="outline" disabled={download.isPending} onClick={() => download.mutate(input)}><DownloadIcon aria-hidden="true" />{t("round.download")}</Button></div>
-      {existing.feedback && <section className="participant-feedback" aria-labelledby={`round-${round}-feedback-title`}>
-        <div className="participant-feedback-copy"><div className="participant-feedback-heading"><MessageSquareQuoteIcon aria-hidden="true" /><Label id={`round-${round}-feedback-title`}>{t("round.feedbackTitle")}</Label></div><p>{existing.feedback}</p></div>
+      {existing.feedback && <section className="participant-feedback" aria-labelledby={`deliverable-${deliverable.id}-feedback-title`}>
+        <div className="participant-feedback-copy"><div className="participant-feedback-heading"><MessageSquareQuoteIcon aria-hidden="true" /><Label id={`deliverable-${deliverable.id}-feedback-title`}>{t("round.feedbackTitle")}</Label></div><p>{existing.feedback}</p></div>
       </section>}
       {existing.mimeType === "application/pdf" && preview.data?.previewUrl && <div className="submission-preview"><Label>{t("round.previewLabel")}</Label><iframe src={preview.data.previewUrl} title={t("round.previewTitle", { filename: existing.originalFilename })} /></div>}
     </CardContent>}
     {showForm && <form onSubmit={submit} className="round-submission-form" noValidate>
-      <CardContent className="round-submission-fields"><Field id="round-submission-file" label={t("round.fileLabel")}><FileInput id="round-submission-file" selectedFileName={file ? `${file.name} · ${formatBytes(file.size)}` : null} accept={roundSubmissionAccept} onChange={(event) => chooseFile(event.target.files?.[0] ?? null)} /><span className="field-hint">{t("round.fileHint", { maxSize: formatUploadLimit(maxFileSize) })}</span></Field>
-      <Field id="round-submission-question" label={t("round.descriptionLabel")}><Input id="round-submission-question" className="submission-question-input" type="text" value={description} maxLength={5000} onChange={(event) => setDescription(event.target.value)} /><span className="field-hint">{t("round.characters", { count: description.length })}</span></Field></CardContent>
+      <CardContent className="round-submission-fields"><Field id={`submission-file-${deliverable.id}`} label={t("round.fileLabel")}><FileInput id={`submission-file-${deliverable.id}`} selectedFileName={file ? `${file.name} · ${formatBytes(file.size)}` : null} accept={submissionAccept(acceptedFileTypes)} onChange={(event) => chooseFile(event.target.files?.[0] ?? null)} /><span className="field-hint">{t("round.fileHint", { maxSize: formatUploadLimit(maxFileSize), types: formatFileTypes(acceptedFileTypes) })}</span></Field>
+      <Field id={`submission-question-${deliverable.id}`} label={t("round.descriptionLabel")}><Input id={`submission-question-${deliverable.id}`} className="submission-question-input" type="text" value={description} maxLength={5000} onChange={(event) => setDescription(event.target.value)} /><span className="field-hint">{t("round.characters", { count: description.length })}</span></Field></CardContent>
       {error && <p className="form-error" role="alert">{error}</p>}<div className="registration-submit">{editing ? <Button type="button" variant="outline" onClick={() => { setEditing(false); setError(null); }}>{t("round.cancel")}</Button> : <span />}
       <Button type="submit" size="lg" disabled={isSubmitting} aria-busy={isSubmitting}><UploadIcon aria-hidden="true" />{isSubmitting ? t("round.uploading") : t("round.submit", { roundLabel })}</Button></div></form>}
     </Card>
@@ -153,7 +156,8 @@ export default function RoundSubmission({ round, maxFileSize, sectionNumber = "0
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) { return <div className="dashboard-field field-full"><Label htmlFor={id}>{label}</Label>{children}</div>; }
 function formatBytes(bytes: number) { return bytes < 1024 * 1024 ? `${Math.ceil(bytes / 1024)} KiB` : `${(bytes / 1024 / 1024).toFixed(1)} MiB`; }
-function formatUploadLimit(bytes: number) { return `${bytes / 1024 / 1024} MiB`; }
+function formatUploadLimit(bytes: number) { return `${Math.round(bytes / 1024 / 1024 * 10) / 10} MiB`; }
+function formatFileTypes(types: readonly string[]) { return types.map((type) => type.toUpperCase()).join(", "); }
 function StateCard({ loading, title, description, retry }: { loading?: boolean; title?: string; description?: string; retry?: () => void }) {
   const t = useTranslations("Dashboard");
   return <Card className="dashboard-state-card"><CardHeader><CardTitle>{loading ? t("actions.loading") : title}</CardTitle></CardHeader>{description && <CardContent><p>{description}</p>{retry && <Button onClick={retry}><RefreshCwIcon aria-hidden="true" />{t("actions.retry")}</Button>}</CardContent>}</Card>;

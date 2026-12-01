@@ -4357,6 +4357,64 @@ dialog[open]::backdrop {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.mail-audience-grid.admin-two-column-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mail-audience-grid.admin-four-column-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.admin-round-builder {
+  display: grid;
+  gap: 22px;
+}
+
+.admin-round-builder-note {
+  margin: 0 0 18px;
+  border-left: 3px solid var(--gold);
+  padding: 10px 12px;
+  background: rgba(210, 166, 108, .08);
+  font-size: 13px;
+}
+
+.admin-round-builder-subsection {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+.admin-round-builder-field {
+  display: grid;
+  gap: 14px;
+  border: 1px solid var(--line);
+  padding: 16px;
+  background: rgba(255, 255, 255, .02);
+}
+
+.admin-round-builder-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-round-builder-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.admin-round-builder-table tr[data-archived] td {
+  opacity: .6;
+}
+
 .mail-filter-checks {
   display: flex;
   flex-wrap: wrap;
@@ -4698,6 +4756,16 @@ dialog[open]::backdrop {
   .mail-audience-grid,
   .mail-round-one-filters {
     grid-template-columns: 1fr;
+  }
+
+  .mail-audience-grid.admin-two-column-grid,
+  .mail-audience-grid.admin-four-column-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-round-builder-list li {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .mail-team-toolbar [data-slot="input"] {

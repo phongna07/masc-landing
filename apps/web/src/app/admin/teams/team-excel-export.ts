@@ -1,6 +1,5 @@
 import type { AppRouter } from "@masc-landing/api/routers/index";
-import type { RoundId } from "@masc-landing/api/rounds";
-import { TEAM_SIZE } from "@masc-landing/api/registration";
+import { localize, type CustomField } from "@masc-landing/api/rounds";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { Cell, SheetData } from "write-excel-file/browser";
 
@@ -18,10 +17,9 @@ const preferenceStatusLabels = {
   assigned: "Assigned",
 } as const;
 
-const admissionMethodLabels = {
-  direct: "Direct application",
-  cv_screening: "CV screening",
-  round_0_5_promotion: "Promoted from Round 0.5",
+const admissionKindLabels = {
+  open_registration: "Registration",
+  application: "Application",
   promotion: "Promotion",
 } as const;
 
@@ -75,28 +73,43 @@ function localDateStamp(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-export async function exportTeamsToExcel(round: RoundId, teams: ExportTeams) {
-  const memberSlots = Math.max(TEAM_SIZE, ...teams.map((team) => team.members.length));
+export async function exportTeamsToExcel(roundName: string, teams: ExportTeams, customFields: CustomField[], locale: string) {
+  const memberSlots = Math.max(1, ...teams.map((team) => team.members.length));
+  const usesTracks = teams.some((team) => team.preferences.length > 0 || team.assignedTrack);
+  const hasContacts = teams.some((team) => team.members.some((member) => member.phone || member.facebookProfileUrl));
+  const teamFieldKeys = [...new Set([...customFields.filter((field) => field.scope === "team").map((field) => field.key),
+    ...teams.flatMap((team) => Object.keys(team.answers))])];
+  const memberFieldKeys = [...new Set([...customFields.filter((field) => field.scope === "member").map((field) => field.key),
+    ...teams.flatMap((team) => team.members.flatMap((member) => Object.keys(member.answers)))])];
+  const fieldLabel = (key: string) => localize(customFields.find((field) => field.key === key)?.label, locale) || key;
   const headers = [
     "Team ID", "Team Name", "Round", "Registration Status", "Is Eliminated", "Registered At", "Admission Method",
     "Source Round", "Source Team ID", "Source Team Name", "Captain Phone", "Awareness Source",
     "Awareness Source Detail",
   ];
   const columns = [
-    { width: 38 }, { width: 28 }, { width: 10 }, { width: 20 }, { width: 16 }, { width: 22 }, { width: 26 },
+    { width: 38 }, { width: 28 }, { width: 22 }, { width: 20 }, { width: 16 }, { width: 22 }, { width: 22 },
     { width: 12 }, { width: 38 }, { width: 28 }, { width: 18 }, { width: 30 }, { width: 36 },
   ];
-  if (round === "1") {
+  if (usesTracks) {
     headers.push("Preference Status", "Preferences", "Assigned Track");
     columns.push({ width: 20 }, { width: 54 }, { width: 32 });
+  }
+  for (const key of teamFieldKeys) {
+    headers.push(fieldLabel(key));
+    columns.push({ width: 30 });
   }
   for (let slot = 1; slot <= memberSlots; slot += 1) {
     headers.push(`Member ${slot} Role`, `Member ${slot} Name`, `Member ${slot} Email`,
       `Member ${slot} Birthdate`, `Member ${slot} University`);
     columns.push({ width: 16 }, { width: 26 }, { width: 32 }, { width: 18 }, { width: 32 });
-    if (round === "1") {
+    if (hasContacts) {
       headers.push(`Member ${slot} Phone`, `Member ${slot} Facebook Profile`);
       columns.push({ width: 20 }, { width: 42 });
+    }
+    for (const key of memberFieldKeys) {
+      headers.push(`Member ${slot} ${fieldLabel(key)}`);
+      columns.push({ width: 26 });
     }
   }
 
@@ -106,11 +119,11 @@ export async function exportTeamsToExcel(round: RoundId, teams: ExportTeams) {
       const row: Cell[] = [
         textCell(team.id),
         textCell(team.name),
-        textCell(round),
+        textCell(roundName),
         textCell(statusLabels[team.status]),
         booleanCell(team.isEliminated),
         dateCell(team.createdAt, "yyyy-mm-dd hh:mm"),
-        textCell(admissionMethodLabels[team.admissionMethod]),
+        textCell(admissionKindLabels[team.admissionKind]),
         textCell(team.sourceRound),
         textCell(team.sourceTeamId),
         textCell(team.sourceTeamName),
@@ -118,11 +131,12 @@ export async function exportTeamsToExcel(round: RoundId, teams: ExportTeams) {
         textCell(team.awarenessSource ? awarenessSourceLabels[team.awarenessSource] : null),
         textCell(team.awarenessSourceDetail),
       ];
-      if (round === "1") row.push(
-        textCell(team.preferenceStatus ? preferenceStatusLabels[team.preferenceStatus] : null),
+      if (usesTracks) row.push(
+        textCell(preferenceStatusLabels[team.preferenceStatus]),
         textCell(team.preferences.map((preference, index) => `${index + 1}. ${preference.name}`).join(" | ")),
         textCell(team.assignedTrack?.name),
       );
+      for (const key of teamFieldKeys) row.push(textCell(team.answers[key]));
       for (let index = 0; index < memberSlots; index += 1) {
         const member = team.members[index];
         row.push(
@@ -132,21 +146,20 @@ export async function exportTeamsToExcel(round: RoundId, teams: ExportTeams) {
           member ? birthdateCell(member.birthdate) : null,
           textCell(member?.universityName),
         );
-        if (round === "1") row.push(
-          textCell(member?.phone),
-          textCell(member?.facebookProfileUrl),
-        );
+        if (hasContacts) row.push(textCell(member?.phone), textCell(member?.facebookProfileUrl));
+        for (const key of memberFieldKeys) row.push(textCell(member?.answers[key]));
       }
       return row;
     }),
   ];
 
   const { default: writeExcelFile } = await import("write-excel-file/browser");
+  const safeName = roundName.replace(/[\\/?*[\]:]/g, " ").trim().slice(0, 31) || "Teams";
   await writeExcelFile(sheetData, {
-    sheet: round === "4" ? "Mini Case" : round === "5" ? "Final Slide Presentation" : `Round ${round} Teams`,
+    sheet: safeName,
     columns,
     stickyRowsCount: 1,
     stickyColumnsCount: 2,
     orientation: "landscape",
-  }).toFile(`masc-teams-round-${round}-${localDateStamp()}.xlsx`);
+  }).toFile(`masc-teams-${safeName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${localDateStamp()}.xlsx`);
 }

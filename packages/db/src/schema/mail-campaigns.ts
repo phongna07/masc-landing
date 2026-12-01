@@ -1,12 +1,12 @@
+import { sql } from "drizzle-orm";
 import { index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
 import {
-	competitionRound,
 	registrationStatus,
-	roundOneAdmissionMethod,
 	roundOnePreferenceStatus,
 } from "./registration";
+import { roundAdmissionKind, rounds } from "./rounds";
 
 export const mailCampaignEliminationFilter = pgEnum("mail_campaign_elimination_filter", [
 	"any",
@@ -31,13 +31,13 @@ export const mailCampaigns = pgTable(
 	{
 		id: text("id").$defaultFn(() => crypto.randomUUID()).primaryKey(),
 		name: text("name").notNull(),
-		round: competitionRound("round").notNull(),
+		round: text("round").notNull().references(() => rounds.id, { onDelete: "restrict" }),
 		registrationStatuses: registrationStatus("registration_statuses").array().notNull(),
 		eliminationFilter: mailCampaignEliminationFilter("elimination_filter").default("any").notNull(),
 		submissionFilter: mailCampaignSubmissionFilter("submission_filter").default("any").notNull(),
 		preferenceStatuses: roundOnePreferenceStatus("preference_statuses").array().notNull(),
 		assignedTrackIds: text("assigned_track_ids").array().notNull(),
-		admissionMethods: roundOneAdmissionMethod("admission_methods").array().notNull(),
+		admissionKinds: roundAdmissionKind("admission_kinds").array().default(sql`'{}'::round_admission_kind[]`).notNull(),
 		subjectTemplate: text("subject_template").notNull(),
 		bodyTemplate: text("body_template").notNull(),
 		createdByUserId: text("created_by_user_id").notNull().references(() => user.id, { onDelete: "restrict" }),

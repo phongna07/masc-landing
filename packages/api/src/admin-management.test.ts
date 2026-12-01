@@ -43,10 +43,10 @@ function caller(email: string | null = "developer@example.com") {
 	return adminManagementRouter.createCaller({ auth: null, headers: new Headers(), getSession: async () => session, getFreshSession: async () => email ? session : null });
 }
 
-test("developer has every area while root is excluded only from admin management", () => {
+test("developer has every area while root is excluded only from admin management and round configuration", () => {
 	for (const area of adminAreas) {
 		assert.equal(canAccessAdminArea("developer", area), true);
-		assert.equal(canAccessAdminArea("root", area), area !== "manageAdmins");
+		assert.equal(canAccessAdminArea("root", area), area !== "manageAdmins" && area !== "roundConfig");
 	}
 	assert.equal(canAccessAdminArea("professional", "manageAdmins"), false);
 	assert.equal(canAccessAdminArea("entrance-staff", "manageAdmins"), false);

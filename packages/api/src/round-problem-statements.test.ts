@@ -7,20 +7,23 @@ import type { RoundId } from "./rounds";
 
 const file = { round: "2", filename: "statement.pdf", mimeType: "application/pdf", fileSize: 1 };
 const membership = (round: RoundId, status: "pending" | "approved" | "rejected" = "approved") => ({
-	registered: true, round, team: { status },
+	registered: true, round, team: { status, assignedTrack: null as { isSubmissionOpen: boolean } | null },
 });
+const deliverable = { isOpen: true, requiresTrack: false };
 
-test("problem statements accept all later rounds and the inclusive 200 MiB boundary", () => {
-	for (const round of ["2", "3", "4", "5"]) {
+test("problem statements accept any round, optional tracks, and the inclusive 200 MiB boundary", () => {
+	for (const round of ["0.5", "2", "custom-round"]) {
 		for (const fileSize of [1, MAX_PROBLEM_STATEMENT_FILE_SIZE]) {
 			assert.equal(problemStatementFileSchema.safeParse({ ...file, round, fileSize, filename: "STATEMENT.PDF" }).success, true);
 		}
 	}
+	assert.equal(problemStatementFileSchema.parse(file).trackId, null);
+	assert.equal(problemStatementFileSchema.parse({ ...file, trackId: "track" }).trackId, "track");
 });
 
-test("uploads reject unsupported rounds, extensions, MIME types, and invalid sizes", () => {
+test("uploads reject empty rounds, extensions, MIME types, and invalid sizes", () => {
 	for (const invalid of [
-		{ round: "0.5" }, { round: "1" }, { round: "6" },
+		{ round: "" },
 		{ filename: "statement.txt" }, { filename: "statement.pdf.exe" }, { filename: "" },
 		{ mimeType: "text/plain" }, { mimeType: "" },
 		{ fileSize: 0 }, { fileSize: -1 }, { fileSize: 1.5 }, { fileSize: MAX_PROBLEM_STATEMENT_FILE_SIZE + 1 },
@@ -30,7 +33,7 @@ test("uploads reject unsupported rounds, extensions, MIME types, and invalid siz
 });
 
 test("approved membership must match the requested round", () => {
-	for (const round of ["2", "3", "4", "5"] as const) {
+	for (const round of ["0.5", "2", "5"]) {
 		assert.equal(isAdmittedToProblemStatementRound(round, membership(round)), true);
 		for (const status of ["pending", "rejected"] as const) {
 			assert.equal(isAdmittedToProblemStatementRound(round, membership(round, status)), false);
@@ -38,52 +41,34 @@ test("approved membership must match the requested round", () => {
 		assert.equal(isAdmittedToProblemStatementRound(round, { registered: false, round }), false);
 		assert.equal(isAdmittedToProblemStatementRound(round, membership(round === "2" ? "3" : "2")), false);
 	}
-	assert.equal(isAdmittedToProblemStatementRound("0.5", membership("0.5")), false);
 });
 
-test("Round 1 preview admission additionally requires an assigned track, independently of submission settings", () => {
-	assert.equal(isAdmittedToProblemStatementRound("1", membership("1")), false);
-	const assigned = { ...membership("1"), team: { status: "approved" as const, preferenceStatus: "assigned", assignedTrack: { isSubmissionOpen: false } } };
-	assert.equal(isAdmittedToProblemStatementRound("1", assigned), true);
-	assert.equal(isAdmittedToProblemStatementRound("1", { ...assigned, team: { ...assigned.team, preferenceStatus: "submitted" } }), false);
-	assert.equal(isAdmittedToProblemStatementRound("1", { ...assigned, team: { ...assigned.team, assignedTrack: null } }), false);
-	for (const status of ["pending", "rejected"] as const) {
-		assert.equal(isAdmittedToProblemStatementRound("1", { ...assigned, team: { ...assigned.team, status } }), false);
-	}
+test("track documents additionally require an assigned track", () => {
+	const assigned = { ...membership("1"), team: { status: "approved" as const, assignedTrack: { isSubmissionOpen: false } } };
+	assert.equal(isAdmittedToProblemStatementRound("1", membership("1"), { requiresTrack: true }), false);
+	assert.equal(isAdmittedToProblemStatementRound("1", assigned, { requiresTrack: true }), true);
 });
 
-test("approved captains and teammates have the same statement access", () => {
-	for (const round of ["2", "3", "4", "5"] as const) {
-		for (const role of ["captain", "member"] as const) {
-			const admitted = { ...membership(round), role };
-			assert.equal(isAdmittedToProblemStatementRound(round, admitted), true);
-		}
-	}
-});
-
-test("later-round reminders require publication, open submissions, and approved membership", () => {
-	for (const round of ["2", "3", "4", "5"] as const) {
-		for (const isPublished of [false, true]) {
-			for (const isSubmissionOpen of [false, true]) {
-				for (const status of ["pending", "approved", "rejected"] as const) {
-					assert.equal(shouldShowProblemStatementReminder({ round, membership: membership(round, status), isPublished, isSubmissionOpen }),
-						isPublished && isSubmissionOpen && status === "approved");
-				}
+test("reminders require publication, an open deliverable, and approved membership", () => {
+	for (const isPublished of [false, true]) {
+		for (const isSubmissionOpen of [false, true]) {
+			for (const status of ["pending", "approved", "rejected"] as const) {
+				assert.equal(shouldShowProblemStatementReminder({ round: "2", membership: membership("2", status), isPublished,
+					isSubmissionOpen, deliverables: [deliverable] }), isPublished && isSubmissionOpen && status === "approved");
 			}
 		}
-		assert.equal(shouldShowProblemStatementReminder({ round, membership: { registered: false, round }, isPublished: true, isSubmissionOpen: true }), false);
 	}
+	const input = { round: "2", membership: membership("2"), isPublished: true, isSubmissionOpen: true };
+	assert.equal(shouldShowProblemStatementReminder({ ...input, deliverables: [] }), false);
+	assert.equal(shouldShowProblemStatementReminder({ ...input, deliverables: [{ ...deliverable, isOpen: false }] }), false);
+	assert.equal(shouldShowProblemStatementReminder({ ...input, membership: { registered: false, round: "2" }, deliverables: [deliverable] }), false);
 });
 
-test("Round 1 reminders require both master and assigned-track submission settings", () => {
-	for (const isSubmissionOpen of [false, true]) {
-		for (const trackOpen of [false, true]) {
-			const team = { status: "approved" as const, preferenceStatus: "assigned", assignedTrack: { isSubmissionOpen: trackOpen } };
-			const input = { round: "1" as const, membership: { ...membership("1"), team }, isPublished: true, isSubmissionOpen };
-			assert.equal(shouldShowProblemStatementReminder(input), isSubmissionOpen && trackOpen);
-			assert.equal(shouldShowProblemStatementReminder({ ...input, isPublished: false }), false);
-			assert.equal(shouldShowProblemStatementReminder({ ...input, membership: membership("1") }), false);
-		}
+test("track-bound reminders require the assigned track to be open", () => {
+	for (const trackOpen of [false, true]) {
+		const team = { status: "approved" as const, assignedTrack: { isSubmissionOpen: trackOpen } };
+		assert.equal(shouldShowProblemStatementReminder({ round: "1", membership: { ...membership("1"), team },
+			isPublished: true, isSubmissionOpen: true, deliverables: [{ isOpen: true, requiresTrack: true }] }), trackOpen);
 	}
 });
 

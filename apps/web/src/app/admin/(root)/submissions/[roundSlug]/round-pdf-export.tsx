@@ -1,6 +1,5 @@
 "use client";
 
-import type { RoundId } from "@masc-landing/api/rounds";
 import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent } from "@masc-landing/ui/components/card";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -11,14 +10,14 @@ import { useEffect, useRef, useState } from "react";
 import { queryClient, trpc } from "@/utils/trpc";
 import { formatDate } from "@/app/admin/admin-state";
 
-export function RoundPdfExport({ round, disabled }: { round: RoundId; disabled: boolean }) {
+export function RoundPdfExport({ deliverableId, disabled }: { deliverableId: string; disabled: boolean }) {
 	const t = useTranslations("Admin.round.bulkExport");
 	const locale = useLocale();
 	const [actionError, setActionError] = useState<string | null>(null);
 	const [wakeError, setWakeError] = useState<string | null>(null);
 	const [isWaking, setIsWaking] = useState(false);
 	const lastWakeAttempt = useRef<string | null>(null);
-	const input = { round };
+	const input = { deliverableId };
 	const job = useQuery({
 		...trpc.admin.getLatestRoundPdfExport.queryOptions(input),
 		refetchInterval: (query) => {
@@ -96,7 +95,7 @@ export function RoundPdfExport({ round, disabled }: { round: RoundId; disabled: 
 			{isReady && <span className="admin-pdf-export-count">{t("fileCount", { count: data.fileCount ?? 0 })}</span>}
 			<span>{status}</span></div></div>
 		<div className="admin-pdf-export-actions">
-			{isReady && <Button variant="outline" disabled={download.isPending} onClick={() => download.mutate({ round, exportId: data.id })}>
+			{isReady && <Button variant="outline" disabled={download.isPending} onClick={() => download.mutate({ deliverableId, exportId: data.id })}>
 				<DownloadIcon aria-hidden="true" />{t(download.isPending ? "downloading" : "download")}
 			</Button>}
 			<Button disabled={disabled || isActive || createExport.isPending} onClick={() => createExport.mutate(input)}>
