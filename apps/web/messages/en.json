@@ -277,12 +277,7 @@
       "back": "Back to rounds",
       "closedDescription": "The organizers are not accepting applications for this round right now.",
       "eligibilityDescription": "{roundLabel} is available only after the organizers promote an eligible team.",
-      "roundOneAlternative": "Round 1 uses a separate CV-screening application. You can apply here even if your team already entered Preliminary Round.",
-      "preferenceReminder": "Please register for your desired track for Round 1.",
-      "elimination": {
-        "roundHalf": "Your team is not qualified to go to the next round, but you can still apply to Round 1 through CVs Screening.",
-        "default": "Your team is not qualified to go to the next round."
-      },
+      "preferenceReminder": "Please register your desired track for {roundLabel}.",
       "emptyTitle": "No rounds are available right now",
       "emptyDescription": "Your registered rounds and any open application routes will appear here when they become available.",
       "announcementsTitle": "Competition updates",
@@ -291,23 +286,9 @@
         "feedback": "Admin feedback is ready. Open this round to review it.",
         "submitted": "Your team has submitted work for this round."
       },
-      "names": {
-        "0_5": "The Ignition",
-        "1": "The Star Gathering",
-        "2": "The Stellar Forge",
-        "3": "The Cosmic Blast",
-        "4": "Mini Case",
-        "5": "Final Slide Presentation"
-      },
-      "description": {
-        "0_5": "Create a team and begin your MASC journey.",
-        "1": "Apply with a CV for each of the three team members.",
-        "2": "Eligible teams are promoted by the organizers.",
-        "3": "Eligible Round 2 teams are promoted by the organizers.",
-        "4": "For teams promoted to Mini Case.",
-        "5": "For teams promoted to Final Slide Presentation."
-      },
-      "problemStatementPublished": "The problem statement for {roundLabel} has been published."
+      "problemStatementPublished": "The problem statement for {roundLabel} has been published.",
+      "applicationAlternative": "This round uses a separate application. You can still apply here even if your team already joined {roundLabel}.",
+      "eliminationDefault": "Your team is not qualified to go to the next round."
     },
     "nav": {
       "homeLabel": "MASC 2026 - return home"
@@ -315,7 +296,6 @@
     "registration": {
       "section": "Registration",
       "title": "Create your team",
-      "description": "Assemble a team of 3 members, including you as captain. Registration details cannot be edited after submission.",
       "teamSection": "Team",
       "teamDetails": "Team details",
       "captainSection": "Captain",
@@ -384,23 +364,25 @@
       },
       "submitNote": "Review all names and email addresses carefully before submitting.",
       "validationWarning": "Some information is missing or invalid. Review the highlighted fields above.",
-      "sectionLabel": "Team registration form"
+      "sectionLabel": "Team registration form",
+      "descriptionFixed": "Assemble a team of {count, plural, one {# member} other {# members}}, including you as captain. Registration details cannot be edited after submission.",
+      "descriptionRange": "Assemble a team of {min} to {max} members, including you as captain. Registration details cannot be edited after submission.",
+      "addMember": "Add member",
+      "removeMember": "Remove",
+      "optional": "optional",
+      "selectPlaceholder": "Select an option"
     },
     "preferences": {
       "section": "Register your desired track",
       "title": "Register your desired track",
-      "description": "Rank three different Round 1 tracks in order of preference. Your ranking cannot be changed after submission.",
+      "description": "Rank {count, plural, one {one track} other {# different tracks}} of {roundLabel} in order of preference. Your ranking cannot be changed after submission.",
       "assignedSection": "Track assignment",
       "assignedTitle": "Your track has been assigned",
       "assignedDescription": "The organizers have assigned your team to the track shown below.",
       "rank": "Preference {rank}",
-      "summaryRank": {
-        "first": "First Preference",
-        "second": "Second Preference",
-        "third": "Third Preference"
-      },
+      "summaryRank": "Preference {rank}",
       "selectPlaceholder": "Select a track",
-      "validation": "Select three different tracks in preference order.",
+      "validation": "Select {count, plural, one {a track} other {# different tracks in preference order}}.",
       "status": {
         "not_submitted": "Not submitted",
         "submitted": "Submitted",
@@ -408,13 +390,13 @@
       },
       "submit": "Submit preferences",
       "submitting": "Submitting…",
-      "submitSuccess": "Your Round 1 preferences have been submitted.",
+      "submitSuccess": "Your track preferences have been submitted.",
       "submitError": "Your preferences could not be submitted. Please try again.",
       "alreadySubmitted": "Preferences have already been submitted for this team.",
       "captainRequired": "The team captain must submit the track preferences.",
       "waitingAssignment": "Your preferences were received. The organizers will assign your track.",
       "assignedTrack": "Assigned track",
-      "unavailable": "At least three active tracks are required. Please contact the organizers.",
+      "unavailable": "At least {count} active tracks are required. Please contact the organizers.",
       "problemStatement": {
         "label": "Problem statement",
         "loading": "Loading the problem statement…",
@@ -456,7 +438,8 @@
       "facebookProfileUrl": "Enter a valid Facebook profile link.",
       "emoji": "Emojis are not allowed in this field.",
       "maxCharacters": "Enter no more than {count} characters.",
-      "duplicateEmail": "Each team member must use a different email address."
+      "duplicateEmail": "Each team member must use a different email address.",
+      "url": "Enter a link starting with http:// or https://."
     },
     "errors": {
       "loadTitle": "We could not load your registration",
@@ -498,7 +481,7 @@
       "descriptionLabel": "Do you have any questions for the Organizing Committee?",
       "noQuestionProvided": "No question provided",
       "fileLabel": "Submission file",
-      "fileHint": "PDF or PPTX - maximum {maxSize}.",
+      "fileHint": "{types} - maximum {maxSize}.",
       "characters": "{count} / 5000 characters",
       "submit": "Submit {roundLabel}",
       "uploading": "Uploading…",
@@ -524,7 +507,7 @@
         "load": "Check your connection and try again.",
         "descriptionLength": "The optional question must be 5,000 characters or fewer.",
         "fileRequired": "Choose a submission file.",
-        "fileType": "Choose a PDF or PPTX file.",
+        "fileType": "Choose a {types} file.",
         "fileEmpty": "The selected file is empty or could not be read. Choose it again.",
         "fileSize": "The file must be no larger than {maxSize}.",
         "submit": "The submission could not be uploaded. Check the file and try again.",
@@ -559,10 +542,9 @@
       "captainContact": "Captain contact",
       "roster": "Team roster",
       "admissionMethod": "Admission method",
-      "admissionMethods": {
-        "direct": "Direct application",
-        "cv_screening": "CV screening",
-        "round_0_5_promotion": "Promoted from Preliminary Round",
+      "admissionKinds": {
+        "open_registration": "Direct registration",
+        "application": "Application review",
         "promotion": "Promoted by the organizers"
       }
     },
@@ -626,12 +608,13 @@
       "users": "Users",
       "activityLogs": "Activity log",
       "teams": "Teams",
-      "roundOneCvScreening": "CV Screening Round 1",
       "mail": "Mail",
       "submissions": "Submissions",
       "tickets": "Tickets",
       "checkIn": "Entrance check-in",
-      "salesLog": "Sales log"
+      "salesLog": "Sales log",
+      "screening": "Screening",
+      "rounds": "Round builder"
     },
     "stats": {
       "label": "Summary statistics",
@@ -765,8 +748,8 @@
         }
       },
       "preferences": {
-        "title": "Round 1 track settings",
-        "description": "Configure the tracks available for participant rankings. At least three tracks must remain active.",
+        "title": "{roundLabel} track settings",
+        "description": "Configure the tracks of {roundLabel}, their descriptions, and their problem statements.",
         "active": "Active",
         "inactive": "Inactive",
         "save": "Save name",
@@ -840,7 +823,8 @@
             "description": "This removes the problem statement PDF for {track}. Assigned teams will no longer be able to view or download it.",
             "confirm": "Delete PDF"
           }
-        }
+        },
+        "minimumActive": "At least {count} tracks must stay active so teams can submit their preferences."
       },
       "roundProblemStatements": {
         "title": "Round 2 and Practical Round problem statements",
@@ -854,7 +838,12 @@
         "publicationSuccess": "Problem statement publication updated.",
         "invalidType": "Choose a valid PDF file with a .pdf extension.",
         "deleteDescription": "This removes the problem statement PDF for {roundLabel}. Admitted teams will no longer be able to view it."
-      }
+      },
+      "deliverables": {
+        "title": "Deliverables",
+        "description": "Each deliverable also needs its own switch to be open."
+      },
+      "noApplicableRounds": "No rounds use this setting."
     },
     "announcements": {
       "title": "Announcements",
@@ -940,9 +929,9 @@
       }
     },
     "screening": {
-      "title": "CV Screening Round 1",
-      "description": "Review Round 1 CV applications, participant preferences, and manually assign a submitted track.",
-      "summaryLabel": "CV screening summary",
+      "title": "Screening",
+      "description": "Review applications and preferences, approve teams, and assign tracks.",
+      "summaryLabel": "Screening summary",
       "stats": {
         "waitingForPreferences": "Waiting for preferences",
         "pendingScreening": "Pending screening",
@@ -996,9 +985,6 @@
       "teamFilter": "Filter teams by status or track assignment",
       "filterRejectedTeams": "Rejected Teams",
       "filterPendingApplications": "Pending Applications",
-      "filterProductGrowth": "Product + Growth",
-      "filterSocietalMarcom": "Societal + Marketing Communications",
-      "filterMarketResearchTrade": "Market Research + Trade Marketing",
       "displayedTeams": "{count, plural, =0 {0 teams displayed} =1 {1 team displayed} other {# teams displayed}}",
       "filterLabel": "Filters:",
       "waitingPreferences": "Waiting for the captain to submit preferences.",
@@ -1012,9 +998,13 @@
       "decisionSuccess": "The screening decision was saved.",
       "assignmentSuccess": "The assigned track was saved.",
       "conflict": "This team changed while you were working. The latest data has been loaded.",
-      "loadError": "Could not load the Round 1 screening queue.",
+      "loadError": "Could not load the screening queue.",
       "emptyTitle": "No teams are ready for screening",
-      "emptyDescription": "CV applications and promoted teams with submitted preferences will appear here."
+      "emptyDescription": "Applications and teams with submitted preferences will appear here.",
+      "roundTitle": "{roundLabel} screening",
+      "roundPicker": "Choose a round to screen",
+      "noRoundsTitle": "No rounds need screening",
+      "noRoundsDescription": "Rounds with a reviewed application or track division appear here."
     },
     "teams": {
       "title": "Teams",
@@ -1063,12 +1053,6 @@
       "promotionError": "The team could not be promoted. Check eligibility and target-round conflicts.",
       "promotionConflicts": "Conflicting member emails: {emails}",
       "admissionMethod": "Admission method",
-      "admissionMethods": {
-        "direct": "Direct application",
-        "cv_screening": "CV screening",
-        "round_0_5_promotion": "Promoted from Preliminary Round",
-        "promotion": "Promotion"
-      },
       "cv": "CV",
       "previewCv": "Preview",
       "downloadCv": "Download",
@@ -1093,7 +1077,9 @@
           "description": "Reject {team}.",
           "confirm": "Reject team"
         }
-      }
+      },
+      "files": "Files",
+      "openScreening": "Review on the screening page"
     },
     "mail": {
       "eyebrow": "Admin mail",
@@ -1178,8 +1164,9 @@
           "assigned": "Track assigned"
         },
         "admission": {
-          "cv_screening": "CV screening",
-          "round_0_5_promotion": "Promoted from Preliminary Round"
+          "open_registration": "Registration",
+          "application": "Application",
+          "promotion": "Promoted"
         },
         "inactiveTrack": "{track} (inactive)"
       },
@@ -1350,7 +1337,10 @@
         "wakeNotConfigured": "The export is queued, but the exporter URL is not configured in the web app.",
         "createError": "The ZIP export could not be queued. Please try again.",
         "downloadError": "The ZIP download could not be created. It may have expired."
-      }
+      },
+      "deliverablePicker": "Choose a deliverable",
+      "noDeliverablesTitle": "This round has no deliverables",
+      "noDeliverablesDescription": "Add a deliverable in the round builder to collect submissions."
     },
     "detail": {
       "eyebrow": "Team details",
@@ -1405,7 +1395,9 @@
       "preferenceStatus": "Preference status",
       "preferences": "Preferences",
       "assignedTrack": "Assigned track",
-      "isEliminated": "Is Eliminated"
+      "isEliminated": "Is Eliminated",
+      "admissionKind": "Admission",
+      "attempt": "Attempt"
     },
     "values": {
       "verified": "Verified",
@@ -1435,7 +1427,13 @@
         "not_submitted": "Not submitted",
         "submitted": "Submitted",
         "assigned": "Assigned"
-      }
+      },
+      "admissionKind": {
+        "open_registration": "Registration",
+        "application": "Application",
+        "promotion": "Promotion"
+      },
+      "memberCountPlain": "{count, plural, one {# member} other {# members}}"
     },
     "actions": {
       "view": "View",
@@ -1462,6 +1460,179 @@
       "mailDetail": "This mail campaign could not be loaded. Check your connection and try again.",
       "preview": "The file preview could not be created. Please try again.",
       "download": "The file download could not be created. Please try again."
+    },
+    "rounds": {
+      "title": "Round builder",
+      "description": "Create rounds and decide how teams enter, what they submit, and how they are divided into tracks.",
+      "loadError": "Could not load the round configuration.",
+      "emptyTitle": "No rounds yet",
+      "emptyDescription": "Create the first round to start accepting teams.",
+      "notFoundTitle": "Round not found",
+      "notFoundDescription": "This round may have been deleted. Return to the round list and try again.",
+      "back": "Back to rounds",
+      "editorDescription": "Changes apply immediately to the participant dashboard and admin pages.",
+      "liveRoundNote": "This round already has teams. Form changes only affect new registrations; existing answers and submissions are kept.",
+      "teamCount": "{count, plural, =0 {No teams} one {# team} other {# teams}}",
+      "create": "New round",
+      "createTitle": "Create a round",
+      "createDescription": "You can configure admission, deliverables, and tracks after the round is created.",
+      "created": "Round created.",
+      "saved": "Changes saved.",
+      "saveError": "Changes could not be saved. Check the values and try again.",
+      "deleted": "Deleted.",
+      "deleteBlocked": "This round has teams or is used elsewhere, so it can only be archived.",
+      "deliverableArchived": "The deliverable has submissions, so it was archived instead of deleted.",
+      "saving": "Saving…",
+      "save": "Save",
+      "add": "Add",
+      "edit": "Edit",
+      "remove": "Remove",
+      "delete": "Delete",
+      "archive": "Archive",
+      "unarchive": "Restore",
+      "archived": "Archived",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "openOverview": "Open overview settings",
+      "tracksHint": "Tracks, track descriptions, and problem statements are managed in the Overview so organizers can update them during the round.",
+      "selectRound": "Select a round",
+      "promotionFrom": "Promotion from {round}",
+      "promotionHint": "Organizers can promote approved teams from these rounds. Promoted teams are approved automatically and keep their roster.",
+      "noPromotions": "No promotion sources yet.",
+      "addPromotion": "Allow promotion from",
+      "customFieldsHint": "Extra questions shown on the registration form. Keys are stored with each answer, so avoid renaming keys after teams register.",
+      "fieldOptionsHint": "One option per line: value | English label | Vietnamese label.",
+      "addField": "Add question",
+      "removeField": "Remove question",
+      "noDeliverables": "This round does not collect submissions yet.",
+      "addDeliverable": "Add deliverable",
+      "removePromotion": {
+        "title": "Remove this promotion source?",
+        "description": "Organizers will no longer be able to promote teams from {round}. Teams already promoted stay in this round."
+      },
+      "removeDeliverable": {
+        "title": "Remove this deliverable?",
+        "description": "If teams have already submitted, the deliverable is archived and its submissions stay available."
+      },
+      "deleteConfirmation": {
+        "title": "Delete this round?",
+        "description": "{round} has no teams. Its configuration, tracks, and deliverables will be deleted."
+      },
+      "columns": {
+        "order": "Order",
+        "round": "Round",
+        "admission": "Admission",
+        "tracks": "Tracks",
+        "deliverables": "Deliverables",
+        "teams": "Teams",
+        "actions": "Actions"
+      },
+      "sections": {
+        "general": "General",
+        "generalDescription": "Name, dashboard copy, team size, and track division.",
+        "admission": "Admission",
+        "admissionDescription": "How teams enter this round: a registration form, a reviewed application, and/or promotion from earlier rounds.",
+        "deliverables": "Deliverables",
+        "deliverablesDescription": "Files teams upload in this round. Each deliverable has its own file types and attempt limit.",
+        "tracks": "Tracks and problem statements"
+      },
+      "languages": {
+        "en": "English",
+        "vi": "Vietnamese"
+      },
+      "fields": {
+        "slug": "URL slug",
+        "slugHint": "Used in dashboard and admin links, e.g. /dashboard/round-6. Lowercase letters, numbers, dots, and hyphens.",
+        "name": "Round name",
+        "nameEn": "Round name (English)",
+        "nameVi": "Round name (Vietnamese)",
+        "tagline": "Card tagline",
+        "hubDescription": "Card description",
+        "eliminationMessage": "Message for eliminated teams",
+        "teamSizeMin": "Minimum team size",
+        "teamSizeMax": "Maximum team size",
+        "trackMode": "Track division",
+        "preferenceCount": "Preferences per team",
+        "registrationKind": "Registration",
+        "formOptions": "Form options",
+        "autoApprove": "Approve automatically",
+        "awarenessSource": "Ask how teams heard about MASC",
+        "gmailOnly": "Teammates must use Gmail",
+        "cv": "CV for every member",
+        "proofs": "CV proof files",
+        "collectPreferences": "Collect track preferences",
+        "memberPhone": "Member phone",
+        "memberFacebook": "Member Facebook profile",
+        "proofsPerMember": "Max proofs per member",
+        "proofMembers": "Members who must upload proofs",
+        "promotionSources": "Promotion sources",
+        "customFields": "Custom questions",
+        "fieldKey": "Key",
+        "fieldType": "Type",
+        "fieldScope": "Asked for",
+        "fieldRequired": "Required",
+        "fieldLabel": "Question",
+        "fieldOptions": "Options",
+        "deliverableName": "Deliverable name",
+        "filenameLabel": "File name label",
+        "maxAttempts": "Attempts allowed",
+        "maxFileSize": "Max file size (MiB)",
+        "maxFileSizeDefault": "Default limit",
+        "acceptedFileTypes": "Accepted file types",
+        "deliverableOptions": "Availability",
+        "isOpen": "Accepting uploads",
+        "requiresTrack": "Only for teams with an assigned track"
+      },
+      "trackModes": {
+        "none": "No tracks",
+        "admin_assign": "Organizers assign tracks",
+        "ranked_preferences": "Teams rank tracks, organizers assign"
+      },
+      "trackModeHints": {
+        "none": "All teams in this round work on the same brief.",
+        "admin_assign": "Organizers assign each approved team to a track on the screening page.",
+        "ranked_preferences": "Captains rank their preferred tracks, then organizers assign one of them on the screening page."
+      },
+      "admissionKinds": {
+        "none": "No registration (promotion only)",
+        "open_registration": "Open registration",
+        "application": "Reviewed application",
+        "promotion": "Promotion"
+      },
+      "admissionKindHints": {
+        "none": "Teams can only join through promotion from another round.",
+        "open_registration": "Teams register from the dashboard and are reviewed on the Teams page.",
+        "application": "Teams apply from the dashboard and are reviewed on the Screening page, for example with CVs."
+      },
+      "requirements": {
+        "off": "Not collected",
+        "optional": "Optional",
+        "required": "Required"
+      },
+      "fieldTypes": {
+        "text": "Short text",
+        "textarea": "Long text",
+        "url": "Link",
+        "select": "Dropdown"
+      },
+      "fieldScopes": {
+        "team": "The team",
+        "member": "Every member"
+      },
+      "errors": {
+        "slug": "Use 1–64 lowercase letters, numbers, dots, or hyphens, starting with a letter or number.",
+        "slugExists": "Another round already uses this slug.",
+        "name": "Enter a name in both English and Vietnamese.",
+        "teamSize": "Team sizes must be between 1 and 10, and the maximum cannot be below the minimum.",
+        "preferenceCount": "Preferences per team must be between 1 and 10.",
+        "tracksInUse": "Teams already have tracks or preferences in this round, so the track division cannot be changed this way.",
+        "form": "Check the form options and custom questions. Keys must be unique and dropdowns need at least two options.",
+        "proofMembers": "The number of members who must upload proofs cannot exceed the maximum team size.",
+        "pathInUse": "Teams already joined through this admission path, so it cannot be changed or removed.",
+        "attempts": "Attempts must be a whole number between 1 and 20.",
+        "fileSize": "Enter a whole number of MiB, or leave it empty to use the default limit.",
+        "fileTypes": "Select at least one file type."
+      }
     }
   },
   "UserMenu": {

@@ -1,316 +1,162 @@
 import { db } from "@masc-landing/db";
 import {
-	members,
-	preferencesSettings,
-	roundOneMemberCvs,
-	roundOneMembers,
-	roundOneTeams,
-	roundThreeMembers,
-	roundThreeTeams,
-	roundTwoMembers,
-	roundTwoTeams,
-	teams,
-	roundFourTeams,
-	roundFourMembers,
-	roundFiveTeams,
-	roundFiveMembers,
+	roundAdmissionPaths,
+	roundEntries,
+	roundEntryFiles,
+	roundEntryMembers,
+	roundEntryPreferences,
+	roundTracks,
 } from "@masc-landing/db/schema/index";
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 
-import type { RoundId } from "./rounds";
-import { resolveRoundOnePreferences } from "./round-one-preferences";
+import { preferenceStatusOf, type AdmissionKind, type PreferenceStatus, type RoundId } from "./rounds";
 
 export type MembershipUser = { id: string; email: string };
 
-async function roundHalfMembership(user: MembershipUser) {
-	const email = user.email.trim().toLowerCase();
-	const [membership] = await db.select({
-		isCaptain: members.isCaptain,
-		teamId: teams.id,
-		teamName: teams.teamName,
-		registrationStatus: teams.registrationStatus,
-		isEliminated: teams.isEliminated,
-		captainPhone: teams.captainPhone,
-	}).from(members).innerJoin(teams, eq(members.teamId, teams.id)).where(or(
-		and(eq(teams.captainId, user.id), eq(members.isCaptain, true)),
-		sql`lower(${members.email}) = ${email}`,
-	)).limit(1);
-	if (!membership) return { registered: false as const, round: "0.5" as const };
-	const roster = await db.select({
-		id: members.id,
-		fullName: members.fullName,
-		email: members.email,
-		birthdate: members.birthdate,
-		universityName: members.universityName,
-		isCaptain: members.isCaptain,
-	}).from(members).where(eq(members.teamId, membership.teamId))
-		.orderBy(sql`${members.isCaptain} desc`, members.fullName);
-	return {
-		registered: true as const,
-		round: "0.5" as const,
-		role: membership.isCaptain ? "captain" as const : "member" as const,
-		team: {
-			id: membership.teamId,
-			name: membership.teamName,
-			status: membership.registrationStatus,
-			isEliminated: membership.isEliminated,
-			captainPhone: membership.captainPhone,
-			admissionMethod: "direct" as const,
-			members: roster,
-		},
+export type MembershipMember = {
+	id: string;
+	fullName: string;
+	email: string;
+	birthdate: string;
+	universityName: string;
+	phone: string | null;
+	facebookProfileUrl: string | null;
+	isCaptain: boolean;
+	hasCv: boolean;
+	answers: Record<string, string>;
+};
+
+export type RegisteredMembership = {
+	registered: true;
+	round: RoundId;
+	role: "captain" | "member";
+	team: {
+		id: string;
+		name: string;
+		status: "pending" | "approved" | "rejected";
+		isEliminated: boolean;
+		captainPhone: string;
+		admissionKind: AdmissionKind;
+		sourceRoundId: RoundId | null;
+		sourceTeamId: string | null;
+		preferenceStatus: PreferenceStatus;
+		preferences: { id: string; name: string }[];
+		assignedTrack: { id: string; name: string; isSubmissionOpen: boolean } | null;
+		answers: Record<string, string>;
+		members: MembershipMember[];
 	};
+};
+export type Membership = RegisteredMembership | { registered: false; round: RoundId };
+
+/** Finds the user's entries (as captain or listed member) in the given rounds. */
+async function findEntries(user: MembershipUser, roundIds?: RoundId[]) {
+	const email = user.email.trim().toLowerCase();
+	const rows = await db.selectDistinctOn([roundEntries.roundId], {
+		entryId: roundEntries.id,
+		roundId: roundEntries.roundId,
+		isCaptain: roundEntryMembers.isCaptain,
+	}).from(roundEntryMembers)
+		.innerJoin(roundEntries, eq(roundEntryMembers.entryId, roundEntries.id))
+		.where(and(
+			roundIds ? inArray(roundEntries.roundId, roundIds) : undefined,
+			or(
+				and(eq(roundEntries.captainId, user.id), eq(roundEntryMembers.isCaptain, true)),
+				sql`lower(${roundEntryMembers.email}) = ${email}`,
+			),
+		))
+		.orderBy(roundEntries.roundId, desc(roundEntryMembers.isCaptain));
+	return rows;
 }
 
-async function roundOneMembership(user: MembershipUser) {
-	const email = user.email.trim().toLowerCase();
-	const [membership] = await db.select({
-		isCaptain: roundOneMembers.isCaptain,
-		teamId: roundOneTeams.id,
-		teamName: roundOneTeams.teamName,
-		registrationStatus: roundOneTeams.registrationStatus,
-		isEliminated: roundOneTeams.isEliminated,
-		captainPhone: roundOneTeams.captainPhone,
-		admissionMethod: roundOneTeams.admissionMethod,
-		sourceTeamId: roundOneTeams.sourceRoundHalfTeamId,
-		preferenceStatus: roundOneTeams.preferenceStatus,
-		preferences: roundOneTeams.preferences,
-		assignedTrackId: roundOneTeams.assignedTrackId,
-		assignedTrackName: preferencesSettings.name,
-		assignedTrackSubmissionOpen: preferencesSettings.isSubmissionOpen,
-	}).from(roundOneMembers)
-		.innerJoin(roundOneTeams, eq(roundOneMembers.teamId, roundOneTeams.id))
-		.leftJoin(preferencesSettings, eq(roundOneTeams.assignedTrackId, preferencesSettings.id)).where(or(
-		and(eq(roundOneTeams.captainId, user.id), eq(roundOneMembers.isCaptain, true)),
-		sql`lower(${roundOneMembers.email}) = ${email}`,
-	)).limit(1);
-	if (!membership) return { registered: false as const, round: "1" as const };
-	const [roster, resolvedPreferences] = await Promise.all([db.select({
-		id: roundOneMembers.id,
-		fullName: roundOneMembers.fullName,
-		email: roundOneMembers.email,
-		birthdate: roundOneMembers.birthdate,
-		universityName: roundOneMembers.universityName,
-		phone: roundOneMembers.phone,
-		facebookProfileUrl: roundOneMembers.facebookProfileUrl,
-		isCaptain: roundOneMembers.isCaptain,
-		hasCv: sql<boolean>`${roundOneMemberCvs.id} is not null`,
-	}).from(roundOneMembers).leftJoin(roundOneMemberCvs, eq(roundOneMemberCvs.memberId, roundOneMembers.id))
-		.where(eq(roundOneMembers.teamId, membership.teamId))
-		.orderBy(sql`${roundOneMembers.isCaptain} desc`, roundOneMembers.fullName),
-		resolveRoundOnePreferences(membership.preferences),
+async function buildMemberships(found: { entryId: string; roundId: string; isCaptain: boolean }[]) {
+	if (!found.length) return new Map<RoundId, RegisteredMembership>();
+	const entryIds = found.map((row) => row.entryId);
+	const [entries, roster, cvs, preferences] = await Promise.all([
+		db.select({
+			id: roundEntries.id,
+			roundId: roundEntries.roundId,
+			teamName: roundEntries.teamName,
+			status: roundEntries.status,
+			isEliminated: roundEntries.isEliminated,
+			captainPhone: roundEntries.captainPhone,
+			admissionKind: roundAdmissionPaths.kind,
+			sourceRoundId: roundAdmissionPaths.sourceRoundId,
+			sourceEntryId: roundEntries.sourceEntryId,
+			preferenceSubmittedAt: roundEntries.preferenceSubmittedAt,
+			trackId: roundEntries.trackId,
+			trackName: roundTracks.name,
+			trackSubmissionOpen: roundTracks.submissionOpen,
+			answers: roundEntries.answers,
+		}).from(roundEntries)
+			.innerJoin(roundAdmissionPaths, eq(roundEntries.admissionPathId, roundAdmissionPaths.id))
+			.leftJoin(roundTracks, eq(roundEntries.trackId, roundTracks.id))
+			.where(inArray(roundEntries.id, entryIds)),
+		db.select({
+			id: roundEntryMembers.id,
+			entryId: roundEntryMembers.entryId,
+			fullName: roundEntryMembers.fullName,
+			email: roundEntryMembers.email,
+			birthdate: roundEntryMembers.birthdate,
+			universityName: roundEntryMembers.universityName,
+			phone: roundEntryMembers.phone,
+			facebookProfileUrl: roundEntryMembers.facebookProfileUrl,
+			isCaptain: roundEntryMembers.isCaptain,
+			answers: roundEntryMembers.answers,
+		}).from(roundEntryMembers).where(inArray(roundEntryMembers.entryId, entryIds))
+			.orderBy(desc(roundEntryMembers.isCaptain), asc(roundEntryMembers.fullName)),
+		db.select({ memberId: roundEntryFiles.memberId }).from(roundEntryFiles)
+			.where(and(inArray(roundEntryFiles.entryId, entryIds), eq(roundEntryFiles.kind, "cv"))),
+		db.select({
+			entryId: roundEntryPreferences.entryId,
+			trackId: roundEntryPreferences.trackId,
+			name: roundTracks.name,
+			rank: roundEntryPreferences.rank,
+		}).from(roundEntryPreferences)
+			.innerJoin(roundTracks, eq(roundEntryPreferences.trackId, roundTracks.id))
+			.where(inArray(roundEntryPreferences.entryId, entryIds))
+			.orderBy(asc(roundEntryPreferences.rank)),
 	]);
-	return {
-		registered: true as const,
-		round: "1" as const,
-		role: membership.isCaptain ? "captain" as const : "member" as const,
-		team: {
-			id: membership.teamId,
-			name: membership.teamName,
-			status: membership.registrationStatus,
-			isEliminated: membership.isEliminated,
-			captainPhone: membership.captainPhone,
-			admissionMethod: membership.admissionMethod,
-			sourceTeamId: membership.sourceTeamId,
-			preferenceStatus: membership.preferenceStatus,
-			preferences: resolvedPreferences,
-			assignedTrack: membership.assignedTrackId && membership.assignedTrackName
-				? {
-					id: membership.assignedTrackId,
-					name: membership.assignedTrackName,
-					isSubmissionOpen: membership.assignedTrackSubmissionOpen ?? false,
-				}
-				: null,
-			members: roster,
-		},
-	};
+	const withCv = new Set(cvs.map((cv) => cv.memberId));
+	const memberships = new Map<RoundId, RegisteredMembership>();
+	for (const row of found) {
+		const entry = entries.find((candidate) => candidate.id === row.entryId);
+		if (!entry) continue;
+		memberships.set(entry.roundId, {
+			registered: true,
+			round: entry.roundId,
+			role: row.isCaptain ? "captain" : "member",
+			team: {
+				id: entry.id,
+				name: entry.teamName,
+				status: entry.status,
+				isEliminated: entry.isEliminated,
+				captainPhone: entry.captainPhone,
+				admissionKind: entry.admissionKind,
+				sourceRoundId: entry.sourceRoundId,
+				sourceTeamId: entry.sourceEntryId,
+				preferenceStatus: preferenceStatusOf(entry),
+				preferences: preferences.filter((preference) => preference.entryId === entry.id)
+					.map((preference) => ({ id: preference.trackId, name: preference.name })),
+				assignedTrack: entry.trackId && entry.trackName !== null ? {
+					id: entry.trackId,
+					name: entry.trackName,
+					isSubmissionOpen: entry.trackSubmissionOpen ?? false,
+				} : null,
+				answers: entry.answers,
+				members: roster.filter((member) => member.entryId === entry.id)
+					.map(({ entryId: _entryId, ...member }) => ({ ...member, hasCv: withCv.has(member.id) })),
+			},
+		});
+	}
+	return memberships;
 }
 
-async function roundTwoMembership(user: MembershipUser) {
-	const email = user.email.trim().toLowerCase();
-	const [membership] = await db.select({
-		isCaptain: roundTwoMembers.isCaptain,
-		teamId: roundTwoTeams.id,
-		teamName: roundTwoTeams.teamName,
-		registrationStatus: roundTwoTeams.registrationStatus,
-		isEliminated: roundTwoTeams.isEliminated,
-		captainPhone: roundTwoTeams.captainPhone,
-		sourceRoundHalfTeamId: roundTwoTeams.sourceRoundHalfTeamId,
-		sourceRoundOneTeamId: roundTwoTeams.sourceRoundOneTeamId,
-	}).from(roundTwoMembers).innerJoin(roundTwoTeams, eq(roundTwoMembers.teamId, roundTwoTeams.id)).where(or(
-		and(eq(roundTwoTeams.captainId, user.id), eq(roundTwoMembers.isCaptain, true)),
-		sql`lower(${roundTwoMembers.email}) = ${email}`,
-	)).limit(1);
-	if (!membership) return { registered: false as const, round: "2" as const };
-	const roster = await db.select({
-		id: roundTwoMembers.id,
-		fullName: roundTwoMembers.fullName,
-		email: roundTwoMembers.email,
-		birthdate: roundTwoMembers.birthdate,
-		universityName: roundTwoMembers.universityName,
-		isCaptain: roundTwoMembers.isCaptain,
-	}).from(roundTwoMembers).where(eq(roundTwoMembers.teamId, membership.teamId))
-		.orderBy(sql`${roundTwoMembers.isCaptain} desc`, roundTwoMembers.fullName);
-	return {
-		registered: true as const,
-		round: "2" as const,
-		role: membership.isCaptain ? "captain" as const : "member" as const,
-		team: {
-			id: membership.teamId,
-			name: membership.teamName,
-			status: membership.registrationStatus,
-			isEliminated: membership.isEliminated,
-			captainPhone: membership.captainPhone,
-			admissionMethod: "promotion" as const,
-			sourceRound: membership.sourceRoundOneTeamId ? "1" as const : "0.5" as const,
-			sourceTeamId: membership.sourceRoundOneTeamId ?? membership.sourceRoundHalfTeamId,
-			members: roster,
-		},
-	};
+export async function getRoundMembership(user: MembershipUser, round: RoundId): Promise<Membership> {
+	const memberships = await buildMemberships(await findEntries(user, [round]));
+	return memberships.get(round) ?? { registered: false, round };
 }
 
-async function roundThreeMembership(user: MembershipUser) {
-	const email = user.email.trim().toLowerCase();
-	const [membership] = await db.select({
-		isCaptain: roundThreeMembers.isCaptain,
-		teamId: roundThreeTeams.id,
-		teamName: roundThreeTeams.teamName,
-		registrationStatus: roundThreeTeams.registrationStatus,
-		isEliminated: roundThreeTeams.isEliminated,
-		captainPhone: roundThreeTeams.captainPhone,
-		sourceTeamId: roundThreeTeams.sourceRoundTwoTeamId,
-	}).from(roundThreeMembers).innerJoin(roundThreeTeams, eq(roundThreeMembers.teamId, roundThreeTeams.id)).where(or(
-		and(eq(roundThreeTeams.captainId, user.id), eq(roundThreeMembers.isCaptain, true)),
-		sql`lower(${roundThreeMembers.email}) = ${email}`,
-	)).limit(1);
-	if (!membership) return { registered: false as const, round: "3" as const };
-	const roster = await db.select({
-		id: roundThreeMembers.id,
-		fullName: roundThreeMembers.fullName,
-		email: roundThreeMembers.email,
-		birthdate: roundThreeMembers.birthdate,
-		universityName: roundThreeMembers.universityName,
-		isCaptain: roundThreeMembers.isCaptain,
-	}).from(roundThreeMembers).where(eq(roundThreeMembers.teamId, membership.teamId))
-		.orderBy(sql`${roundThreeMembers.isCaptain} desc`, roundThreeMembers.fullName);
-	return {
-		registered: true as const,
-		round: "3" as const,
-		role: membership.isCaptain ? "captain" as const : "member" as const,
-		team: {
-			id: membership.teamId,
-			name: membership.teamName,
-			status: membership.registrationStatus,
-			isEliminated: membership.isEliminated,
-			captainPhone: membership.captainPhone,
-			admissionMethod: "promotion" as const,
-			sourceRound: "2" as const,
-			sourceTeamId: membership.sourceTeamId,
-			members: roster,
-		},
-	};
-}
-
-async function roundFourMembership(user: MembershipUser) {
-	const email = user.email.trim().toLowerCase();
-	const [membership] = await db.select({
-		isCaptain: roundFourMembers.isCaptain,
-		teamId: roundFourTeams.id,
-		teamName: roundFourTeams.teamName,
-		registrationStatus: roundFourTeams.registrationStatus,
-		isEliminated: roundFourTeams.isEliminated,
-		captainPhone: roundFourTeams.captainPhone,
-		sourceTeamId: roundFourTeams.sourceRoundThreeTeamId,
-	}).from(roundFourMembers).innerJoin(roundFourTeams, eq(roundFourMembers.teamId, roundFourTeams.id)).where(or(
-		and(eq(roundFourTeams.captainId, user.id), eq(roundFourMembers.isCaptain, true)),
-		sql`lower(${roundFourMembers.email}) = ${email}`,
-	)).limit(1);
-	if (!membership) return { registered: false as const, round: "4" as const };
-	const roster = await db.select({
-		id: roundFourMembers.id,
-		fullName: roundFourMembers.fullName,
-		email: roundFourMembers.email,
-		birthdate: roundFourMembers.birthdate,
-		universityName: roundFourMembers.universityName,
-		isCaptain: roundFourMembers.isCaptain,
-	}).from(roundFourMembers).where(eq(roundFourMembers.teamId, membership.teamId))
-		.orderBy(sql`${roundFourMembers.isCaptain} desc`, roundFourMembers.fullName);
-	return {
-		registered: true as const,
-		round: "4" as const,
-		role: membership.isCaptain ? "captain" as const : "member" as const,
-		team: {
-			id: membership.teamId,
-			name: membership.teamName,
-			status: membership.registrationStatus,
-			isEliminated: membership.isEliminated,
-			captainPhone: membership.captainPhone,
-			admissionMethod: "promotion" as const,
-			sourceRound: "3" as const,
-			sourceTeamId: membership.sourceTeamId,
-			members: roster,
-		},
-	};
-}
-
-async function roundFiveMembership(user: MembershipUser) {
-	const email = user.email.trim().toLowerCase();
-	const [membership] = await db.select({
-		isCaptain: roundFiveMembers.isCaptain,
-		teamId: roundFiveTeams.id,
-		teamName: roundFiveTeams.teamName,
-		registrationStatus: roundFiveTeams.registrationStatus,
-		isEliminated: roundFiveTeams.isEliminated,
-		captainPhone: roundFiveTeams.captainPhone,
-		sourceTeamId: roundFiveTeams.sourceRoundFourTeamId,
-	}).from(roundFiveMembers).innerJoin(roundFiveTeams, eq(roundFiveMembers.teamId, roundFiveTeams.id)).where(or(
-		and(eq(roundFiveTeams.captainId, user.id), eq(roundFiveMembers.isCaptain, true)),
-		sql`lower(${roundFiveMembers.email}) = ${email}`,
-	)).limit(1);
-	if (!membership) return { registered: false as const, round: "5" as const };
-	const roster = await db.select({
-		id: roundFiveMembers.id,
-		fullName: roundFiveMembers.fullName,
-		email: roundFiveMembers.email,
-		birthdate: roundFiveMembers.birthdate,
-		universityName: roundFiveMembers.universityName,
-		isCaptain: roundFiveMembers.isCaptain,
-	}).from(roundFiveMembers).where(eq(roundFiveMembers.teamId, membership.teamId))
-		.orderBy(sql`${roundFiveMembers.isCaptain} desc`, roundFiveMembers.fullName);
-	return {
-		registered: true as const,
-		round: "5" as const,
-		role: membership.isCaptain ? "captain" as const : "member" as const,
-		team: {
-			id: membership.teamId,
-			name: membership.teamName,
-			status: membership.registrationStatus,
-			isEliminated: membership.isEliminated,
-			captainPhone: membership.captainPhone,
-			admissionMethod: "promotion" as const,
-			sourceRound: "4" as const,
-			sourceTeamId: membership.sourceTeamId,
-			members: roster,
-		},
-	};
-}
-
-export async function getRoundMembership(user: MembershipUser, round: RoundId) {
-	if (round === "0.5") return roundHalfMembership(user);
-	if (round === "1") return roundOneMembership(user);
-	if (round === "2") return roundTwoMembership(user);
-	if (round === "4") return roundFourMembership(user);
-	if (round === "5") return roundFiveMembership(user);
-	return roundThreeMembership(user);
-}
-
-export async function getRoundMemberships(user: MembershipUser) {
-	const [roundHalf, roundOne, roundTwo, roundThree, roundFour, roundFive] = await Promise.all([
-		roundHalfMembership(user),
-		roundOneMembership(user),
-		roundTwoMembership(user),
-		roundThreeMembership(user),
-		roundFourMembership(user),
-		roundFiveMembership(user),
-	]);
-	return { "0.5": roundHalf, "1": roundOne, "2": roundTwo, "3": roundThree, "4": roundFour, "5": roundFive };
+/** Memberships keyed by round id; rounds without an entry are absent. */
+export async function getRoundMemberships(user: MembershipUser): Promise<Record<RoundId, RegisteredMembership>> {
+	return Object.fromEntries(await buildMemberships(await findEntries(user)));
 }

@@ -1,5 +1,5 @@
 import AuthenticatedDashboard from "./authenticated-dashboard";
 
 export default function DashboardPage() {
-  return <AuthenticatedDashboard activeTab="overview" />;
+  return <AuthenticatedDashboard activeRound={null} />;
 }

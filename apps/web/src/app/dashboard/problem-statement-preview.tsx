@@ -1,16 +1,10 @@
 "use client";
 
 import { Button } from "@masc-landing/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@masc-landing/ui/components/dialog";
-import { useQuery } from "@tanstack/react-query";
-import { FileTextIcon, MaximizeIcon, MinimizeIcon, RefreshCwIcon, XIcon } from "lucide-react";
+import { FileTextIcon, MaximizeIcon, MinimizeIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-
-import type { ProblemStatementRound } from "@masc-landing/api/round-problem-statements";
-import { useRoundLabel } from "@/hooks/use-round-label";
-import { trpc } from "@/utils/trpc";
 
 type Statement = { originalFilename: string; fileSize: number; previewUrl: string; description?: string | null };
 
@@ -66,23 +60,4 @@ export function ProblemStatementPreview({ statement }: { statement: Statement })
 			</DialogContent>
 		</Dialog>
 	</section>;
-}
-
-export default function RoundProblemStatement({ round }: { round: ProblemStatementRound }) {
-	const t = useTranslations("Dashboard");
-	const roundLabel = useRoundLabel()(round);
-	const statement = useQuery(trpc.roundProblemStatement.current.queryOptions({ round }));
-	return <Card className="dashboard-card">
-		<CardHeader><CardTitle>{t("problemStatement.title", { roundLabel })}</CardTitle></CardHeader>
-		<CardContent>
-			{statement.isPending ? <p className="problem-statement-message">{t("preferences.problemStatement.loading")}</p>
-				: statement.isError ? <div className="problem-statement-message problem-statement-error">
-					<p>{t("errors.loadDescription")}</p>
-					<Button type="button" size="sm" variant="outline" onClick={() => void statement.refetch()}>
-						<RefreshCwIcon aria-hidden="true" />{t("preferences.problemStatement.retry")}
-					</Button>
-				</div> : statement.data ? <ProblemStatementPreview statement={statement.data} />
-					: <p className="problem-statement-message">{t("preferences.problemStatement.unavailable")}</p>}
-		</CardContent>
-	</Card>;
 }

@@ -3,49 +3,33 @@ import test from "node:test";
 
 import { resolveSubmissionAvailability } from "./submission-availability-policy";
 
-test("a closed Round 1 master setting denies every track", () => {
-	for (const roundOneTrackOpen of [false, true]) {
-		assert.deepEqual(resolveSubmissionAvailability({
-			round: "1",
-			roundOpen: false,
-			roundOneTrackAssigned: true,
-			roundOneTrackOpen,
-		}), { isOpen: false, reason: "ROUND_SUBMISSION_CLOSED" });
+const open = { roundOpen: true, deliverableOpen: true, requiresTrack: false };
+
+test("a closed round master switch denies every deliverable and track", () => {
+	for (const requiresTrack of [false, true]) {
+		for (const trackOpen of [false, true]) {
+			assert.deepEqual(resolveSubmissionAvailability({ ...open, roundOpen: false, requiresTrack, trackAssigned: true, trackOpen }),
+				{ isOpen: false, reason: "ROUND_SUBMISSION_CLOSED" });
+		}
 	}
 });
 
-test("an open Round 1 master setting still denies a closed assigned track", () => {
-	assert.deepEqual(resolveSubmissionAvailability({
-		round: "1",
-		roundOpen: true,
-		roundOneTrackAssigned: true,
-		roundOneTrackOpen: false,
-	}), { isOpen: false, reason: "ROUND_ONE_TRACK_SUBMISSION_CLOSED" });
+test("a closed deliverable is denied even when the round is open", () => {
+	assert.deepEqual(resolveSubmissionAvailability({ ...open, deliverableOpen: false }),
+		{ isOpen: false, reason: "DELIVERABLE_CLOSED" });
 });
 
-test("Round 1 opens when both the master setting and assigned track are open", () => {
-	assert.deepEqual(resolveSubmissionAvailability({
-		round: "1",
-		roundOpen: true,
-		roundOneTrackAssigned: true,
-		roundOneTrackOpen: true,
-	}), { isOpen: true, reason: null });
+test("deliverables without a track requirement ignore track state", () => {
+	assert.deepEqual(resolveSubmissionAvailability({ ...open, trackAssigned: false, trackOpen: false }),
+		{ isOpen: true, reason: null });
 });
 
-test("Round 1 denies a team without an assigned track", () => {
-	assert.deepEqual(resolveSubmissionAvailability({
-		round: "1",
-		roundOpen: true,
-		roundOneTrackAssigned: false,
-		roundOneTrackOpen: true,
-	}), { isOpen: false, reason: "ROUND_ONE_TRACK_NOT_ASSIGNED" });
-});
-
-test("other rounds depend only on their master setting", () => {
-	for (const round of ["0.5", "2", "3", "4", "5"] as const) {
-		assert.deepEqual(resolveSubmissionAvailability({ round, roundOpen: true }),
-			{ isOpen: true, reason: null });
-		assert.deepEqual(resolveSubmissionAvailability({ round, roundOpen: false }),
-			{ isOpen: false, reason: "ROUND_SUBMISSION_CLOSED" });
-	}
+test("track-bound deliverables need an assigned and open track", () => {
+	const trackBound = { ...open, requiresTrack: true };
+	assert.deepEqual(resolveSubmissionAvailability({ ...trackBound, trackAssigned: false, trackOpen: true }),
+		{ isOpen: false, reason: "TRACK_NOT_ASSIGNED" });
+	assert.deepEqual(resolveSubmissionAvailability({ ...trackBound, trackAssigned: true, trackOpen: false }),
+		{ isOpen: false, reason: "TRACK_SUBMISSION_CLOSED" });
+	assert.deepEqual(resolveSubmissionAvailability({ ...trackBound, trackAssigned: true, trackOpen: true }),
+		{ isOpen: true, reason: null });
 });

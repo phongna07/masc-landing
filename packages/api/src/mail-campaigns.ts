@@ -2,25 +2,12 @@ import { db } from "@masc-landing/db";
 import {
 	mailCampaignDeliveries,
 	mailCampaigns,
-	members,
-	preferencesSettings,
-	roundOneMembers,
-	roundOneSubmissions,
-	roundOneTeams,
-	roundSubmissions,
-	roundThreeMembers,
-	roundThreeSubmissions,
-	roundThreeTeams,
-	roundTwoMembers,
-	roundTwoSubmissions,
-	roundTwoTeams,
-	teams,
-	roundFourTeams,
-	roundFourMembers,
-	roundFourSubmissions,
-	roundFiveTeams,
-	roundFiveMembers,
-	roundFiveSubmissions,
+	roundAdmissionPaths,
+	roundEntries,
+	roundEntryMembers,
+	roundEntryPreferences,
+	roundEntrySubmissions,
+	roundTracks,
 } from "@masc-landing/db/schema/index";
 import { env } from "@masc-landing/env/server";
 import { TRPCError } from "@trpc/server";
@@ -34,7 +21,7 @@ import {
 } from "./email/mail-campaign-template";
 import { sendMail } from "./email/send-mail";
 import {
-	type AdmissionMethod,
+	type AdmissionKind,
 	type MailCampaignAudience,
 	type MailCampaignInput,
 	type MailCampaignTemplateValues,
@@ -43,10 +30,11 @@ import {
 } from "./mail-campaign-schema";
 import {
 	mailCampaignAudienceSchema,
-	matchesRoundOnePreferenceSelection,
+	matchesPreferenceSelection,
 	unknownMailCampaignTrackIds,
 } from "./mail-campaign-audience";
-import type { RoundId } from "./rounds";
+import { requireRoundConfig, usesTracks } from "./round-store";
+import { localize, preferenceStatusOf, type LocalizedText } from "./rounds";
 
 export * from "./mail-campaign-schema";
 export { mailCampaignAudienceSchema } from "./mail-campaign-audience";
@@ -79,10 +67,9 @@ type AudienceTeamRow = {
 	status: RegistrationStatus;
 	isEliminated: boolean;
 	captainPhone: string;
-	preferenceStatus: PreferenceStatus | null;
-	preferences: string[];
+	preferenceStatus: PreferenceStatus;
 	assignedTrackId: string | null;
-	admissionMethod: AdmissionMethod | null;
+	admissionKind: AdmissionKind;
 };
 
 type AudienceMember = {
@@ -105,133 +92,71 @@ export type ResolvedMailCampaignTeam = AudienceTeamRow & {
 	sendable: boolean;
 };
 
-function registrationTables(round: RoundId) {
-	if (round === "0.5") return { team: teams, member: members, submission: roundSubmissions };
-	if (round === "1") return {
-		team: roundOneTeams as unknown as typeof teams,
-		member: roundOneMembers as unknown as typeof members,
-		submission: roundOneSubmissions as unknown as typeof roundSubmissions,
-	};
-	if (round === "2") return {
-		team: roundTwoTeams as unknown as typeof teams,
-		member: roundTwoMembers as unknown as typeof members,
-		submission: roundTwoSubmissions as unknown as typeof roundSubmissions,
-	};
-	if (round === "4") return {
-		team: roundFourTeams as unknown as typeof teams,
-		member: roundFourMembers as unknown as typeof members,
-		submission: roundFourSubmissions as unknown as typeof roundSubmissions,
-	};
-	if (round === "5") return {
-		team: roundFiveTeams as unknown as typeof teams,
-		member: roundFiveMembers as unknown as typeof members,
-		submission: roundFiveSubmissions as unknown as typeof roundSubmissions,
-	};
-	return {
-		team: roundThreeTeams as unknown as typeof teams,
-		member: roundThreeMembers as unknown as typeof members,
-		submission: roundThreeSubmissions as unknown as typeof roundSubmissions,
-	};
-}
-
-function audienceConditions(audience: MailCampaignAudience) {
-	const { team, submission } = registrationTables(audience.round);
-	const conditions = [inArray(team.registrationStatus, audience.registrationStatuses)];
-	if (audience.eliminationFilter !== "any") {
-		conditions.push(eq(team.isEliminated, audience.eliminationFilter === "eliminated"));
-	}
-	const submissionQuery = db.select({ id: submission.id }).from(submission)
-		.where(eq(submission.teamId, team.id));
-	if (audience.submissionFilter === "submitted") conditions.push(exists(submissionQuery));
-	if (audience.submissionFilter === "not_submitted") conditions.push(notExists(submissionQuery));
-	return conditions;
-}
-
-async function getAudienceMemberRows(round: RoundId, teamIds: string[]): Promise<AudienceMember[]> {
-	if (round === "1") {
-		return db.select({
-			id: roundOneMembers.id,
-			teamId: roundOneMembers.teamId,
-			fullName: roundOneMembers.fullName,
-			email: roundOneMembers.email,
-			universityName: roundOneMembers.universityName,
-			phone: roundOneMembers.phone,
-			facebookProfileUrl: roundOneMembers.facebookProfileUrl,
-			isCaptain: roundOneMembers.isCaptain,
-		}).from(roundOneMembers).where(inArray(roundOneMembers.teamId, teamIds))
-			.orderBy(asc(roundOneMembers.teamId), desc(roundOneMembers.isCaptain), asc(roundOneMembers.fullName), asc(roundOneMembers.id));
-	}
-	const { member } = registrationTables(round);
+async function getAudienceTeamRows(audience: MailCampaignAudience, roundUsesTracks: boolean): Promise<AudienceTeamRow[]> {
+	const submissionQuery = db.select({ id: roundEntrySubmissions.id }).from(roundEntrySubmissions)
+		.where(eq(roundEntrySubmissions.entryId, roundEntries.id));
 	const rows = await db.select({
-		id: member.id,
-		teamId: member.teamId,
-		fullName: member.fullName,
-		email: member.email,
-		universityName: member.universityName,
-		isCaptain: member.isCaptain,
-	}).from(member).where(inArray(member.teamId, teamIds))
-		.orderBy(asc(member.teamId), desc(member.isCaptain), asc(member.fullName), asc(member.id));
-	return rows.map((memberRow) => ({ ...memberRow, phone: null, facebookProfileUrl: null }));
-}
-
-async function getAudienceTeamRows(audience: MailCampaignAudience): Promise<AudienceTeamRow[]> {
-	if (audience.round === "1") {
-		const rows = await db.select({
-			id: roundOneTeams.id,
-			name: roundOneTeams.teamName,
-			status: roundOneTeams.registrationStatus,
-			isEliminated: roundOneTeams.isEliminated,
-			captainPhone: roundOneTeams.captainPhone,
-			preferenceStatus: roundOneTeams.preferenceStatus,
-			preferences: roundOneTeams.preferences,
-			assignedTrackId: roundOneTeams.assignedTrackId,
-			admissionMethod: roundOneTeams.admissionMethod,
-		}).from(roundOneTeams).where(and(
-			...audienceConditions(audience),
-			inArray(roundOneTeams.preferenceStatus, audience.preferenceStatuses),
-			inArray(roundOneTeams.admissionMethod, audience.admissionMethods),
-		)).orderBy(asc(roundOneTeams.teamName), asc(roundOneTeams.id));
-		return rows.filter((team) => matchesRoundOnePreferenceSelection(team, audience));
-	}
-
-	const { team } = registrationTables(audience.round);
-	const rows = await db.select({
-		id: team.id,
-		name: team.teamName,
-		status: team.registrationStatus,
-		isEliminated: team.isEliminated,
-		captainPhone: team.captainPhone,
-	}).from(team).where(and(...audienceConditions(audience)))
-		.orderBy(asc(team.teamName), asc(team.id));
-	return rows.map((row) => ({
+		id: roundEntries.id,
+		name: roundEntries.teamName,
+		status: roundEntries.status,
+		isEliminated: roundEntries.isEliminated,
+		captainPhone: roundEntries.captainPhone,
+		preferenceSubmittedAt: roundEntries.preferenceSubmittedAt,
+		trackId: roundEntries.trackId,
+		admissionKind: roundAdmissionPaths.kind,
+	}).from(roundEntries)
+		.innerJoin(roundAdmissionPaths, eq(roundEntries.admissionPathId, roundAdmissionPaths.id))
+		.where(and(
+			eq(roundEntries.roundId, audience.round),
+			inArray(roundEntries.status, audience.registrationStatuses),
+			audience.eliminationFilter === "any" ? undefined
+				: eq(roundEntries.isEliminated, audience.eliminationFilter === "eliminated"),
+			audience.submissionFilter === "submitted" ? exists(submissionQuery)
+				: audience.submissionFilter === "not_submitted" ? notExists(submissionQuery) : undefined,
+			audience.admissionKinds.length ? inArray(roundAdmissionPaths.kind, audience.admissionKinds) : undefined,
+		))
+		.orderBy(asc(roundEntries.teamName), asc(roundEntries.id));
+	return rows.map(({ preferenceSubmittedAt, trackId, ...row }) => ({
 		...row,
-		preferenceStatus: null,
-		preferences: [],
-		assignedTrackId: null,
-		admissionMethod: null,
-	}));
+		preferenceStatus: preferenceStatusOf({ trackId, preferenceSubmittedAt }),
+		assignedTrackId: trackId,
+	})).filter((team) => matchesPreferenceSelection(team, audience, roundUsesTracks));
 }
 
 export async function requireKnownMailCampaignTracks(input: MailCampaignAudience) {
+	await requireRoundConfig(input.round);
 	if (!input.assignedTrackIds.length) return;
-	const tracks = await db.select({ id: preferencesSettings.id }).from(preferencesSettings)
-		.where(inArray(preferencesSettings.id, input.assignedTrackIds));
+	const tracks = await db.select({ id: roundTracks.id }).from(roundTracks)
+		.where(and(eq(roundTracks.roundId, input.round), inArray(roundTracks.id, input.assignedTrackIds)));
 	if (unknownMailCampaignTrackIds(input.assignedTrackIds, tracks.map((track) => track.id)).length) {
 		throw new TRPCError({ code: "BAD_REQUEST", message: "UNKNOWN_ASSIGNED_TRACK_ID" });
 	}
 }
 
 export async function resolveMailCampaignAudience(audience: MailCampaignAudience) {
-	const teamRows = await getAudienceTeamRows(audience);
-	if (!teamRows.length) return [];
-	const [memberRows, trackRows] = await Promise.all([
-		getAudienceMemberRows(audience.round, teamRows.map((team) => team.id)),
-		audience.round === "1"
-			? db.select({ id: preferencesSettings.id, name: preferencesSettings.name }).from(preferencesSettings)
-			: Promise.resolve([]),
+	const round = await requireRoundConfig(audience.round);
+	const teamRows = await getAudienceTeamRows(audience, usesTracks(round));
+	if (!teamRows.length) return { round, teams: [] as ResolvedMailCampaignTeam[] };
+	const teamIds = teamRows.map((team) => team.id);
+	const [memberRows, preferenceRows] = await Promise.all([
+		db.select({
+			id: roundEntryMembers.id,
+			teamId: roundEntryMembers.entryId,
+			fullName: roundEntryMembers.fullName,
+			email: roundEntryMembers.email,
+			universityName: roundEntryMembers.universityName,
+			phone: roundEntryMembers.phone,
+			facebookProfileUrl: roundEntryMembers.facebookProfileUrl,
+			isCaptain: roundEntryMembers.isCaptain,
+		}).from(roundEntryMembers).where(inArray(roundEntryMembers.entryId, teamIds))
+			.orderBy(asc(roundEntryMembers.entryId), desc(roundEntryMembers.isCaptain), asc(roundEntryMembers.fullName),
+				asc(roundEntryMembers.id)),
+		db.select({ entryId: roundEntryPreferences.entryId, trackId: roundEntryPreferences.trackId })
+			.from(roundEntryPreferences).where(inArray(roundEntryPreferences.entryId, teamIds))
+			.orderBy(asc(roundEntryPreferences.rank)),
 	]);
-	const tracks = new Map(trackRows.map((track) => [track.id, track.name]));
-	return teamRows.map((team): ResolvedMailCampaignTeam => {
+	const tracks = new Map(round.tracks.map((track) => [track.id, track.name]));
+	const teams = teamRows.map((team): ResolvedMailCampaignTeam => {
 		const roster = memberRows.filter((member) => member.teamId === team.id);
 		const captain = roster.find((member) => member.isCaptain) ?? null;
 		return {
@@ -240,10 +165,11 @@ export async function resolveMailCampaignAudience(audience: MailCampaignAudience
 			captain,
 			cc: captain ? roster.filter((member) => member.id !== captain.id).map((member) => member.email) : [],
 			assignedTrack: team.assignedTrackId ? tracks.get(team.assignedTrackId) ?? "" : "",
-			preferenceNames: team.preferences.map((id) => tracks.get(id) ?? ""),
-			sendable: roster.length === 3 && captain !== null,
+			preferenceNames: preferenceRows.filter((row) => row.entryId === team.id).map((row) => tracks.get(row.trackId) ?? ""),
+			sendable: captain !== null && roster.length >= round.teamSizeMin,
 		};
 	});
+	return { round, teams };
 }
 
 export function campaignRowToInput(campaign: typeof mailCampaigns.$inferSelect): MailCampaignInput {
@@ -255,17 +181,17 @@ export function campaignRowToInput(campaign: typeof mailCampaigns.$inferSelect):
 		submissionFilter: campaign.submissionFilter,
 		preferenceStatuses: campaign.preferenceStatuses,
 		assignedTrackIds: campaign.assignedTrackIds,
-		admissionMethods: campaign.admissionMethods,
+		admissionKinds: campaign.admissionKinds,
 		subjectTemplate: campaign.subjectTemplate,
 		bodyTemplate: campaign.bodyTemplate,
 	};
 }
 
-function templateValues(team: ResolvedMailCampaignTeam, round: RoundId): MailCampaignTemplateValues {
+function templateValues(team: ResolvedMailCampaignTeam, roundName: LocalizedText): MailCampaignTemplateValues {
 	const member = (index: number) => team.members[index];
 	return {
 		team_name: team.name,
-		round,
+		round: localize(roundName, "vi"),
 		captain_name: team.captain?.fullName ?? "",
 		captain_email: team.captain?.email ?? "",
 		captain_phone: team.captainPhone,
@@ -291,16 +217,16 @@ function templateValues(team: ResolvedMailCampaignTeam, round: RoundId): MailCam
 	};
 }
 
-export function renderCampaignForTeam(input: MailCampaignInput, team: ResolvedMailCampaignTeam) {
+export function renderCampaignForTeam(input: MailCampaignInput, team: ResolvedMailCampaignTeam, roundName: LocalizedText) {
 	return renderMailCampaignTemplate({
 		subjectTemplate: input.subjectTemplate,
 		bodyTemplate: input.bodyTemplate,
-		values: templateValues(team, input.round),
+		values: templateValues(team, roundName),
 	});
 }
 
 export async function previewMailCampaign(input: MailCampaignInput, requestedTeamId?: string) {
-	const audience = await resolveMailCampaignAudience(input);
+	const { round, teams: audience } = await resolveMailCampaignAudience(input);
 	const team = requestedTeamId
 		? audience.find((candidate) => candidate.id === requestedTeamId) ?? audience[0]
 		: audience[0];
@@ -318,7 +244,7 @@ export async function previewMailCampaign(input: MailCampaignInput, requestedTea
 			teamName: team.name,
 			toAddress: team.captain?.email ?? "",
 			cc: team.cc,
-			...renderCampaignForTeam(input, team),
+			...renderCampaignForTeam(input, team, round.name),
 		} : null,
 	};
 }
@@ -334,7 +260,7 @@ export async function listMailCampaigns(archived: boolean) {
 		.where(archived ? sql`${mailCampaigns.archivedAt} is not null` : sql`${mailCampaigns.archivedAt} is null`)
 		.orderBy(desc(mailCampaigns.updatedAt), asc(mailCampaigns.name));
 	return Promise.all(campaigns.map(async (campaign) => {
-		const [audience, deliveries] = await Promise.all([
+		const [{ teams: audience }, deliveries] = await Promise.all([
 			resolveMailCampaignAudience(campaignRowToInput(campaign)),
 			db.select({ teamId: mailCampaignDeliveries.teamId, status: mailCampaignDeliveries.status })
 				.from(mailCampaignDeliveries).where(eq(mailCampaignDeliveries.campaignId, campaign.id)),
@@ -363,7 +289,7 @@ export async function listMailCampaignTeams(options: {
 	search?: string;
 }) {
 	const campaign = await findMailCampaign(options.campaignId);
-	const [audience, deliveries] = await Promise.all([
+	const [{ teams: audience }, deliveries] = await Promise.all([
 		resolveMailCampaignAudience(campaignRowToInput(campaign)),
 		db.select().from(mailCampaignDeliveries)
 			.where(eq(mailCampaignDeliveries.campaignId, campaign.id)),
@@ -418,14 +344,14 @@ export async function sendMailCampaignTeam(campaignId: string, teamId: string) {
 	const campaign = await findMailCampaign(campaignId);
 	if (campaign.archivedAt) throw new TRPCError({ code: "CONFLICT", message: "MAIL_CAMPAIGN_ARCHIVED" });
 	const input = campaignRowToInput(campaign);
-	const audience = await resolveMailCampaignAudience(input);
+	const { round, teams: audience } = await resolveMailCampaignAudience(input);
 	const team = audience.find((candidate) => candidate.id === teamId);
 	if (!team) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "TEAM_NOT_IN_CAMPAIGN_AUDIENCE" });
 	if (!team.sendable || !team.captain) {
 		throw new TRPCError({ code: "PRECONDITION_FAILED", message: "TEAM_ROSTER_NOT_SENDABLE" });
 	}
 
-	const rendered = renderCampaignForTeam(input, team);
+	const rendered = renderCampaignForTeam(input, team, round.name);
 	const attemptedAt = new Date();
 	const attemptToken = crypto.randomUUID();
 	const staleAt = new Date(attemptedAt.getTime() - 10 * 60 * 1000);

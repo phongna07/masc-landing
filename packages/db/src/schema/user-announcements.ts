@@ -1,8 +1,6 @@
-import { relations, sql } from "drizzle-orm";
+import { relations } from "drizzle-orm";
 import {
-  check,
   index,
-  integer,
   pgEnum,
   pgTable,
   text,
@@ -11,6 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { account, session, user } from "./auth";
+import { rounds } from "./rounds";
 
 export const userAnnouncementType = pgEnum("user_announcement_type", ["team_promoted"]);
 
@@ -22,13 +21,12 @@ export const userAnnouncements = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     type: userAnnouncementType("type").notNull(),
-    promotedRound: integer("promoted_round").notNull(),
+    roundId: text("round_id").notNull().references(() => rounds.id, { onDelete: "restrict" }),
     teamName: text("team_name").notNull(),
     sourceKey: text("source_key").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
-    check("user_announcements_promoted_round_check", sql`${table.promotedRound} in (1, 2, 3, 4, 5)`),
     index("user_announcements_user_created_at_idx").on(table.userId, table.createdAt),
     uniqueIndex("user_announcements_user_source_unique_idx").on(table.userId, table.sourceKey),
   ],

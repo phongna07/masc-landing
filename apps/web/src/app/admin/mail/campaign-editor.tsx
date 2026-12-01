@@ -1,7 +1,6 @@
 "use client";
 
 import {
-	admissionMethods,
 	eliminationFilters,
 	inspectMailCampaignTemplate,
 	mailCampaignPlaceholders,
@@ -10,7 +9,7 @@ import {
 	submissionFilters,
 	type MailCampaignInput,
 } from "@masc-landing/api/mail-campaign-schema";
-import { rounds, type RoundId } from "@masc-landing/api/rounds";
+import type { AdmissionKind } from "@masc-landing/api/rounds";
 import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
 import { Input } from "@masc-landing/ui/components/input";
@@ -22,8 +21,10 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { useRoundSummaries } from "@/components/rounds-provider";
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { trpc } from "@/utils/trpc";
+import { useAdminRoundOptions } from "../use-round-options";
 import RichTextEditor, { richTextHasContent } from "./rich-text-editor";
 
 type CampaignEditorProps = {
@@ -37,15 +38,22 @@ function toggleValue<T extends string>(values: T[], value: T) {
 	return values.includes(value) ? values.length === 1 ? values : values.filter((item) => item !== value) : [...values, value];
 }
 
+/** Toggles within a filter where an empty list means "everything available". */
+function toggleOptional<T extends string>(values: T[], value: T, available: T[]) {
+	const current = values.length ? values : available;
+	const next = toggleValue(current, value);
+	return available.every((item) => next.includes(item)) ? [] : next;
+}
+
 export const emptyMailCampaign: MailCampaignInput = {
 	name: "",
-	round: "0.5",
+	round: "",
 	registrationStatuses: [...registrationStatuses],
 	eliminationFilter: "any",
 	submissionFilter: "any",
 	preferenceStatuses: [...preferenceStatuses],
 	assignedTrackIds: [],
-	admissionMethods: [...admissionMethods],
+	admissionKinds: [],
 	subjectTemplate: "",
 	bodyTemplate: "",
 };
@@ -58,8 +66,16 @@ export default function CampaignEditor({ initial, campaignId, archived = false, 
 	const [form, setForm] = useState(initial);
 	const [saved, setSaved] = useState(initial);
 	const [previewTeamId, setPreviewTeamId] = useState<string>();
-	const trackOptions = useQuery(trpc.admin.getMailCampaignTrackOptions.queryOptions());
-	const trackFilterRequired = form.round === "1" && form.preferenceStatuses.includes("assigned");
+	const rounds = useRoundSummaries().filter((round) => !round.archivedAt || round.id === form.round);
+	const roundOptions = useAdminRoundOptions();
+	const roundConfig = roundOptions.data?.find((round) => round.id === form.round);
+	const usesTracks = (roundConfig?.trackMode ?? "none") !== "none";
+	const availableKinds: AdmissionKind[] = roundConfig ? [
+		...(roundConfig.registrationKind ? [roundConfig.registrationKind] : []),
+		...(roundConfig.promotionSources.length ? ["promotion" as const] : []),
+	] : [];
+	const trackOptions = useQuery({ ...trpc.admin.getMailCampaignTrackOptions.queryOptions({ round: form.round }), enabled: !!form.round });
+	const trackFilterVisible = usesTracks && form.preferenceStatuses.includes("assigned");
 	const visibleTrackOptions = useMemo(() => trackOptions.data?.filter((track) =>
 		track.isActive || form.assignedTrackIds.includes(track.id)) ?? [], [form.assignedTrackIds, trackOptions.data]);
 	const dirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(saved), [form, saved]);
@@ -71,16 +87,15 @@ export default function CampaignEditor({ initial, campaignId, archived = false, 
 	const previewReady = !!(form.name.trim() && form.subjectTemplate.trim() && richTextHasContent(form.bodyTemplate) && !hasTemplateIssues);
 	useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 	useEffect(() => {
-		if (campaignId || form.assignedTrackIds.length || !trackOptions.data) return;
-		const activeTrackIds = trackOptions.data.filter((track) => track.isActive).map((track) => track.id);
-		if (activeTrackIds.length) setForm((current) => ({ ...current, assignedTrackIds: activeTrackIds }));
-	}, [campaignId, form.assignedTrackIds.length, trackOptions.data]);
+		if (form.round || !rounds[0]) return;
+		setForm((current) => ({ ...current, round: rounds[0]!.id }));
+		setSaved((current) => current.round ? current : { ...current, round: rounds[0]!.id });
+	}, [form.round, rounds]);
 
 	const preview = useMutation(trpc.admin.previewMailCampaign.mutationOptions());
 	const previewCampaign = preview.mutate;
 	useEffect(() => {
-		if (!previewReady || !form.registrationStatuses.length || !form.preferenceStatuses.length || !form.admissionMethods.length
-			|| (trackFilterRequired && !form.assignedTrackIds.length)) return;
+		if (!previewReady || !form.round || !form.registrationStatuses.length || !form.preferenceStatuses.length) return;
 		const timer = window.setTimeout(() => previewCampaign({ campaign: form, teamId: previewTeamId }), 450);
 		return () => window.clearTimeout(timer);
 	}, [form, previewTeamId, previewCampaign, previewReady]);
@@ -109,8 +124,7 @@ export default function CampaignEditor({ initial, campaignId, archived = false, 
 	};
 	const pending = create.isPending || update.isPending;
 	const canSave = !!(!archived && dirty && form.name.trim() && form.subjectTemplate.trim() && richTextHasContent(form.bodyTemplate)
-		&& !hasTemplateIssues && form.registrationStatuses.length > 0 && form.preferenceStatuses.length > 0 && form.admissionMethods.length > 0
-		&& (!trackFilterRequired || form.assignedTrackIds.length > 0));
+		&& !hasTemplateIssues && !!form.round && form.registrationStatuses.length > 0 && form.preferenceStatuses.length > 0);
 	const templateWarning = (issues: ReturnType<typeof inspectMailCampaignTemplate>, checkTagPlacement = false) => {
 		if (issues.unknownPlaceholders.length) {
 			return t("placeholders.invalidVariables", {
@@ -136,7 +150,7 @@ export default function CampaignEditor({ initial, campaignId, archived = false, 
 				<div className="mail-audience-grid">
 					<div className="mail-form-field"><Label htmlFor="campaign-round">{t("fields.round")}</Label>
 						<select id="campaign-round" value={form.round} disabled={archived}
-							onChange={(event) => setForm((current) => ({ ...current, round: event.target.value as RoundId }))}>
+							onChange={(event) => setForm((current) => ({ ...current, round: event.target.value, assignedTrackIds: [], admissionKinds: [] }))}>
 							{rounds.map((round) => <option key={round.id} value={round.id}>{roundLabel(round.id)}</option>)}</select></div>
 					<div className="mail-form-field"><Label htmlFor="elimination-filter">{t("fields.elimination")}</Label>
 						<select id="elimination-filter" value={form.eliminationFilter} disabled={archived}
@@ -152,25 +166,26 @@ export default function CampaignEditor({ initial, campaignId, archived = false, 
 					values={form.registrationStatuses} onToggle={(value) => setForm((current) => ({
 						...current, registrationStatuses: toggleValue(current.registrationStatuses, value),
 					}))} />
-				{form.round === "1" && <div className="mail-round-one-filters">
-					<FilterChecks label={t("fields.preferenceStatuses")} disabled={archived}
+				{(usesTracks || availableKinds.length > 1) && <div className="mail-round-one-filters">
+					{availableKinds.length > 1 && <FilterChecks label={t("fields.admissionMethods")} disabled={archived}
+						options={availableKinds.map((kind) => ({ value: kind, label: t(`audience.admission.${kind}`) }))}
+						values={form.admissionKinds.length ? form.admissionKinds : availableKinds} onToggle={(value) => setForm((current) => ({
+							...current, admissionKinds: toggleOptional(current.admissionKinds, value, availableKinds),
+						}))} />}
+					{usesTracks && <FilterChecks label={t("fields.preferenceStatuses")} disabled={archived}
 						options={preferenceStatuses.map((status) => ({ value: status, label: t(`audience.preference.${status}`) }))}
 						values={form.preferenceStatuses} onToggle={(value) => setForm((current) => ({
 							...current, preferenceStatuses: toggleValue(current.preferenceStatuses, value),
-						}))} />
-					<FilterChecks label={t("fields.admissionMethods")} disabled={archived}
-						options={admissionMethods.map((method) => ({ value: method, label: t(`audience.admission.${method}`) }))}
-						values={form.admissionMethods} onToggle={(value) => setForm((current) => ({
-							...current, admissionMethods: toggleValue(current.admissionMethods, value),
-						}))} />
-					{trackFilterRequired && <FilterChecks label={t("fields.assignedTracks")} disabled={archived || trackOptions.isPending}
+						}))} />}
+					{trackFilterVisible && visibleTrackOptions.length > 0 && <FilterChecks label={t("fields.assignedTracks")} disabled={archived || trackOptions.isPending}
 						options={visibleTrackOptions.map((track) => ({
 							value: track.id,
 							label: track.isActive ? track.name : t("audience.inactiveTrack", { track: track.name }),
 							disabled: !track.isActive && !form.assignedTrackIds.includes(track.id),
 						}))}
-						values={form.assignedTrackIds} onToggle={(value) => setForm((current) => ({
-							...current, assignedTrackIds: toggleValue(current.assignedTrackIds, value),
+						values={form.assignedTrackIds.length ? form.assignedTrackIds : visibleTrackOptions.map((track) => track.id)}
+						onToggle={(value) => setForm((current) => ({
+							...current, assignedTrackIds: toggleOptional(current.assignedTrackIds, value, visibleTrackOptions.map((track) => track.id)),
 						}))} />}
 				</div>}
 				<div className="mail-match-count" aria-live="polite">

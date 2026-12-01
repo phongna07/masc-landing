@@ -1,6 +1,8 @@
 import { isAdminEmail } from "@masc-landing/api/admin-access";
+import { listRoundSummaries } from "@masc-landing/api/round-store";
 import { redirect } from "next/navigation";
 
+import { RoundsProvider } from "@/components/rounds-provider";
 import { getServerSession } from "@/lib/server-session";
 
 export default async function DashboardLayout({
@@ -14,5 +16,5 @@ export default async function DashboardLayout({
 		redirect("/admin");
 	}
 
-	return children;
+	return <RoundsProvider rounds={await listRoundSummaries()}>{children}</RoundsProvider>;
 }

@@ -246,6 +246,55 @@
       "when": 1793967956805,
       "tag": "0034_workable_puppet_master",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796100709299,
+      "tag": "0035_configurable_rounds",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796100747686,
+      "tag": "0036_backfill_configurable_rounds",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796100807232,
+      "tag": "0037_link_round_references",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796100816557,
+      "tag": "0038_backfill_round_references",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796100836383,
+      "tag": "0039_finalize_round_references",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796101788558,
+      "tag": "0040_round_copy",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796101789733,
+      "tag": "0041_backfill_round_copy",
+      "breakpoints": true
     }
   ]
 }

@@ -1,8 +1,8 @@
-import { roundFromSlug } from "@masc-landing/api/rounds";
+import { listRoundSummaries } from "@masc-landing/api/round-store";
 import { notFound, permanentRedirect } from "next/navigation";
 
 export default async function Page({ params }: { params: Promise<{ roundSlug: string }> }) {
 	const { roundSlug } = await params;
-	if (!roundFromSlug(roundSlug)) notFound();
+	if (!(await listRoundSummaries()).some((round) => round.slug === roundSlug)) notFound();
 	permanentRedirect(`/admin/submissions/${roundSlug}`);
 }

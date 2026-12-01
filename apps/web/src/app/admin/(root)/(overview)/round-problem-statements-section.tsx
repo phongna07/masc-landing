@@ -1,7 +1,7 @@
 "use client";
 
 import { MAX_PROBLEM_STATEMENT_FILE_SIZE } from "@masc-landing/api/round-one-problem-statements";
-import { problemStatementFileSchema, type ProblemStatementRound } from "@masc-landing/api/round-problem-statements";
+import { problemStatementFileSchema } from "@masc-landing/api/round-problem-statements";
 import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
 import { ConfirmationDialog } from "@masc-landing/ui/components/confirmation-dialog";
@@ -15,41 +15,39 @@ import { toast } from "sonner";
 import FileInput from "@/components/file-input";
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { trpc } from "@/utils/trpc";
-import { AdminError, AdminLoading } from "../../admin-state";
+import type { AdminRound } from "../../use-round-options";
 
-export default function RoundProblemStatementsSection() {
+export default function RoundProblemStatementsSection({ rounds, onPublicationChanged }: {
+	rounds: AdminRound[];
+	onPublicationChanged: () => Promise<unknown>;
+}) {
 	const t = useTranslations("Admin");
-	const metadata = useQuery(trpc.roundProblemStatement.adminMetadata.queryOptions());
-	const publication = useQuery(trpc.admin.getProblemStatementPublicationSettings.queryOptions());
-	return <section className="admin-setting-section" aria-labelledby="later-round-problem-statements-title">
+	return <section className="admin-setting-section" aria-labelledby="round-problem-statements-title">
 		<div className="admin-setting-section-heading">
-			<h3 id="later-round-problem-statements-title">{t("overview.roundProblemStatements.title")}</h3>
+			<h3 id="round-problem-statements-title">{t("overview.roundProblemStatements.title")}</h3>
 			<p>{t("overview.roundProblemStatements.description")}</p>
 		</div>
-		{metadata.isPending || publication.isPending ? <AdminLoading /> : metadata.isError || publication.isError ?
-			<AdminError title={t("errors.loadTitle")} description={t("overview.roundProblemStatements.loadError")}
-				retry={() => { void metadata.refetch(); void publication.refetch(); }} retryLabel={t("actions.retry")} /> :
-			<div className="admin-round-problem-statements">{(["2", "3", "4", "5"] as const).map((round) =>
-				<RoundProblemStatementControls key={round} round={round} statement={metadata.data[round]}
-					isPublished={publication.data[round]} onFileChanged={() => metadata.refetch()}
-					onPublicationChanged={() => publication.refetch()} />)}</div>}
+		<div className="admin-round-problem-statements">{rounds.map((round) =>
+			<RoundProblemStatementControls key={round.id} round={round.id} isPublished={round.problemStatementPublished}
+				onPublicationChanged={onPublicationChanged} />)}</div>
 	</section>;
 }
 
-function RoundProblemStatementControls({ round, statement, isPublished, onFileChanged, onPublicationChanged }: {
-	round: ProblemStatementRound;
-	statement: { originalFilename: string; fileSize: number } | null;
+function RoundProblemStatementControls({ round, isPublished, onPublicationChanged }: {
+	round: string;
 	isPublished: boolean;
-	onFileChanged: () => Promise<unknown>;
 	onPublicationChanged: () => Promise<unknown>;
 }) {
 	const t = useTranslations("Admin");
 	const roundLabel = useRoundLabel()(round);
+	const documents = useQuery(trpc.roundProblemStatement.adminList.queryOptions({ round }));
+	const statement = documents.data?.roundDocument ?? null;
+	const onFileChanged = () => documents.refetch();
 	const [file, setFile] = useState<File | null>(null);
 	const [fileError, setFileError] = useState<string | null>(null);
 	const [isUploading, setIsUploading] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
-	const inputId = `round-${round}-problem-statement`;
+	const inputId = `round-${round.replace(/[^a-zA-Z0-9-]/g, "-")}-problem-statement`;
 	const createUploadUrl = useMutation(trpc.roundProblemStatement.createUploadUrl.mutationOptions());
 	const replace = useMutation(trpc.roundProblemStatement.replace.mutationOptions());
 	const download = useMutation(trpc.roundProblemStatement.createAdminDownloadUrl.mutationOptions({
@@ -60,7 +58,7 @@ function RoundProblemStatementControls({ round, statement, isPublished, onFileCh
 		onSuccess: async () => { await onFileChanged(); toast.success(t("overview.preferences.problemStatement.deleteSuccess")); },
 		onError: () => toast.error(t("overview.preferences.problemStatement.deleteError")),
 	}));
-	const publication = useMutation(trpc.admin.setProblemStatementPublished.mutationOptions({
+	const publication = useMutation(trpc.admin.setRoundFlag.mutationOptions({
 		onSuccess: async () => { await onPublicationChanged(); toast.success(t("overview.roundProblemStatements.publicationSuccess")); },
 		onError: () => toast.error(t("overview.preferences.publication.error")),
 	}));
@@ -73,7 +71,7 @@ function RoundProblemStatementControls({ round, statement, isPublished, onFileCh
 		}
 		if (file.size <= 0) return setFileError(t("overview.preferences.problemStatement.validation.empty"));
 		if (file.size > MAX_PROBLEM_STATEMENT_FILE_SIZE) return setFileError(t("overview.preferences.problemStatement.validation.size"));
-		const parsed = problemStatementFileSchema.safeParse({ round, filename: file.name, mimeType: file.type, fileSize: file.size });
+		const parsed = problemStatementFileSchema.safeParse({ round, trackId: null, filename: file.name, mimeType: file.type, fileSize: file.size });
 		if (!parsed.success) return setFileError(t("overview.preferences.problemStatement.uploadError"));
 		setIsUploading(true);
 		try {
@@ -101,7 +99,7 @@ function RoundProblemStatementControls({ round, statement, isPublished, onFileCh
 					{statement && <div className="admin-problem-statement-current"><FileTextIcon aria-hidden="true" />
 						<div><strong title={statement.originalFilename}>{statement.originalFilename}</strong><span>{statement.fileSize < 1024 * 1024
 							? `${Math.ceil(statement.fileSize / 1024)} KiB` : `${(statement.fileSize / (1024 * 1024)).toFixed(1)} MiB`}</span></div>
-						<Button type="button" size="sm" variant="outline" disabled={disabled || download.isPending} onClick={() => download.mutate({ round })}>
+						<Button type="button" size="sm" variant="outline" disabled={disabled || download.isPending} onClick={() => download.mutate({ round, trackId: null })}>
 							<DownloadIcon aria-hidden="true" />{t("overview.preferences.problemStatement.download")}</Button>
 					</div>}
 				</div>
@@ -116,7 +114,7 @@ function RoundProblemStatementControls({ round, statement, isPublished, onFileCh
 						title={t("overview.preferences.problemStatement.deleteConfirmation.title")}
 						description={t("overview.roundProblemStatements.deleteDescription", { roundLabel })}
 						confirmLabel={t("overview.preferences.problemStatement.deleteConfirmation.confirm")} cancelLabel={t("actions.cancel")}
-						icon={<Trash2Icon />} tone="destructive" onConfirm={() => remove.mutate({ round })} />}
+						icon={<Trash2Icon />} tone="destructive" onConfirm={() => remove.mutate({ round, trackId: null })} />}
 				</div>
 				{fileError && <p className="admin-file-error" role="alert">{fileError}</p>}
 			</div></CardContent>
@@ -127,7 +125,7 @@ function RoundProblemStatementControls({ round, statement, isPublished, onFileCh
 				<span className={isPublished ? "is-open" : "is-closed"}>{t(isPublished ? "overview.preferences.publication.published" : "overview.preferences.publication.unpublished")}</span>
 			</CardHeader>
 			<CardContent><Button type="button" role="switch" aria-checked={isPublished} disabled={disabled || publication.isPending}
-				onClick={() => publication.mutate({ round, isPublished: !isPublished })}>
+				onClick={() => publication.mutate({ round, flag: "problemStatementPublished", value: !isPublished })}>
 				{publication.isPending ? t("overview.updating") : t(isPublished ? "overview.roundProblemStatements.unpublish" : "overview.roundProblemStatements.publish", { roundLabel })}
 			</Button></CardContent>
 		</Card>
