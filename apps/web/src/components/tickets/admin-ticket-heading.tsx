@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { AdminHeading } from "@/app/admin/admin-state";
+import { AdminHeading } from "@/app/(app)/admin/admin-state";
 
 /** Separate from TicketHeading, because only admin pages receive the admin translations. */
 export default function AdminTicketHeading({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {

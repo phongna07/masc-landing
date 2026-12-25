@@ -9,8 +9,11 @@
       "tickets": "Buy tickets",
       "myTickets": "My tickets",
       "order": "Ticket order",
-      "admin": "Admin"
-    }
+      "admin": "Admin",
+      "rulebook": "Competition rulebook"
+    },
+    "rulebookDescription": "The official rules of Marketing All-Star Challenge 2026: eligibility, rounds, team rights and responsibilities.",
+    "rulebookLanguageNote": "The official rulebook is published in Vietnamese."
   },
   "Email": {
     "footerNote": "This email was sent automatically and cannot receive replies. If you need help, please email masc26.work@gmail.com."
@@ -25,13 +28,11 @@
     "empty": "No file selected."
   },
   "RoundLabels": {
-    "preliminary": "Preliminary Round",
     "round1": "Round 1",
     "round2": "Round 2",
     "round3": "Practical Round",
     "numbered": "Round {round}",
-    "round4": "Mini Case",
-    "round5": "Final Slide Presentation"
+    "round4": "Mini Case"
   },
   "Home": {
     "header": {
@@ -41,8 +42,10 @@
       "competitionTimeline": "Competition Timeline",
       "news": "News",
       "login": "Log in",
-      "ticketsLabel": "Buy admission tickets",
-      "tickets": "Buy tickets"
+      "tickets": "Buy tickets",
+      "openMenu": "Open menu",
+      "rulebook": "Rulebook",
+      "dashboard": "Dashboard"
     },
     "hero": {
       "eyebrow": "Kotler Klub - VinUni House of Marketers",
@@ -57,7 +60,8 @@
       "age": "Ages 18-22",
       "applications": "Preliminary round (20/7 - 10/8)",
       "scroll": "Scroll to discover",
-      "buyTickets": "Buy tickets"
+      "buyTickets": "Buy tickets",
+      "highlights": "See the highlights"
     },
     "countdown": {
       "aria": "{days} days, {hours} hours, {minutes} minutes, {seconds} seconds",
@@ -111,7 +115,6 @@
       "description": "Explore the comprehensive stages and rounds of Marketing All-Star Challenge 2026.",
       "timelineLabel": "Competition timeline",
       "status": "Final trajectory",
-      "impact": "REAL-WORLD IMPACT",
       "rounds": {
         "round05": {
           "date": "20/7 - 10/08",
@@ -122,8 +125,8 @@
         "round1": {
           "date": "01/09 - 20/09",
           "title": "Round 1: The Star Gathering (Mentoring Round)",
-          "summary": "The top 20% from the Qualifying Round and All-Star applicants gather for a head-to-head challenge.",
-          "detail": "Each team chooses 1 of 3 mentor-led tracks to sharpen an initial idea into a compelling proposal. The top 2 teams from each track join the top 2 Qualifying Round teams in Round 2."
+          "summary": "The top 20% from the Preliminary Round and All-Star applicants gather for a head-to-head challenge.",
+          "detail": "Each team chooses 1 of 3 mentor-led tracks to sharpen an initial idea into a compelling proposal. The top 2 teams from each track join the top 2 Preliminary Round teams in Round 2."
         },
         "round2": {
           "date": "03/10 - 11/10",
@@ -143,6 +146,10 @@
           "summary": "The top 4 defend their live campaigns before the Jury, turning their journey into a legacy that lasts beyond the competition.",
           "detail": "The 2 teams with the strongest campaigns face a live Mini Case at the Grand Finale to crown the MASC'26 Champion and inspire the next generation of Marketers."
         }
+      },
+      "phases": {
+        "past": "Completed",
+        "current": "Happening now"
       }
     },
     "criteria": {
@@ -154,9 +161,12 @@
       "round2": "Round 2 - The Stellar Forge",
       "round2Title": "Practical creativity & social impact",
       "round2Description": "Solve the Diamond Sponsor's challenge by balancing breakthrough creativity, practical application, and meaningful positive community impact.",
-      "finale": "Finale - The Infinite Glow",
+      "finale": "Finale - The Infinite Legacy",
       "finaleTitle": "Live execution & Mini Case challenge",
-      "finaleDescription": "Defend live executed campaign results before the judges, then Top 2 solve an unseen Mini Case live on stage under real-time pressure."
+      "finaleDescription": "Defend live executed campaign results before the judges, then Top 2 solve an unseen Mini Case live on stage under real-time pressure.",
+      "practical": "Practical Round - The Cosmic Blast",
+      "practicalTitle": "Real execution & measured results",
+      "practicalDescription": "Launch the campaign in the market, test it, and measure genuine results with guidance from mentors."
     },
     "mentors": {
       "index": "Mentors",
@@ -189,9 +199,13 @@
     "finalCta": {
       "index": "Ready to rise",
       "title": "Push your boundaries,<break></break>become a <em>Hypernova</em>",
-      "description": "Applications are open July 20 – Aug 7 for ambitious marketing talent aged 18–22 nationwide.",
+      "description": "Applications are open July 20 – August 10 for ambitious marketing talent aged 18–22 nationwide.",
       "button": "Apply now",
-      "portal": "Open Dashboard"
+      "portal": "Open Dashboard",
+      "inProgressDescription": "Applications have closed and the competition is under way. Teams can follow their progress on the Dashboard.",
+      "endedIndex": "Thank you",
+      "endedTitle": "The 2026 season<break></break>has <em>come to a close</em>",
+      "endedDescription": "Thank you to every participant, mentor, partner and guest who shared the Hypernova journey. Follow our Facebook page for highlights and news."
     },
     "footer": {
       "brand": "Marketing All-Star<break></break>Challenge 2026",
@@ -211,7 +225,8 @@
       "partners": "Partners",
       "news": "News",
       "hosted": "Hosted by Kotler Klub, VinUniversity",
-      "backToTop": "Back to top ↑"
+      "backToTop": "Back to top ↑",
+      "rulebook": "Rulebook"
     }
   },
   "Auth": {
@@ -221,18 +236,11 @@
     "secureSignIn": "Secure authentication powered by Google",
     "google": {
       "button": "Continue with Google",
-      "rulebook": {
-        "instruction": "Please scroll through the entire rulebook to enable acceptance.",
-        "discard": "Discard",
-        "accept": "Accept terms"
-      },
       "cancelled": "Google sign-in was cancelled. Please try again.",
-      "allowPopups": "Allow popups to continue with Google.",
       "failed": "Unable to start Google sign-in. Please retry.",
       "completing": "Completing Google sign-in…",
       "opened": "Complete Google sign-in in the popup window."
     },
-    "rulebookTitle": "MASC '26 competition rulebook",
     "assurance": {
       "eyebrow": "Privacy & access",
       "title": "Your account, handled responsibly",
@@ -433,7 +441,8 @@
       "loading": "Loading…",
       "retry": "Try again",
       "close": "Close",
-      "myTickets": "My tickets"
+      "myTickets": "My tickets",
+      "uploadProgress": "Uploading files… {percent}%"
     },
     "validation": {
       "required": "This field is required.",
@@ -473,13 +482,11 @@
       "round1": "Round 1",
       "round2": "Round 2",
       "round3": "Practical Round",
-      "round4": "Mini Case",
-      "round5": "Final Slide Presentation"
+      "round4": "Mini Case"
     },
     "round": {
       "title": "{roundLabel} submission",
       "description": "Any team member can upload your team's submission file and optionally ask the Organizing Committee a question.",
-      "formTitle": "Prepare your submission",
       "replaceTitle": "Replace your submission",
       "replaceDescription": "Choose the new file that will replace your current submission and optionally update your question.",
       "openTitle": "{roundLabel} submissions",
@@ -643,11 +650,7 @@
       "approvedTeams": "Approved teams",
       "rejectedTeams": "Rejected teams",
       "eliminatedTeams": "Eliminated teams",
-      "totalUsers": "Total users",
-      "totalMails": "Total mail",
-      "pendingMails": "Pending mail",
-      "sentMails": "Sent mail",
-      "failedMails": "Failed mail"
+      "totalUsers": "Total users"
     },
     "overview": {
       "title": "Overview",
@@ -695,9 +698,6 @@
       "hidden": "Hidden",
       "showAction": "Show card",
       "hideAction": "Hide card",
-      "visibilitySuccess": "Dashboard visibility updated.",
-      "visibilityError": "Could not update dashboard visibility.",
-      "visibilityLoadError": "Could not load dashboard visibility.",
       "roundEndSectionTitle": "Is round marked as ended",
       "roundEndSectionDescription": "Control whether each round is shown as ended on the participant dashboard. This does not change application or submission availability.",
       "roundEndRoundDescription": "Mark {roundLabel} as ended on the participant dashboard.",
@@ -705,17 +705,11 @@
       "notEnded": "Not ended",
       "markEnded": "Mark as ended",
       "markNotEnded": "Mark as not ended",
-      "roundEndSuccess": "Round ended status updated.",
-      "roundEndError": "Could not update the round ended status.",
-      "roundEndLoadError": "Could not load round ended statuses.",
       "admissionSectionTitle": "Application availability",
       "admissionSectionDescription": "Open or close direct applications independently from round visibility and submissions.",
       "admissionRoundDescription": "Allow direct applications to {roundLabel}.",
       "openAdmission": "Open applications",
       "closeAdmission": "Close applications",
-      "admissionSuccess": "Application availability updated.",
-      "admissionError": "Could not update application availability.",
-      "admissionLoadError": "Could not load application availability.",
       "submissionSectionTitle": "Submission availability",
       "submissionSectionDescription": "Control when team members can create or replace round submissions.",
       "open": "Open",
@@ -761,8 +755,8 @@
         "loadError": "Could not load participant upload size limits.",
         "validation": {
           "required": "Enter a file size limit.",
-          "integer": "Enter a whole number of MiB.",
-          "range": "Enter a value from 1 to 1000 MiB."
+          "integer": "Enter a whole number of MB.",
+          "range": "Enter a value from 1 to 1000 MB."
         }
       },
       "preferences": {
@@ -820,7 +814,7 @@
         },
         "problemStatement": {
           "label": "Problem statement PDF",
-          "hint": "Optional PDF - maximum 200 MiB.",
+          "hint": "Optional PDF - maximum 200 MB.",
           "upload": "Upload PDF",
           "replace": "Replace PDF",
           "uploading": "Uploading…",
@@ -835,7 +829,7 @@
             "required": "Choose a PDF file.",
             "type": "Choose a file with a .pdf extension.",
             "empty": "The PDF file cannot be empty.",
-            "size": "The PDF file must be no larger than 200 MiB."
+            "size": "The PDF file must be no larger than 200 MB."
           },
           "deleteConfirmation": {
             "title": "Delete problem statement?",
@@ -862,7 +856,9 @@
         "title": "Deliverables",
         "description": "Each deliverable also needs its own switch to be open."
       },
-      "noApplicableRounds": "No rounds use this setting."
+      "noApplicableRounds": "No rounds use this setting.",
+      "confirmTitle": "{action}?",
+      "confirmDescription": "This applies to {name} and takes effect for participants immediately."
     },
     "announcements": {
       "title": "Announcements",
@@ -1025,7 +1021,10 @@
       "roundTitle": "{roundLabel} screening",
       "roundPicker": "Choose a round to screen",
       "noRoundsTitle": "No rounds need screening",
-      "noRoundsDescription": "Rounds with a reviewed application or track division appear here."
+      "noRoundsDescription": "Rounds with a reviewed application or track division appear here.",
+      "search": "Search by team, member or email",
+      "noMatchesTitle": "No matching teams",
+      "noMatchesDescription": "Try another search or filter."
     },
     "teams": {
       "title": "Teams",
@@ -1080,13 +1079,10 @@
       "cvError": "The CV could not be opened.",
       "emptyTitle": "No teams found",
       "emptyDescription": "Submitted team registrations will appear here.",
-      "statusUpdating": "Updating…",
       "statusUpdateSuccess": "Team registration status updated.",
       "statusUpdateError": "Unable to update the team status. Please try again.",
       "approve": "Approve",
       "reject": "Reject",
-      "changeToApprove": "Change to Approve",
-      "changeToReject": "Change to Reject",
       "confirmation": {
         "approved": {
           "title": "Approve this team?",
@@ -1488,7 +1484,6 @@
     },
     "actions": {
       "view": "View",
-      "viewTeam": "View {name}",
       "viewSubmission": "View {team}'s submission",
       "backToTeams": "Back to teams",
       "backToRound": "Back to {roundLabel}",
@@ -1508,7 +1503,6 @@
       "roundDetail": "This submission could not be loaded. Check your connection and try again.",
       "announcements": "Announcements could not be loaded. Check your connection and try again.",
       "mail": "Mail campaigns could not be loaded. Check your connection and try again.",
-      "mailDetail": "This mail campaign could not be loaded. Check your connection and try again.",
       "preview": "The file preview could not be created. Please try again.",
       "download": "The file download could not be created. Please try again."
     },
@@ -1627,7 +1621,7 @@
         "deliverableName": "Deliverable name",
         "filenameLabel": "File name label",
         "maxAttempts": "Attempts allowed",
-        "maxFileSize": "Max file size (MiB)",
+        "maxFileSize": "Max file size (MB)",
         "maxFileSizeDefault": "Default limit",
         "acceptedFileTypes": "Accepted file types",
         "deliverableOptions": "Availability",
@@ -1681,8 +1675,12 @@
         "proofMembers": "The number of members who must upload proofs cannot exceed the maximum team size.",
         "pathInUse": "Teams already joined through this admission path, so it cannot be changed or removed.",
         "attempts": "Attempts must be a whole number between 1 and 20.",
-        "fileSize": "Enter a whole number of MiB, or leave it empty to use the default limit.",
+        "fileSize": "Enter a whole number of MB, or leave it empty to use the default limit.",
         "fileTypes": "Select at least one file type."
+      },
+      "archiveConfirmation": {
+        "title": "Archive this round?",
+        "description": "{round} will no longer be shown to participants. Its data is kept and you can restore it later."
       }
     },
     "pagination": {
@@ -1888,10 +1886,6 @@
     "resolveLate": "Approve late-payment ticket issuance",
     "resolveLateHelp": "Verify the payment again and record a reason. VIP issuance needs currently available capacity. Amount mismatches require external resolution; this action cannot bypass settlement validation.",
     "individualTickets": "Individual admission tickets",
-    "refundManagement": "Manual refund records",
-    "refundHelp": "This records an externally handled refund only. It does not transfer money, revoke tickets, or restore VIP capacity. Use individual revocation controls explicitly when needed. Pending/failed entries are retained; record a completed entry once repayment is confirmed.",
-    "refundStatus": "Refund status",
-    "amountVnd": "Amount (integer VND)",
     "reference": "External reference (optional)",
     "recordRefund": "Record manual refund",
     "attempts": "Attempts: {count}",
@@ -1907,7 +1901,6 @@
     "internalNote": "Internal note",
     "recipientSearch": "Search recipient name or email",
     "checkInHelp": "Scan or enter a ticket code to review it. Press “Confirm check-in” and wait for the success message before allowing entry.",
-    "onlineRequired": "Internet access is required. Offline admission is unavailable.",
     "offline": "You are offline. Reconnect before lookup or confirmation.",
     "cameraScanner": "Camera QR scanner",
     "cameraCompatibility": "Use HTTPS and a current Safari or Chrome browser. Allow camera access; the rear camera is preferred. If scanning is unavailable, enter the code manually. Admission QR contains only a ticket code.",
@@ -2074,7 +2067,7 @@
       "promoDuplicate": "A promo code with this name already exists.",
       "promoCheckRequired": "Check your promo code before placing the order, or clear the field.",
       "referralCodeFormat": "Use up to 64 letters, digits, hyphens, or underscores for the referral code.",
-      "invalidProof": "Upload a valid JPEG, PNG, or WebP image, up to 5 MiB.",
+      "invalidProof": "Upload a valid JPEG, PNG, or WebP image, up to 5 MB.",
       "proofUploadFailed": "The proof could not be uploaded. Please try again.",
       "invalidAmountRange": "The minimum amount must not exceed the maximum.",
       "emailSending": "A ticket Email is already being sent. Refresh its status before retrying.",
@@ -2273,7 +2266,7 @@
       "quantity": "Number of tickets",
       "amount": "Total received (VND)",
       "proofOptional": "Transaction proof (optional)",
-      "proofHelp": "One JPEG, PNG, or WebP image, up to 5 MiB.",
+      "proofHelp": "One JPEG, PNG, or WebP image, up to 5 MB.",
       "proof": "Transaction proof",
       "viewProof": "View transaction proof",
       "proofAlt": "Bank transaction proof",
@@ -2333,7 +2326,21 @@
       "freeAmount": "Free ({amount})",
       "freeAmountHelp": "Enter 0 VND to issue free tickets."
     },
-    "salesLog": "Sales logs"
+    "salesLog": "Sales logs",
+    "cancelCheckoutConfirm": {
+      "title": "Cancel this payment?",
+      "description": "Your reserved tickets will be released and the payment link will stop working. Do not cancel if you have already transferred the money.",
+      "keep": "Keep payment"
+    },
+    "revokeConfirm": {
+      "title": "Revoke this ticket?",
+      "description": "The holder will no longer be admitted with this ticket. This cannot be undone."
+    },
+    "replaceConfirm": {
+      "title": "Replace the ticket code?",
+      "description": "The current code stops working immediately. You will need to send the holder the new ticket image."
+    },
+    "keepTicket": "Cancel"
   },
   "EntranceInfo": {
     "title": "Entrance information",

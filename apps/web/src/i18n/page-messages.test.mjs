@@ -15,11 +15,33 @@ function resolveImport(from, specifier) {
 	return base && [base, `${base}.tsx`, `${base}.ts`, join(base, "index.ts")].find((path) => /\.tsx?$/.test(path) && existsSync(path));
 }
 
+const messages = JSON.parse(readFileSync(join(source, "../messages/en.json"), "utf8"));
+
+/** The sections of the translations a file uses, such as "Admin.mail". */
+function sections(text) {
+	const found = new Set();
+	// The type checker already rejects keys that do not exist.
+	const add = (name, section) => section in messages[name] && found.add(`${name}.${section}`);
+	for (const [, name, section] of text.matchAll(/useTranslations\("([^".]+)(?:\.([^".]+))?/g)) if (section) add(name, section);
+	for (const [, variable, name] of text.matchAll(/const (\w+) = useTranslations\("([^".]+)"\)/g)) {
+		// Keys are often chosen by a condition or kept in a list, so any text that starts like a key counts.
+		for (const [, section] of text.matchAll(/["`](\w+)\./g)) add(name, section);
+		for (const [, section] of text.matchAll(new RegExp(`\\b${variable}(?:\\.\\w+)?\\(["\`](\\w+)["\`]`, "g"))) add(name, section);
+		for (const [, call] of text.matchAll(new RegExp(`\\b${variable}(?:\\.\\w+)?\\(([^)]*\\?[^)]*)\\)`, "g"))) {
+			for (const [, section] of call.matchAll(/"(\w+)"/g)) add(name, section);
+		}
+		// The section is only known while the page runs.
+		if (new RegExp(`\\b${variable}(?:\\.\\w+)?\\((?:\`\\$\\{|[\\w.]+[,)])`).test(text)) found.add(name);
+	}
+	return [...found];
+}
+
 function read(path) {
 	if (!files.has(path)) {
 		const text = readFileSync(path, "utf8");
 		files.set(path, {
-			namespaces: [...text.matchAll(/useTranslations\("([^".]+)/g)].map((match) => match[1]),
+			client: text.startsWith('"use client"'),
+			namespaces: sections(text),
 			sent: [...text.matchAll(/<PageMessages namespaces=\{\[([^\]]*)\]\}/g)].flatMap((match) => [...match[1].matchAll(/"([^"]+)"/g)].map((name) => name[1])),
 			imports: [...text.matchAll(/(?:from|import\()\s*"([^"]+)"/g)].flatMap((match) => resolveImport(path, match[1]) ?? []),
 		});
@@ -27,15 +49,20 @@ function read(path) {
 	return files.get(path);
 }
 
-/** Everything a file uses, stopping at components that provide their own translations. */
-function used(path, seen = new Set()) {
-	if (seen.has(path)) return seen.namespaces;
-	seen.namespaces ??= new Map();
-	seen.add(path);
+/**
+ * What a file and its imports use in the browser, and what they send to it. Only client components, and
+ * everything they import, translate in the browser. Server components have all translations already.
+ */
+function follow(path, client = false, seen = new Set(), result = { used: new Map(), sent: new Set() }) {
 	const file = read(path);
-	for (const namespace of file.namespaces) seen.namespaces.set(namespace, relative(source, path));
-	for (const imported of file.imports) used(imported, seen);
-	return seen.namespaces;
+	const inBrowser = client || file.client;
+	const visit = `${inBrowser}:${path}`;
+	if (seen.has(visit)) return result;
+	seen.add(visit);
+	if (inBrowser) for (const namespace of file.namespaces) result.used.set(namespace, relative(source, path));
+	for (const namespace of file.sent) result.sent.add(namespace);
+	for (const imported of file.imports) follow(imported, inBrowser, seen, result);
+	return result;
 }
 
 const pages = readdirSync(app, { recursive: true }).map(String).filter((path) => /(^|\/)page\.tsx$/.test(path)).map((path) => join(app, path));
@@ -50,18 +77,13 @@ test("every page sends the translations its components use", () => {
 			if (existsSync(layout)) chain.push(layout);
 			if (folder === app) break;
 		}
-		// The innermost provider replaces the outer ones, so each layer is checked against its nearest provider.
-		let sent = null;
-		const needed = new Map();
-		for (const path of chain) {
-			for (const [namespace, user] of used(path)) needed.set(namespace, user);
-			const direct = read(path).sent;
-			if (direct.length || path.endsWith("app/layout.tsx")) {
-				sent = new Set([...common, ...direct]);
-				for (const [namespace, user] of needed) {
-					assert.ok(sent.has(namespace), `${relative(app, page)}: ${user} uses "${namespace}", which ${relative(app, path)} does not send`);
-				}
-				needed.clear();
+		// Each layout adds to what the layouts above it send, so walk from the root layout to the page.
+		const sent = new Set(common);
+		for (const path of chain.reverse()) {
+			const layer = follow(path);
+			for (const name of layer.sent) sent.add(name);
+			for (const [name, user] of layer.used) {
+				assert.ok(sent.has(name) || sent.has(name.split(".")[0]), `${relative(app, page)}: ${user} uses "${name}", which ${relative(app, path)} and the layouts above it do not send`);
 			}
 		}
 	}

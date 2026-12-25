@@ -1,13 +1,5 @@
 @import "@masc-landing/ui/globals.css";
-/* Later files override earlier ones, so keep this order. */
+
+/* Loaded on every page. Each group of pages imports its own file from styles/pages. */
 @import "./styles/base.css";
-@import "./styles/dashboard.css";
-@import "./styles/announcements.css";
-@import "./styles/admin.css";
-@import "./styles/screening.css";
-@import "./styles/admin-lists.css";
-@import "./styles/mail.css";
-@import "./styles/announcement-editor.css";
-@import "./styles/auth.css";
-@import "./styles/landing.css";
-@import "./styles/hero.css";
+@import "./styles/shared.css";

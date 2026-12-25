@@ -4,7 +4,7 @@ export default function CompetitionRulebook() {
 			<header className="competition-rulebook-cover">
 				<h1>BỘ LUẬT DỰ THI</h1>
 				<p><strong>CUỘC THI MARKETING ALL-STAR CHALLENGE 2026 </strong></p>
-				<p>Tổ chức bởi Kotler Klub - VinUni House of Marketer</p>
+				<p>Tổ chức bởi Kotler Klub - VinUni House of Marketers</p>
 			</header>
 
 			<section>
@@ -146,13 +146,13 @@ export default function CompetitionRulebook() {
 			<section>
 				<h2>8. Lời kết</h2>
 				<p>Hy vọng Marketing All-Star Challenge 2026 sẽ mang đến cho các bạn thí sinh những trải nghiệm đáng nhớ, những đề bài đầy thử thách và cơ hội bứt phá thực sự trong lĩnh vực Marketing.</p>
-				<p>Chúc các bạn thí sinh thành công và tỏa sáng như một Hyperrnova tại MASC'26!</p>
+				<p>Chúc các bạn thí sinh thành công và tỏa sáng như một Hypernova tại MASC'26!</p>
 				<p>Trân trọng,</p>
 				<p>Ban Tổ chức MASC'26.</p>
 				<p>Thông tin liên lạc</p>
 				<div className="competition-rulebook-contacts">
 					<p>Email: <a href="mailto:masc26.work@gmail.com">masc26.work@gmail.com</a></p>
-					<p>Fanpage: facebook.com/MarketingAllStarChallenge</p>
+					<p>Fanpage: <a href="https://www.facebook.com/MarketingAllStarChallenge" target="_blank" rel="noopener">facebook.com/MarketingAllStarChallenge</a></p>
 					<p>Mr. Lê Đức Anh - Đồng Trưởng ban Tổ chức - (+84) 857 129 878</p>
 					<p>Ms. Nguyễn Mai Ngọc Nhi - Đồng Trưởng ban Tổ chức - (+84) 782 356 586</p>
 					<p>Ms. Mai Phương Thảo - Phó ban Chuyên môn - (+84) 944 787 329</p>

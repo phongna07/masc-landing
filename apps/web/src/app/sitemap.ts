@@ -2,7 +2,13 @@ import type { MetadataRoute } from "next";
 
 import { siteUrl } from "@/lib/site";
 
-/** The landing page is the only page visitors can read without signing in. */
+const homeLanguages = { vi: siteUrl, en: `${siteUrl}/en` };
+
+/** The pages visitors can read without signing in. */
 export default function sitemap(): MetadataRoute.Sitemap {
-	return [{ url: siteUrl, changeFrequency: "weekly", priority: 1 }];
+	return [
+		{ url: homeLanguages.vi, changeFrequency: "weekly", priority: 1, alternates: { languages: homeLanguages } },
+		{ url: homeLanguages.en, changeFrequency: "weekly", priority: 1, alternates: { languages: homeLanguages } },
+		{ url: `${siteUrl}/rulebook`, changeFrequency: "monthly", priority: 0.5 },
+	];
 }

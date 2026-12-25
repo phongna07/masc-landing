@@ -40,10 +40,7 @@ export default function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            variant="outline"
-            className="aria-expanded:!border-white/30 aria-expanded:!bg-white/[0.08] aria-expanded:!text-foreground"
-          />
+          <Button variant="outline" />
         }
       >
         {session.user.image ? (
@@ -59,7 +56,7 @@ export default function UserMenu() {
             {session.user.name.slice(0, 1)}
           </span>
         )}
-        {session.user.name}
+        <span className="user-menu-name">{session.user.name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="bg-card">
         <DropdownMenuGroup>

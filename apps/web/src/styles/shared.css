@@ -1,0 +1,245 @@
+/* Dashboard */
+.dashboard-page {
+  min-height: 100svh;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+  background:
+    radial-gradient(circle at 78% 5%, rgba(123, 102, 255, 0.13), transparent 30rem),
+    radial-gradient(circle at 10% 60%, rgba(210, 166, 108, 0.07), transparent 32rem),
+    var(--night);
+}
+
+.user-menu-avatar {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+@media (max-width: 480px) {
+  /* The name stays readable to screen readers. */
+  .user-menu-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.user-menu-avatar-fallback {
+  display: inline-grid;
+  place-items: center;
+  color: var(--night);
+  background: var(--highlight);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dashboard-eyebrow {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dashboard-eyebrow {
+  margin-bottom: 20px;
+}
+
+.status-page {
+  display: grid;
+  min-height: 100svh;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.status-page h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 400;
+}
+
+.status-page p {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.status-page small {
+  color: var(--text-muted);
+}
+
+.status-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}a {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  width: 100%;
+}
+
+::selection {
+  color: var(--night);
+  background: var(--highlight);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  justify-self: start;
+}
+
+.brand-logo {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+
+.brand-copy {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.brand-copy small {
+  color: var(--text-dim);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+}
+
+.language-trigger {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 7px;
+  border: 0;
+  color: var(--text-soft);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 220ms ease;
+}
+
+.language-trigger:hover,
+.language-trigger:focus-visible,
+.language-trigger[data-popup-open] {
+  color: #fff;
+}
+
+.language-trigger:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.language-trigger svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 180ms ease;
+}
+
+.language-trigger[data-popup-open] svg {
+  transform: rotate(180deg);
+}
+
+.language-menu {
+  min-width: 132px;
+  border: 1px solid var(--line-soft);
+  background: rgba(12, 12, 17, 0.96);
+  color: #fff;
+  backdrop-filter: blur(18px);
+}
+
+.language-check {
+  margin-left: auto;
+}
+
+.language-code {
+  display: none;
+}
+
+.primary-button {
+  display: inline-flex;
+  min-width: 188px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 17px 6px 17px 19px;
+  border-radius: 99px;
+  color: var(--night);
+  background: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.primary-button:hover,
+.primary-button:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 38px rgba(255, 255, 255, 0.16);
+}
+
+:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 4px;
+}
+
+@media (max-width: 680px) {
+
+  .language-name {
+    display: none;
+  }
+
+  .language-code {
+    display: inline;
+  }
+
+  .brand-copy {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  dialog,
+  dialog::backdrop {
+    transition-duration: 0.01ms !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
