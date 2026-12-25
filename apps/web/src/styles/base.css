@@ -1,0 +1,75 @@
+:root {
+  --ink: #f4f0e8;
+  --muted: #c2bec6;
+  --night: #07070a;
+  --violet: #7b66ff;
+  --ember: #ff9a52;
+  --line: rgba(255, 255, 255, 0.2);
+  color: var(--ink);
+  background: var(--night);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--night);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
+  background: var(--night);
+}
+
+body,
+a,
+button {
+  cursor: default;
+}
+
+/* Shared entrance and exit motion for every native modal. */
+dialog {
+  opacity: 0;
+  transform: translateY(8px) scale(0.985);
+  transition:
+    opacity 180ms ease,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    overlay 180ms ease,
+    display 180ms ease;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    overlay 180ms ease,
+    display 180ms ease;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}

@@ -40,7 +40,7 @@ export function AdminMetrics({ label, metrics, isPending, isError, errorLabel, r
 }
 
 export function AdminLoading() {
-  return <div className="admin-loading" aria-label="Loading"><Skeleton className="h-12 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /></div>;
+  return <div className="admin-loading" role="status" aria-label="Loading"><Skeleton className="h-12 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /></div>;
 }
 
 export function AdminError({ title, description, retry, retryLabel = "Retry" }: { title: string; description: string; retry: () => void; retryLabel?: string }) {

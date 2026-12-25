@@ -7,7 +7,8 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { audit, issueTicket, lockSales, ownedOrder, rateLimit, releaseExpiredReservations, ticketError, vipUsage, type Order } from "./core";
 import { checkoutUrl, orderReturnUrl, payos, validCheckoutUrl } from "./payos";
-import { reconciliationClaim, reconciliationCompletion, reconciliationDue, reconciliationOwner, reconciliationRequest } from "./reconciliation";
+import { logError } from "../log";
+import { reconciliationClaim, reconciliationCompletion, reconciliationDue, reconciliationOwner, reconciliationPriority, reconciliationRequest } from "./reconciliation";
 import { checkedPromoInput, eligiblePromo, reacquirePromo } from "./promos";
 
 import { bundleQuantityInput, maxOrderAmount } from "./quantity";
@@ -104,6 +105,7 @@ async function createPaymentLink(orderId: string) {
 	} catch (error) {
 		// Only an explicit authentication/validation HTTP rejection is definitive.
 		// Business errors, conflicts, 429, network errors and 5xx remain ambiguous.
+		logError("payment_link_failed", error, { orderId: order.id });
 		const rejected = error instanceof APIError && [400, 401, 403, 422].includes(error.status ?? 0);
 		await ticketTransaction(async tx => {
 			await lockSales(tx);
@@ -208,6 +210,7 @@ export async function reconcileOrder(orderId: string, force = false) {
 		failed = true;
 		// No provider payload, personal data or credentials enter diagnostics.
 		const issue = error instanceof APIError && (error.status === 404 || error.code === "231") ? "linkNotFound" : "verificationUnavailable";
+		logError("payment_lookup_failed", error, { orderId, issue });
 		await db.update(ticketOrders).set({ issue }).where(and(reconciliationOwner(orderId, order.reconcileLeaseId), sql`${ticketOrders.fulfillmentStatus} <> 'issued'`, sql`${ticketOrders.paymentStatus} <> 'review'`));
 	} finally {
 		const completion = reconciliationCompletion(order, failed);
@@ -246,7 +249,7 @@ export async function receiveWebhook(raw: unknown) {
 		return sample || !recorded || order?.snapshot.totalPrice === 0 ? null : order?.id;
 	});
 	// Receipt is already durable. The scheduled worker can finish after any failure.
-	if (orderId) await reconcileOrder(orderId).catch(() => undefined);
+	if (orderId) await reconcileOrder(orderId).catch(error => logError("webhook_reconcile_failed", error, { orderId }));
 }
 
 export async function cancelCheckout(orderId: string, buyerId: string) {
@@ -277,7 +280,7 @@ export async function runReconciliation(limit = 4) {
 	// Include recently issued/terminal orders to detect duplicate and late transfers.
 	const orders = await db.select({ id: ticketOrders.id }).from(ticketOrders)
 		.where(reconciliationDue())
-		.orderBy(ticketOrders.nextReconcileAt).limit(limit);
+		.orderBy(reconciliationPriority(), ticketOrders.nextReconcileAt).limit(limit);
 	for (const order of orders) await reconcileOrder(order.id);
 	return orders.length;
 }

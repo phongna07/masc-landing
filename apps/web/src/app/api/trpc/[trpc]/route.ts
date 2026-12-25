@@ -1,7 +1,7 @@
 import { createContext } from "@masc-landing/api/context";
 import { appRouter } from "@masc-landing/api/routers/index";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
-import { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;

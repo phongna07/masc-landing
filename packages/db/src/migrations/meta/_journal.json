@@ -295,6 +295,20 @@
       "when": 1796101789733,
       "tag": "0041_backfill_round_copy",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798167596209,
+      "tag": "0042_chunky_red_ghost",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798168733067,
+      "tag": "0043_quick_fat_cobra",
+      "breakpoints": true
     }
   ]
 }

@@ -10,7 +10,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { TicketTime } from "@/components/tickets/ticket-card";
-import { Pagination, TicketEmpty, TicketError, TicketHeading, TicketLoading } from "@/components/tickets/ticket-ui";
+import AdminTicketHeading from "@/components/tickets/admin-ticket-heading";
+import { Pagination, TicketEmpty, TicketError, TicketLoading } from "@/components/tickets/ticket-ui";
 import { trpc } from "@/utils/trpc";
 
 type Filters = Required<Omit<inferRouterInputs<AppRouter>["tickets"]["checkInLogs"], "page">>;
@@ -32,7 +33,7 @@ export default function CheckInLogs() {
 		setPage(0);
 	}
 	return <>
-		<TicketHeading admin title={t("checkInLogs")} description={t("logs.intro")} />
+		<AdminTicketHeading title={t("checkInLogs")} description={t("logs.intro")} />
 		<div className="ticket-grid ticket-filters">
 			<label>{t("search")}<Input maxLength={100} value={filters.search} onChange={e => update("search", e.target.value)} placeholder={t("logs.searchPlaceholder")} /></label>
 			<label>{t("logs.staff")}<Input maxLength={100} value={filters.staff} onChange={e => update("staff", e.target.value)} placeholder={t("logs.staffPlaceholder")} /></label>

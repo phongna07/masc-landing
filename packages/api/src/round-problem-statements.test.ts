@@ -72,64 +72,35 @@ test("track-bound reminders require the assigned track to be open", () => {
 	}
 });
 
-const replacement = { objectKey: "new.pdf", previousObjectKey: "old.pdf", fileSize: 42 };
+const replacement = { objectKey: "new.pdf", previousObjectKey: "old.pdf" };
 
-test("a replacement is verified and saved before deleting the old PDF", async () => {
+test("a replacement is saved before deleting the old PDF", async () => {
 	const events: string[] = [];
 	await completeProblemStatementUpload(replacement, {
-		head: async () => { events.push("head"); return { ContentLength: 42, ContentType: "application/pdf" }; },
 		persist: async () => { events.push("persist"); },
 		delete: async (key) => { events.push(`delete:${key}`); },
 	});
-	assert.deepEqual(events, ["head", "persist", "delete:old.pdf"]);
+	assert.deepEqual(events, ["persist", "delete:old.pdf"]);
 });
 
-test("missing uploads never update metadata or remove the previous PDF", async () => {
-	await assert.rejects(completeProblemStatementUpload(replacement, {
-		head: async () => { throw new Error("Not found"); },
-		persist: async () => { assert.fail("must not persist a missing upload"); },
-		delete: async () => { assert.fail("must not remove the previous PDF"); },
-	}), { message: "UPLOAD_NOT_FOUND", code: "BAD_REQUEST" });
-});
-
-test("R2 metadata mismatches remove only the invalid new upload", async () => {
-	for (const object of [{ ContentLength: 41, ContentType: "application/pdf" }, { ContentLength: 42, ContentType: "text/plain" }, {}]) {
-		const deleted: string[] = [];
-		await assert.rejects(completeProblemStatementUpload(replacement, {
-			head: async () => object,
-			persist: async () => { assert.fail("must not persist an invalid upload"); },
-			delete: async (key) => { deleted.push(key); },
-		}), { message: "UPLOAD_MISMATCH", code: "BAD_REQUEST" });
-		assert.deepEqual(deleted, ["new.pdf"]);
-	}
-});
-
-test("database failure preserves the old statement and cleans up the replacement", async () => {
-	const deleted: string[] = [];
+test("a failed save deletes nothing, because it may have been saved without a reply", async () => {
 	const failure = new Error("Database unavailable");
 	await assert.rejects(completeProblemStatementUpload(replacement, {
-		head: async () => ({ ContentLength: 42, ContentType: "application/pdf" }),
 		persist: async () => { throw failure; },
-		delete: async (key) => { deleted.push(key); },
+		delete: async () => { assert.fail("must not delete either PDF"); },
 	}), failure);
-	assert.deepEqual(deleted, ["new.pdf"]);
 });
 
-test("cleanup failure does not undo a successful replacement or hide the original database error", async () => {
-	const operations = {
-		head: async () => ({ ContentLength: 42, ContentType: "application/pdf" }),
+test("cleanup failure does not undo a successful replacement", async () => {
+	await completeProblemStatementUpload(replacement, {
 		persist: async () => {},
 		delete: async () => { throw new Error("R2 unavailable"); },
-	};
-	await completeProblemStatementUpload(replacement, operations);
-	await assert.rejects(completeProblemStatementUpload(replacement, { ...operations, persist: async () => { throw new Error("Database failure"); } }),
-		{ message: "Database failure" });
+	});
 });
 
-test("retrying finalization cannot clean up the currently persisted object", async () => {
-	await assert.rejects(completeProblemStatementUpload({ ...replacement, previousObjectKey: "new.pdf" }, {
-		head: async () => ({ ContentLength: 42, ContentType: "application/pdf" }),
-		persist: async () => { throw new Error("Database failure"); },
+test("saving the current object again never deletes it", async () => {
+	await completeProblemStatementUpload({ ...replacement, previousObjectKey: "new.pdf" }, {
+		persist: async () => {},
 		delete: async () => { assert.fail("must not remove the current PDF"); },
-	}), { message: "Database failure" });
+	});
 });

@@ -10,24 +10,30 @@
     }
   },
   "scripts": {
+    "test": "tsx --test src/migrations.test.ts",
     "db:check": "node scripts/check-connection.mjs",
+    "db:bootstrap": "node scripts/bootstrap.mjs",
+    "db:check-legacy": "node scripts/check-legacy-tables.mjs",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@masc-landing/env": "workspace:*",
     "@neondatabase/serverless": "^1.1.0",
     "dotenv": "catalog:",
     "drizzle-orm": "^0.45.2",
-    "ws": "^8.22.0",
+    "ws": "^8.23.4",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
     "@masc-landing/config": "workspace:*",
     "@types/ws": "^8.18.2",
     "drizzle-kit": "^0.31.10",
+    "tsx": "^4.23.12",
     "typescript": "catalog:"
   }
 }

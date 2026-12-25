@@ -1,37 +1,15 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { after, before, beforeEach, mock, test } from "node:test";
-import { PGlite } from "@electric-sql/pglite";
+import { after, beforeEach, mock, test } from "node:test";
 import { S3Client } from "@aws-sdk/client-s3";
-import { drizzle } from "drizzle-orm/pglite";
+import { createTestDatabase } from "@masc-landing/db/test-database";
 import type { Context } from "./context";
 import { getEligibleBirthdateRange } from "./registration";
 import { roundSubmissionFilename } from "./submission-files";
 import { submissionFileTypes } from "./rounds";
 
-// Exercise the configurable-round migrations, queries, and tRPC middleware in isolated PostgreSQL.
+// Exercise the real migrations, queries, and tRPC middleware in isolated PostgreSQL.
 // Only the external database connection and R2 transport are replaced.
-type Snapshot = {
-	enums: Record<string, { name: string; values: string[] }>;
-	tables: Record<string, {
-		name: string;
-		columns: Record<string, { name: string; type: string; primaryKey: boolean; notNull: boolean; default?: string | number | boolean }>;
-		uniqueConstraints: Record<string, { name: string; columns: string[] }>;
-		checkConstraints: Record<string, { name: string; value: string }>;
-		indexes: Record<string, { name: string; isUnique: boolean; columns: { isExpression: boolean; expression: string }[]; where?: string }>;
-	}>;
-};
-
-const client = new PGlite();
-const db = drizzle(client);
-const database = Object.assign(db, {
-	batch: (queries: { getSQL(): ReturnType<typeof import("drizzle-orm").sql> }[]) =>
-		db.transaction(async (tx) => {
-			const results = [];
-			for (const query of queries) results.push(await tx.execute(query.getSQL()));
-			return results;
-		}),
-});
+const { client, database, reset } = await createTestDatabase();
 mock.module("@masc-landing/db", { namedExports: { db: database } });
 mock.module("@masc-landing/env/server", { namedExports: { env: { R2_ACCOUNT_ID: "test", R2_BUCKET: "test" } } });
 mock.module("next/cache", { namedExports: { revalidateTag: () => {} } });
@@ -62,53 +40,9 @@ function context(email = "admin@example.com", id = "admin"): Context {
 const admin = adminRouter.createCaller(context());
 const participant = roundSubmissionRouter.createCaller(context("captain@example.com", "captain"));
 const teammate = roundSubmissionRouter.createCaller(context("member@example.com", "member"));
-const directory = new URL("../../db/src/migrations/", import.meta.url);
-
-async function applyMigration(name: string) {
-	for (const statement of (await readFile(new URL(name, directory), "utf8")).split("--> statement-breakpoint")) {
-		if (statement.trim()) await client.exec(statement);
-	}
-}
-
-before(async () => {
-	// Migration history begins after the original tables were created. Reconstruct
-	// that baseline from the preceding snapshot, then apply the later migrations.
-	const snapshot = JSON.parse(await readFile(new URL("meta/0031_snapshot.json", directory), "utf8")) as Snapshot;
-	const identifier = (value: string) => `"${value.replaceAll('"', '""')}"`;
-	for (const item of Object.values(snapshot.enums)) {
-		await client.exec(`CREATE TYPE ${identifier(item.name)} AS ENUM (${item.values.map(value => `'${value.replaceAll("'", "''")}'`).join(",")})`);
-	}
-	for (const table of Object.values(snapshot.tables)) {
-		const columns = Object.values(table.columns).map((column) =>
-			`${identifier(column.name)} ${column.type} ${column.primaryKey ? "PRIMARY KEY" : ""} ${column.notNull ? "NOT NULL" : ""} ${column.default !== undefined ? `DEFAULT ${column.default}` : ""}`);
-		for (const constraint of Object.values(table.uniqueConstraints)) {
-			columns.push(`CONSTRAINT ${identifier(constraint.name)} UNIQUE (${constraint.columns.map(identifier).join(",")})`);
-		}
-		for (const constraint of Object.values(table.checkConstraints)) {
-			columns.push(`CONSTRAINT ${identifier(constraint.name)} CHECK (${constraint.value})`);
-		}
-		await client.exec(`CREATE TABLE ${identifier(table.name)} (${columns.join(",")})`);
-	}
-	for (const table of Object.values(snapshot.tables)) {
-		for (const index of Object.values(table.indexes)) {
-			const columns = index.columns.map((column) => column.isExpression ? column.expression : identifier(column.expression));
-			await client.exec(`CREATE ${index.isUnique ? "UNIQUE" : ""} INDEX ${identifier(index.name)} ON ${identifier(table.name)} (${columns.join(",")}) ${index.where ? `WHERE ${index.where}` : ""}`);
-		}
-	}
-	for (const migration of [
-		"0032_skinny_mattie_franklin.sql", "0033_remarkable_lady_ursula.sql", "0034_workable_puppet_master.sql",
-		"0035_configurable_rounds.sql", "0036_backfill_configurable_rounds.sql", "0037_link_round_references.sql",
-		"0038_backfill_round_references.sql", "0039_finalize_round_references.sql",
-		"0040_round_copy.sql", "0041_backfill_round_copy.sql",
-	]) await applyMigration(migration);
-});
 after(() => client.close());
 beforeEach(async () => {
-	const tables = await client.query<{ tablename: string }>("SELECT tablename FROM pg_tables WHERE schemaname = 'public'");
-	await client.exec(`TRUNCATE ${tables.rows.map(row => `"${row.tablename}"`).join(", ")} CASCADE`);
-	// Re-seed the six legacy rounds exactly as the production backfill creates them.
-	await applyMigration("0036_backfill_configurable_rounds.sql");
-	await applyMigration("0041_backfill_round_copy.sql");
+	await reset();
 	await client.exec(`
 		INSERT INTO "user" (id, name, email, email_verified, created_at, updated_at) VALUES
 			('admin', 'Admin', 'admin@example.com', true, now(), now()),
@@ -157,7 +91,7 @@ test("sequential promotion preserves rosters, lineage, and notifications without
 		assert.equal(membership.team.admissionKind, "promotion");
 		assert.equal(membership.team.sourceRoundId, round === "4" ? "3" : "4");
 		assert.deepEqual(membership.team.members.map(member => member.fullName), ["Captain", "Member", "Other"]);
-		assert.equal((await admin.listTeams({ round })).length, 1);
+		assert.equal((await admin.listTeams({ round })).total, 1);
 		assert.equal((await admin.exportTeams({ round }))[0]!.sourceRound, membership.team.sourceRoundId);
 		assert.equal((await participant.current({ deliverableId: `round-${round}-submission` })).submission, null);
 	}
@@ -185,7 +119,7 @@ test("promotion requires a configured path and rejects unapproved, eliminated, a
 	const again = (await admin.promoteTeams({ sourceRound: "3", targetRound: "4", teamIds: ["three"] })).results[0]!;
 	assert.equal(again.success, false);
 	if (!again.success) assert.equal(again.reason, "MEMBER_CONFLICT");
-	assert.equal((await admin.listTeams({ round: "4" })).length, 1);
+	assert.equal((await admin.listTeams({ round: "4" })).total, 1);
 });
 
 test("round flags are independent per round", async () => {
@@ -254,8 +188,10 @@ test("deliverable settings control attempts, file types, and availability", asyn
 	await assert.rejects(participant.createUploadUrl({ ...pptx, filename: "deck.pdf", mimeType: "application/pdf" }), { message: "UNSUPPORTED_FILE" });
 	objectMimeType = submissionFileTypes.pptx;
 	const upload = await participant.createUploadUrl(pptx);
-	assert.ok(signedCommands.at(-1)!.input.Key!.endsWith(`/${upload.uploadId}/${roundSubmissionFilename("Test Team", "Deck", "pptx")}`));
+	assert.ok(signedCommands.at(-1)!.input.Key!.startsWith("uploads-staging/"));
 	await participant.finalize({ ...pptx, uploadId: upload.uploadId, description: "" });
+	const stored = await client.query<{ object_key: string }>("SELECT object_key FROM round_entry_submissions");
+	assert.ok(stored.rows[0]!.object_key.endsWith(`/${roundSubmissionFilename("Test Team", "Deck", "pptx")}`));
 	await assert.rejects(participant.createUploadUrl(pptx), { message: "ATTEMPT_LIMIT_REACHED" });
 	await assert.rejects(participant.createPreviewUrl({ deliverableId: "round-4-submission" }), { message: "UNSUPPORTED_PREVIEW" });
 	await admin.setDeliverableOpen({ deliverableId: "round-5-submission", isOpen: false });
@@ -286,7 +222,7 @@ test("round and track problem statements follow publication and track assignment
 	let visible = await memberStatements.current({ round: "4" });
 	assert.equal(visible.roundDocument!.originalFilename, "round.pdf");
 	assert.equal(visible.trackDocument, null);
-	const [team] = await admin.listTeams({ round: "4" });
+	const { items: [team] } = await admin.listTeams({ round: "4" });
 	await admin.assignTrack({ round: "4", teamId: team!.id, trackId });
 	visible = await memberStatements.current({ round: "4" });
 	assert.equal(visible.trackDocument!.trackName, "Brand");
@@ -379,7 +315,7 @@ test("developers can add a round with its own promotion path and cannot delete r
 		form: { memberPhone: "off", memberFacebook: "off", cv: false, proofs: { enabled: false, maxPerMember: 10, minMembers: 0 },
 			awarenessSource: false, preferences: false, gmailOnly: true, customFields: [] },
 	});
-	const [five] = await admin.listTeams({ round: "5" });
+	const { items: [five] } = await admin.listTeams({ round: "5" });
 	const promoted = (await admin.promoteTeams({ sourceRound: "5", targetRound: id, teamIds: [five!.id] })).results[0]!;
 	assert.equal(promoted.success, true);
 	const configs = await admin.roundConfig.list();

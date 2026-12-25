@@ -58,7 +58,7 @@ It listens on port 3001, matching PDF_EXPORTER_URL. Rebuild and restart it after
 
 ## Database access
 
-**The user has granted agents full permission to apply changes to both the development and production databases** configured by DATABASE_URL in apps/web/.env. This covers `pnpm db:migrate`, `pnpm db:push`, and direct SQL. No separate confirmation of the target is needed. The user is testing this project and it is not active in production.
+**The user has granted agents full permission to apply changes to both the development and production databases** configured by DATABASE_URL in apps/web/.env. This covers `pnpm db:migrate`, `pnpm db:push`, and direct SQL. No separate confirmation of the target is needed. The site is live: this database holds real registrations, personal data and paid orders. Before a change that deletes or rewrites existing rows, count the affected rows and confirm a backup or restore point exists.
 
 apps/web/.env can hold two connection strings, one active and one commented out. Commands use the active one. Its comments may not say correctly which is which, so in your report, name the database host you changed (never the full URL).
 
@@ -66,6 +66,7 @@ Use the root scripts. They run with packages/db as the working directory, which 
 
 ~~~bash
 pnpm db:check      # read-only connection test
+pnpm db:bootstrap  # empty database only: create the tables that predate the migrations, then run db:migrate
 pnpm db:generate   # generate a migration from schema changes
 pnpm db:migrate    # apply pending migrations to the active database
 pnpm db:push       # reconcile the schema directly, without a migration
@@ -73,6 +74,7 @@ pnpm db:studio     # interactive browser; not part of validation
 ~~~
 
 - After editing packages/db/src/schema/*, run db:generate, inspect the generated SQL, then apply it with db:migrate when the task needs it.
+- Apply migrations before deploying the code that needs them.
 - Prefer db:migrate over db:push so that the migration history stays accurate.
 - Do not manually edit generated migration metadata. Commit schema changes and their migration/metadata files together.
 
@@ -93,7 +95,7 @@ User-facing text must be added to both apps/web/messages/en.json and apps/web/me
 - Keep English terms when a Vietnamese translation would feel unnatural or less appropriate. For example, retain "Dashboard", "Email" (do not translate it as "Thư"), and "Check-in" where suitable; "Timeline cuộc thi" may be more appropriate than "Lịch cuộc thi".
 - Preserve brand names exactly, including "Marketing All-Star Challenge", "Hypernova", and "VinUni House of Marketers".
 
-No formatter or linter is configured, so avoid unrelated formatting churn and do not invent lint/format commands.
+No formatter is configured, so avoid unrelated formatting churn.
 
 ## Validation and testing
 
@@ -113,32 +115,44 @@ Independent checks can run in parallel. Do not run the web type check and the pr
 ### Type checks
 
 ~~~bash
-pnpm --filter web exec next typegen   # fresh checkout only: creates next-env.d.ts and route types
-pnpm --filter web exec tsc --noEmit
-pnpm --filter PACKAGE_NAME exec tsc --noEmit
+pnpm check-types                       # every package and the web app
+pnpm --filter PACKAGE_NAME check-types # one package: web, pdf-exporter, or an @masc-landing package
 ~~~
 
-Without the generated next-env.d.ts, the web check fails with "Cannot find module" errors for images. The root `pnpm check-types` covers only @masc-landing/ui and pdf-exporter, and a root-level `pnpm exec tsc --noEmit` does not check the web app; neither replaces the commands above.
+The web script generates next-env.d.ts and the route types first. A root-level `pnpm exec tsc --noEmit` does not check the web app.
+
+### Lint
+
+~~~bash
+pnpm lint   # Biome, lint rules only
+~~~
+
+Biome's formatter is disabled on purpose. React dependency warnings are hidden by this command; run `pnpm exec biome lint` to see them.
 
 ### Tests
 
-Tests use the Node.js test runner. The API suite mocks its database and email access.
+Tests use the Node.js test runner. No test reaches a real database, bucket or email provider: suites that need PostgreSQL build the real schema in memory with `createTestDatabase()` from `@masc-landing/db/test-database`.
 
 ~~~bash
+# Every suite
+pnpm test
+
 # Full API suite
 pnpm --filter @masc-landing/api test
 
 # One API test file
 pnpm --filter @masc-landing/api exec tsx --test --experimental-test-module-mocks src/configurable-rounds.test.ts
 
-# PDF exporter (uses tsx from the API package; the path is relative to packages/api)
-pnpm --filter @masc-landing/api exec tsx --test ../../apps/pdf-exporter/src/archive-files.test.ts
-
-# Web entrance-info data
-node --test apps/web/src/app/admin/entrance-info/entrance-info-data.test.mjs
+# Migrations on an empty database, Google sign-in, PDF exporter, translations and entrance info
+pnpm --filter @masc-landing/db test
+pnpm --filter @masc-landing/auth test
+pnpm --filter pdf-exporter test
+pnpm --filter web test
 ~~~
 
-The API test script lists its files explicitly, so add each new API test file to the script in packages/api/package.json.
+The API test script lists its files explicitly, so add each new API test file to the script in packages/api/package.json. Run the auth test after every Better Auth upgrade: new versions can require schema changes that types and the build do not catch.
+
+GitHub Actions (.github/workflows/ci.yml) runs lint, type checks, tests and the production build on every pull request.
 
 ### Production build
 

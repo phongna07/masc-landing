@@ -7,12 +7,12 @@ import {
 	roundEntries,
 	roundEntrySubmissions,
 } from "@masc-landing/db/schema/index";
-import archiver, { type Archiver } from "archiver";
 import { and, asc, eq, lt, sql } from "drizzle-orm";
 import { createServer } from "node:http";
-import { PassThrough, Readable } from "node:stream";
+import { Readable } from "node:stream";
 
 import { uniqueEntryName } from "./archive-files";
+import { uploadArchive } from "./archive-upload";
 
 const config = {
 	databaseUrl: requiredEnv("DATABASE_URL"),
@@ -25,6 +25,7 @@ const config = {
 	staleAfterMinutes: integerEnv("JOB_STALE_AFTER_MINUTES", 10),
 	exportTtlHours: integerEnv("EXPORT_TTL_HOURS", 24),
 	maxAttempts: integerEnv("JOB_MAX_ATTEMPTS", 3),
+	stallTimeoutMs: integerEnv("JOB_STALL_TIMEOUT_MS", 120_000),
 };
 
 const workerId = crypto.randomUUID();
@@ -137,41 +138,29 @@ async function processJob(job: ClaimedJob) {
 		}
 
 		const totalSourceBytes = files.reduce((total, file) => total + file.fileSize, 0);
-		const output = new PassThrough();
-		const zip = archiver("zip", { zlib: { level: 0 } });
-		zip.pipe(output);
-
-		const upload = new Upload({
-			client: s3,
-			params: {
-				Bucket: config.r2Bucket,
-				Key: archiveKey,
-				Body: output,
-				ContentType: "application/zip",
-				Metadata: { round: job.round, deliverable: job.deliverableId, "job-id": job.id },
-			},
-			queueSize: 4,
-			partSize: 10 * 1024 * 1024,
-			leavePartsOnError: false,
-		});
-		const uploadPromise = upload.done();
-		void uploadPromise.catch(() => zip.abort());
-
-		try {
-			const usedNames = new Set<string>();
-			for (const file of files) {
-				const object = await s3.send(new GetObjectCommand({ Bucket: config.r2Bucket, Key: file.objectKey }));
-				const body = toReadable(object.Body);
-				const filename = uniqueEntryName(file.filename, usedNames);
-				await appendStream(zip, body, filename);
-			}
-			await zip.finalize();
-			await uploadPromise;
-		} catch (error) {
-			zip.abort();
-			await upload.abort().catch(() => undefined);
-			throw error;
-		}
+		const usedNames = new Set<string>();
+		const archiveBytes = await uploadArchive(files.map((file) => ({
+			name: uniqueEntryName(file.filename, usedNames),
+			open: async (signal) => toReadable((await s3.send(
+				new GetObjectCommand({ Bucket: config.r2Bucket, Key: file.objectKey }), { abortSignal: signal })).Body),
+		})), (body) => {
+			const upload = new Upload({
+				client: s3,
+				params: {
+					Bucket: config.r2Bucket,
+					Key: archiveKey,
+					Body: body,
+					ContentType: "application/zip",
+					Metadata: { round: job.round, deliverable: job.deliverableId, "job-id": job.id },
+				},
+				queueSize: 4,
+				partSize: 10 * 1024 * 1024,
+				leavePartsOnError: false,
+			});
+			let uploadedBytes = 0;
+			upload.on("httpUploadProgress", (progress) => { uploadedBytes = progress.loaded ?? uploadedBytes; });
+			return { done: () => upload.done(), abort: () => upload.abort(), uploadedBytes: () => uploadedBytes };
+		}, config.stallTimeoutMs);
 
 		const completedAt = new Date();
 		const expiresAt = new Date(completedAt.getTime() + config.exportTtlHours * 60 * 60 * 1_000);
@@ -181,7 +170,7 @@ async function processJob(job: ClaimedJob) {
 			archiveFilename,
 			fileCount: files.length,
 			totalSourceBytes,
-			archiveBytes: zip.pointer(),
+			archiveBytes,
 			completedAt,
 			expiresAt,
 			heartbeatAt: completedAt,
@@ -272,29 +261,6 @@ async function deleteOneExpiredExport() {
 	}
 	await db.update(pdfExportJobs).set({ status: "expired", archiveObjectKey: null, updatedAt: new Date() })
 		.where(and(eq(pdfExportJobs.id, job.id), eq(pdfExportJobs.status, "completed")));
-}
-
-function appendStream(zip: Archiver, input: Readable, name: string) {
-	return new Promise<void>((resolve, reject) => {
-		const cleanup = () => {
-			zip.off("entry", onEntry);
-			zip.off("error", onError);
-			input.off("error", onError);
-		};
-		const onEntry = (entry: { name: string }) => {
-			if (entry.name !== name) return;
-			cleanup();
-			resolve();
-		};
-		const onError = (error: Error) => {
-			cleanup();
-			reject(error);
-		};
-		zip.on("entry", onEntry);
-		zip.on("error", onError);
-		input.on("error", onError);
-		zip.append(input, { name });
-	});
 }
 
 function toReadable(body: unknown): Readable {

@@ -40,7 +40,7 @@ export const recipientInput = z.object({ ticketId: z.uuid(), recipientName: opti
 export async function updateRecipient(input: z.infer<typeof recipientInput>, actorId: string) {
 	await ticketTransaction(async tx => {
 		const [ticket] = await tx.select().from(admissionTickets).where(eq(admissionTickets.id, input.ticketId)).for("update");
-		if (!ticket || ticket.source !== "gifted") ticketError("notFound", "NOT_FOUND");
+		if (ticket?.source !== "gifted") ticketError("notFound", "NOT_FOUND");
 		await tx.update(admissionTickets).set({ recipientName: input.recipientName || null, recipientPhone: input.recipientPhone || null, recipientEmail: input.recipientEmail || null }).where(eq(admissionTickets.id, ticket.id));
 		await audit(tx, actorId, "giftRecipientUpdated", ticket.id);
 	});
@@ -78,11 +78,11 @@ export async function enqueueDelivery(input: { orderId?: string; ticketId?: stri
 		let toAddress: string;
 		if (input.orderId) {
 			const [order] = await tx.select().from(ticketOrders).where(eq(ticketOrders.id, input.orderId));
-			if (!order || order.fulfillmentStatus !== "issued") ticketError("notIssued", "CONFLICT");
+			if (order?.fulfillmentStatus !== "issued") ticketError("notIssued", "CONFLICT");
 			toAddress = order.buyerEmail;
 		} else {
 			const [ticket] = await tx.select().from(admissionTickets).where(eq(admissionTickets.id, input.ticketId!));
-			if (!ticket || ticket.source !== "gifted" || !ticket.recipientEmail) ticketError("recipientEmailRequired");
+			if (ticket?.source !== "gifted" || !ticket.recipientEmail) ticketError("recipientEmailRequired");
 			toAddress = ticket.recipientEmail;
 		}
 		const [job] = await tx.insert(ticketEmailJobs).values({ id: randomUUID(), dedupeKey: `resend:${input.requestKey}`, orderId: input.orderId, ticketId: input.ticketId, toAddress, locale: "vi" }).onConflictDoNothing().returning();
@@ -170,7 +170,7 @@ export async function ticketHistory(ticketId: string, page = 0) {
 export async function recordResolution(orderId: string, reason: string, actorId: string) {
 	await ticketTransaction(async tx => {
 		const [order] = await tx.select().from(ticketOrders).where(eq(ticketOrders.id, orderId)).for("update");
-		if (!order || !order.issue) ticketError("resolutionNotAllowed", "CONFLICT");
+		if (!order?.issue) ticketError("resolutionNotAllowed", "CONFLICT");
 		await tx.update(ticketOrders).set({ resolutionNote: reason.replace(/[A-HJ-NP-Z2-9]{20}/gi, "[REDACTED]"), resolvedBy: actorId, resolvedAt: sql`now()` }).where(eq(ticketOrders.id, order.id));
 		await audit(tx, actorId, "paymentResolutionRecorded", order.id, reason);
 	});

@@ -1,0 +1,76 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"includes": [
+			"apps/**",
+			"packages/**",
+			"!packages/db/src/migrations",
+			"!packages/db/baseline",
+			"!apps/web/public",
+			"!apps/web/src/assets"
+		]
+	},
+	"formatter": {
+		"enabled": false
+	},
+	"assist": {
+		"enabled": false
+	},
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"a11y": {
+				"noLabelWithoutControl": {
+					"level": "error",
+					"options": {
+						"inputComponents": [
+							"Input",
+							"Textarea",
+							"Checkbox",
+							"Select"
+						]
+					}
+				},
+				"useSemanticElements": "off",
+				"noNoninteractiveTabindex": "off",
+				"useHeadingContent": "off",
+				"useFocusableInteractive": "off"
+			},
+			"complexity": {
+				"noImportantStyles": "off"
+			},
+			"suspicious": {
+				"noControlCharactersInRegex": "off",
+				"noArrayIndexKey": "off",
+				"noAssignInExpressions": "off",
+				"noDuplicateProperties": "off"
+			},
+			"style": {
+				"noNonNullAssertion": "off",
+				"noDescendingSpecificity": "off",
+				"useTemplate": "off"
+			},
+			"correctness": {
+				"useExhaustiveDependencies": "warn"
+			},
+			"performance": {
+				"noImgElement": "off"
+			}
+		},
+		"domains": {
+			"react": "recommended",
+			"next": "recommended"
+		}
+	}
+}

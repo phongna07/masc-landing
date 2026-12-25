@@ -8,10 +8,11 @@ import {
 	rounds,
 } from "@masc-landing/db/schema/index";
 import { TRPCError } from "@trpc/server";
-import { and, count, eq, isNotNull, max, ne, or } from "drizzle-orm";
+import { and, count, eq, inArray, isNotNull, max, ne, or } from "drizzle-orm";
 import { z } from "zod";
 
 import { adminAreaProcedure, router } from "../index";
+import { positionIn } from "../ordering";
 import { listRoundConfigs, requireRoundRow } from "../round-store";
 import {
 	admissionFormSchema,
@@ -135,9 +136,8 @@ export const roundConfigRouter = router({
 			|| current.some((round) => !input.orderedIds.includes(round.id))) {
 			throw new TRPCError({ code: "CONFLICT", message: "ROUNDS_CHANGED" });
 		}
-		for (const [index, id] of input.orderedIds.entries()) {
-			await db.update(rounds).set({ displayOrder: index + 1, updatedAt: new Date() }).where(eq(rounds.id, id));
-		}
+		await db.update(rounds).set({ displayOrder: positionIn(input.orderedIds, rounds.id), updatedAt: new Date() })
+			.where(inArray(rounds.id, input.orderedIds));
 		return { success: true };
 	}),
 

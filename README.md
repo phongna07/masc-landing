@@ -85,7 +85,7 @@ cp apps/web/.env.example apps/web/.env
 
 Fill in `apps/web/.env` with your PostgreSQL connection, Better Auth settings, Google OAuth credentials, private R2 bucket credentials, and ZeptoMail configuration. The [environment template](apps/web/.env.example) documents each variable; ticketing and the PDF exporter have additional settings.
 
-For a new database, confirm that `DATABASE_URL` points to the intended target, then apply the committed migrations with `pnpm db:migrate`. This command changes the configured database.
+For a new database, confirm that `DATABASE_URL` points to the intended target, then run `pnpm db:bootstrap` once to create the original tables, followed by `pnpm db:migrate` for the committed migrations. For an existing database, run only `pnpm db:migrate`. Both commands change the configured database.
 
 ```bash
 pnpm dev:web
@@ -95,10 +95,10 @@ Open [localhost:3000](http://localhost:3000). Registration and ticket sales visi
 
 ### Validation
 
-Check the web application's TypeScript types:
-
 ```bash
-pnpm --filter web exec tsc --noEmit
+pnpm lint
+pnpm check-types
+pnpm test
 ```
 
 Run the production build with the required environment configured:
@@ -107,7 +107,7 @@ Run the production build with the required environment configured:
 CI=1 NEXT_TELEMETRY_DISABLED=1 pnpm --filter web exec next build --webpack
 ```
 
-The root `pnpm check-types` runs only packages that define a `check-types` script; it does not check the web application. See [AGENTS.md](AGENTS.md) for package-specific checks and database workflows.
+The same checks run in GitHub Actions on every pull request. See [AGENTS.md](AGENTS.md) for package-specific checks and database workflows.
 
 <details>
 <summary>Storage and background export setup</summary>

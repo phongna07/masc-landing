@@ -2,7 +2,7 @@ import type { z } from "zod";
 import type { Order, Ticket } from "./core";
 import { ticketPng } from "./artwork";
 import { renderTicketEmail } from "./email-template";
-import { previewTicketTemplatesInput } from "./template-input";
+import type { previewTicketTemplatesInput } from "./template-input";
 
 export function sampleTicketDelivery(input: Pick<z.infer<typeof previewTicketTemplatesInput>, "category" | "validity" | "source" | "quantity">) {
 	const tickets: Ticket[] = Array.from({ length: input.source === "gifted" ? 1 : input.quantity }, (_, index) => ({

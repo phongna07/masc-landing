@@ -3,7 +3,7 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { cn } from "@masc-landing/ui/lib/utils";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
-import * as React from "react";
+import type * as React from "react";
 
 function DropdownMenu({ modal = false, ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" modal={modal} {...props} />;

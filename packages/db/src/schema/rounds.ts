@@ -300,6 +300,7 @@ export const roundEntrySubmissions = pgTable(
 		}).onDelete("cascade"),
 		uniqueIndex("round_entry_submissions_attempt_unique_idx")
 			.on(table.deliverableId, table.entryId, table.attemptNumber),
+		uniqueIndex("round_entry_submissions_object_key_unique_idx").on(table.objectKey),
 		index("round_entry_submissions_deliverable_updated_idx").on(table.deliverableId, table.updatedAt),
 		index("round_entry_submissions_entry_idx").on(table.entryId),
 		check("round_entry_submissions_attempt_check", sql`${table.attemptNumber} >= 1`),

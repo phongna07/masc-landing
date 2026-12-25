@@ -1,4 +1,3 @@
-import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { MAX_PROBLEM_STATEMENT_FILE_SIZE } from "./round-one-problem-statements";
@@ -50,32 +49,13 @@ export function shouldShowProblemStatementReminder(input: {
 export async function completeProblemStatementUpload(input: {
 	objectKey: string;
 	previousObjectKey: string | null;
-	fileSize: number;
 }, operations: {
-	head: () => Promise<{ ContentLength?: number; ContentType?: string }>;
 	persist: () => Promise<unknown>;
 	delete: (key: string) => Promise<unknown>;
 }) {
-	const bestEffortDelete = async (key: string) => {
-		try { await operations.delete(key); } catch { /* Persisted metadata survives R2 cleanup failures. */ }
-	};
-	let object;
-	try {
-		object = await operations.head();
-	} catch {
-		throw new TRPCError({ code: "BAD_REQUEST", message: "UPLOAD_NOT_FOUND" });
-	}
-	if (object.ContentLength !== input.fileSize || object.ContentType !== "application/pdf") {
-		if (input.previousObjectKey !== input.objectKey) await bestEffortDelete(input.objectKey);
-		throw new TRPCError({ code: "BAD_REQUEST", message: "UPLOAD_MISMATCH" });
-	}
-	try {
-		await operations.persist();
-	} catch (error) {
-		if (input.previousObjectKey !== input.objectKey) await bestEffortDelete(input.objectKey);
-		throw error;
-	}
+	// A failed save keeps the new object: the save may have succeeded even though its reply was lost.
+	await operations.persist();
 	if (input.previousObjectKey && input.previousObjectKey !== input.objectKey) {
-		await bestEffortDelete(input.previousObjectKey);
+		try { await operations.delete(input.previousObjectKey); } catch { /* Persisted metadata survives R2 cleanup failures. */ }
 	}
 }

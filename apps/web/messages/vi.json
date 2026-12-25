@@ -1,7 +1,15 @@
 {
   "Metadata": {
     "title": "Marketing All-Star Challenge 2026 - Hypernova",
-    "description": "Marketing All-Star Challenge 2026: Hypernova - đấu trường dành cho thế hệ tài năng marketing tiếp theo tại Việt Nam."
+    "description": "Marketing All-Star Challenge 2026: Hypernova - đấu trường dành cho thế hệ tài năng marketing tiếp theo tại Việt Nam.",
+    "pages": {
+      "login": "Đăng nhập",
+      "dashboard": "Dashboard",
+      "tickets": "Mua vé",
+      "myTickets": "Vé của tôi",
+      "order": "Đơn mua vé",
+      "admin": "Quản trị"
+    }
   },
   "Email": {
     "footerNote": "Đây là email tự động, vui lòng không trả lời. Nếu cần hỗ trợ, bạn hãy liên hệ Ban tổ chức qua email masc26.work@gmail.com."
@@ -546,12 +554,23 @@
         "open_registration": "Đăng ký trực tiếp",
         "application": "Xét duyệt hồ sơ",
         "promotion": "Được Ban tổ chức chọn đi tiếp"
-      }
+      },
+      "incompleteTeam": "Đội của bạn hiện có {count}/{required} thành viên theo yêu cầu của vòng thi. Vui lòng liên hệ Ban Tổ chức để bổ sung thành viên."
     },
     "problemStatement": {
       "title": "Đề bài {roundLabel}",
       "fullscreen": "Xem toàn màn hình",
       "exitFullscreen": "Thoát toàn màn hình"
+    },
+    "leaveTeam": {
+      "button": "Rời đội",
+      "description": "Bạn bị thêm nhầm hoặc chưa đồng ý tham gia đội này? Bạn có thể rời đội để tham gia đội khác.",
+      "confirmTitle": "Rời đội {team}?",
+      "confirmDescription": "Thông tin, CV và tệp đính kèm của bạn trong vòng thi này sẽ bị xóa. Chỉ Ban Tổ chức mới có thể thêm bạn trở lại.",
+      "cancel": "Ở lại đội",
+      "success": "Bạn đã rời đội.",
+      "hasSubmissions": "Bạn đã nộp bài cho đội nên không thể tự rời đội. Vui lòng liên hệ Ban Tổ chức.",
+      "error": "Chưa thể rời đội. Vui lòng thử lại."
     }
   },
   "Admin": {
@@ -894,7 +913,10 @@
       "title": "Người dùng",
       "description": "Tra cứu các tài khoản đã đăng ký trên website MASC.",
       "emptyTitle": "Chưa có người dùng",
-      "emptyDescription": "Tài khoản người dùng sẽ xuất hiện tại đây sau khi đăng ký."
+      "emptyDescription": "Tài khoản người dùng sẽ xuất hiện tại đây sau khi đăng ký.",
+      "search": "Tìm theo tên hoặc email",
+      "noMatches": "Không tìm thấy người dùng phù hợp",
+      "noMatchesDescription": "Thử tìm bằng tên hoặc email khác."
     },
     "activityLog": {
       "title": "Nhật ký hoạt động",
@@ -959,7 +981,6 @@
         "selectPreview": "Chọn một tệp minh chứng để xem trước.",
         "imageAlt": "Bản xem trước {filename}",
         "previewFrameTitle": "Bản xem trước {filename}",
-        "officePreviewNote": "Tệp Office được xem trước qua Microsoft Office Online. Nếu không xem được, hãy tải tệp xuống.",
         "previewError": "Không thể xem trước tệp này. Hãy tải tệp gốc xuống để xem.",
         "loadError": "Không thể tải danh sách tệp minh chứng.",
         "urlError": "Không thể mở tệp minh chứng. Vui lòng thử lại."
@@ -1079,7 +1100,36 @@
         }
       },
       "files": "Tệp đính kèm",
-      "openScreening": "Xét duyệt tại trang Xét duyệt hồ sơ"
+      "openScreening": "Xét duyệt tại trang Xét duyệt hồ sơ",
+      "search": "Tìm theo tên đội, thành viên, email hoặc số điện thoại",
+      "noMatches": "Không tìm thấy đội phù hợp",
+      "noMatchesDescription": "Thử đổi từ khóa tìm kiếm hoặc trạng thái.",
+      "roster": {
+        "actions": "Thao tác",
+        "rename": "Đổi tên đội",
+        "edit": "Sửa",
+        "editMember": "Sửa thông tin {name}",
+        "editTitle": "Sửa thông tin thành viên",
+        "add": "Thêm thành viên",
+        "addTitle": "Thêm thành viên",
+        "remove": "Xóa khỏi đội",
+        "removeMember": "Xóa {name} khỏi đội",
+        "removeTitle": "Xóa {name} khỏi đội?",
+        "removeDescription": "CV và tệp đính kèm của thành viên này trong vòng thi sẽ bị xóa vĩnh viễn. Bạn có thể thêm người khác sau đó.",
+        "formDescription": "Thay đổi chỉ áp dụng cho vòng thi này. Nhật ký hoạt động ghi lại mục đã sửa nhưng không lưu nội dung.",
+        "optional": "không bắt buộc",
+        "emailHint": "Thành viên đăng nhập bằng email này để xem thông tin đội.",
+        "captainEmailHint": "Đây là tài khoản Google đã đăng ký đội nên không thể thay đổi.",
+        "save": "Lưu",
+        "saving": "Đang lưu…",
+        "saved": "Đã cập nhật thông tin đội.",
+        "errors": {
+          "EMAIL_ALREADY_REGISTERED": "Email này đã thuộc về một đội khác trong vòng thi.",
+          "MEMBER_HAS_SUBMISSIONS": "Thành viên này đã nộp bài cho đội nên không thể xóa.",
+          "TEAM_FULL": "Đội đã đủ số thành viên tối đa.",
+          "failed": "Chưa thể lưu thay đổi. Vui lòng kiểm tra thông tin và thử lại."
+        }
+      }
     },
     "mail": {
       "eyebrow": "Quản lý email",
@@ -1210,10 +1260,6 @@
       "saveError": "Không thể lưu chiến dịch. Vui lòng kiểm tra thông tin và các biến đã chèn.",
       "send": "Gửi",
       "retrySend": "Thử lại",
-      "sending": "Đang gửi…",
-      "sendSuccess": "Đã gửi email thành công.",
-      "sendError": "Gửi email chưa thành công. Hệ thống đã lưu chi tiết lỗi để kiểm tra.",
-      "batchComplete": "Đã gửi xong: {succeeded} email thành công, {failed} email thất bại.",
       "queue": {
         "title": "Email vé chờ gửi",
         "description": "Theo dõi email vé chờ gửi và lịch sử gửi email. Mỗi lần bấm gửi sẽ xử lý tối đa 2 email đã đến lịch; các email gửi lỗi vẫn tuân theo lịch thử lại tự động.",
@@ -1263,22 +1309,27 @@
           "not_sent": "Chưa gửi",
           "sending": "Đang gửi",
           "failed": "Gửi thất bại",
-          "sent": "Đã gửi"
+          "sent": "Đã gửi",
+          "queued": "Đang chờ gửi"
         },
         "search": "Tìm theo tên đội hoặc email",
-        "selectAll": "Chọn tối đa 50 đội có thể nhận email",
+        "selectAll": "Chọn tất cả đội có thể nhận email (tối đa 500)",
         "selectTeam": "Chọn đội {team}",
         "sendSelected": "Gửi cho {count} đội đã chọn",
-        "progress": "Đã xử lý {completed}/{total}",
         "batchConfirmTitle": "Gửi email cho {count} đội đã chọn?",
-        "batchConfirmDescription": "Hệ thống gửi tối đa 3 email cùng lúc. Nếu một email gặp lỗi, các email còn lại vẫn tiếp tục được gửi.",
+        "batchConfirmDescription": "Máy chủ sẽ tự gửi email nên bạn có thể đóng trang này. Nếu một email gặp lỗi, các email còn lại vẫn tiếp tục được gửi.",
         "sendConfirmTitle": "Gửi email cho đội {team}?",
         "sendConfirmDescription": "Email sẽ được gửi đến {recipient} và các địa chỉ CC đang hiển thị.",
         "noLongerEligible": "Không còn thuộc nhóm nhận",
         "empty": "Không tìm thấy đội phù hợp",
         "emptyDescription": "Thử đổi trạng thái gửi hoặc từ khóa tìm kiếm để xem các đội khác.",
-        "loadError": "Không thể tải danh sách gửi email của chiến dịch."
-      }
+        "loadError": "Không thể tải danh sách gửi email của chiến dịch.",
+        "queued": "Còn {count} email đang chờ gửi. Bạn có thể đóng trang này.",
+        "cancelQueue": "Hủy các email đang chờ"
+      },
+      "queueSuccess": "Đã đưa {count} email vào hàng chờ gửi.",
+      "queueError": "Chưa thể thực hiện yêu cầu. Vui lòng tải lại danh sách và thử lại.",
+      "cancelQueueSuccess": "Đã hủy {count} email đang chờ."
     },
     "submissions": {
       "title": "Quản lý bài nộp",
@@ -1633,6 +1684,25 @@
         "fileSize": "Nhập số MiB nguyên, hoặc để trống để dùng giới hạn chung.",
         "fileTypes": "Vui lòng chọn ít nhất một định dạng tệp."
       }
+    },
+    "pagination": {
+      "label": "Phân trang",
+      "previous": "Trang trước",
+      "next": "Trang sau",
+      "page": "Trang {page}/{pages} (tổng {total})"
+    },
+    "worker": {
+      "overdue": {
+        "title": "Hệ thống xử lý tự động đang dừng",
+        "description": "Thanh toán, email vé và email chiến dịch đang chờ xử lý. Hãy kiểm tra lịch chạy của ticket worker."
+      },
+      "failing": {
+        "title": "Hệ thống xử lý tự động đang gặp lỗi",
+        "description": "Ticket worker vẫn chạy nhưng không hoàn tất được. Hãy kiểm tra log của máy chủ."
+      },
+      "lastSuccess": "Lần chạy thành công gần nhất: {time}.",
+      "neverSucceeded": "Chưa ghi nhận lần chạy thành công nào.",
+      "waiting": "Đang chờ: {orders} đơn hàng và {emails} email."
     }
   },
   "UserMenu": {
@@ -2267,12 +2337,11 @@
   "EntranceInfo": {
     "title": "Thông tin vào cửa",
     "description": "Toàn bộ vé đã cấp từ mọi nguồn. Thông tin liên hệ sử dụng thông tin người mua nếu chưa có thông tin người nhận. Thời gian hiển thị theo giờ Việt Nam (UTC+07:00).",
-    "search": "Tìm kiếm thông tin vé",
-    "searchPlaceholder": "Tên, email, số điện thoại, đơn hàng hoặc thông tin khác",
+    "searchPlaceholder": "Tên, email, số điện thoại hoặc mã đơn hàng",
     "refresh": "Tải lại",
     "exportExcel": "Xuất Excel",
     "exporting": "Đang xuất…",
-    "exportHelp": "File Excel luôn bao gồm toàn bộ vé đã tải, kể cả khi đang tìm kiếm.",
+    "exportHelp": "File Excel luôn bao gồm toàn bộ vé, kể cả khi đang tìm kiếm.",
     "exportSuccess": "Đã xuất {count} vé ra Excel.",
     "exportError": "Không thể xuất Excel. Vui lòng thử lại.",
     "counts": "{matching} vé phù hợp / tổng {total} vé",
@@ -2354,6 +2423,23 @@
     },
     "benefits": {
       "networkingLunch": "Bao gồm Networking Lunch"
+    },
+    "searchPlaceholderStaff": "Tên, số điện thoại hoặc mã đơn hàng",
+    "sourceFilter": "Lọc theo nguồn vé",
+    "allSources": "Tất cả nguồn vé"
+  },
+  "Errors": {
+    "home": "Về trang chủ",
+    "dashboard": "Đến Dashboard",
+    "retry": "Thử lại",
+    "reference": "Mã lỗi: {code}",
+    "notFound": {
+      "title": "Không tìm thấy trang",
+      "description": "Đường dẫn có thể không đúng hoặc trang đã được chuyển đi nơi khác."
+    },
+    "failed": {
+      "title": "Đã có lỗi xảy ra",
+      "description": "Trang chưa thể hiển thị. Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, hãy gửi mã lỗi cho Ban Tổ chức."
     }
   }
 }

@@ -7,11 +7,14 @@
     "build": "pnpm -r --if-present run build",
     "check-types": "pnpm -r --if-present run check-types",
     "dev:web": "pnpm --filter web run dev",
+    "db:bootstrap": "pnpm --filter @masc-landing/db run db:bootstrap",
     "db:check": "pnpm --filter @masc-landing/db run db:check",
     "db:push": "pnpm --filter @masc-landing/db run db:push",
     "db:studio": "pnpm --filter @masc-landing/db run db:studio",
     "db:generate": "pnpm --filter @masc-landing/db run db:generate",
-    "db:migrate": "pnpm --filter @masc-landing/db run db:migrate"
+    "db:migrate": "pnpm --filter @masc-landing/db run db:migrate",
+    "lint": "biome lint --diagnostic-level=error",
+    "test": "pnpm -r --if-present run test"
   },
   "dependencies": {
     "@masc-landing/env": "workspace:*",
@@ -19,6 +22,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@masc-landing/config": "workspace:*",
     "@types/node": "^22.13.14",
     "typescript": "catalog:"

@@ -236,7 +236,7 @@ function TeamDetailDialog({ round, usesTracks, team, onClose }: {
 				<XIcon aria-hidden="true" />
 			</DialogClose>
 			<div className="screening-detail-dialog-body">
-				{detail.isPending ? <div className="screening-detail-loading" aria-label={t("actions.loading")}>
+				{detail.isPending ? <div className="screening-detail-loading" role="status" aria-label={t("actions.loading")}>
 					<Skeleton className="h-48 w-full" /><Skeleton className="h-48 w-full" />
 				</div> : detail.isError ? <div className="screening-detail-error" role="alert">
 					<p>{t("screening.details.loadError")}</p>
@@ -307,7 +307,7 @@ function ProofsDialog({ round, team, onClose }: { round: string; team: { id: str
 	const t = useTranslations("Admin");
 	const locale = useLocale();
 	const [preview, setPreview] = useState<{
-		url: string; filename: string; memberName: string; kind: "image" | "pdf" | "office";
+		url: string; filename: string; memberName: string; kind: "image" | "pdf";
 	} | null>(null);
 	const [previewError, setPreviewError] = useState(false);
 	const detail = useQuery(trpc.admin.getScreeningTeamDetail.queryOptions({ round, teamId: team.id }));
@@ -325,8 +325,7 @@ function ProofsDialog({ round, team, onClose }: { round: string; team: { id: str
 				url,
 				filename: proof.filename,
 				memberName,
-				kind: proof.mimeType.startsWith("image/") ? "image"
-					: proof.mimeType === "application/pdf" ? "pdf" : "office",
+				kind: proof.mimeType.startsWith("image/") ? "image" : "pdf",
 			});
 		} catch { /* mutation callback shows the localized error */ }
 	};
@@ -357,9 +356,9 @@ function ProofsDialog({ round, team, onClose }: { round: string; team: { id: str
 								<FileTextIcon aria-hidden="true" />
 								<span><strong>{proof.filename}</strong><small>{formatProofBytes(proof.fileSize, locale)}</small></span>
 								<div className="admin-status-actions">
-									<Button size="sm" variant="outline" disabled={proofUrl.isPending}
+									{canPreview(proof.mimeType) && <Button size="sm" variant="outline" disabled={proofUrl.isPending}
 										onClick={() => openPreview(member.fullName, proof)}>
-										<EyeIcon />{t("screening.proofs.preview")}</Button>
+										<EyeIcon />{t("screening.proofs.preview")}</Button>}
 									<Button size="sm" variant="outline" disabled={proofUrl.isPending}
 										onClick={() => download(proof.id)}>
 										<DownloadIcon />{t("screening.proofs.download")}</Button>
@@ -376,8 +375,6 @@ function ProofsDialog({ round, team, onClose }: { round: string; team: { id: str
 							: <iframe src={preview.url} onError={() => setPreviewError(true)}
 								title={t("screening.proofs.previewFrameTitle", { filename: preview.filename })} />}
 						{previewError && <p className="admin-file-error">{t("screening.proofs.previewError")}</p>}
-						{preview.kind === "office" && <p className="screening-proof-preview-note">
-							{t("screening.proofs.officePreviewNote")}</p>}
 					</> : <div className="screening-proof-preview-empty">
 						<EyeIcon aria-hidden="true" /><p>{t("screening.proofs.selectPreview")}</p>
 					</div>}
@@ -385,6 +382,11 @@ function ProofsDialog({ round, team, onClose }: { round: string; team: { id: str
 			</div>
 		</DialogContent>
 	</Dialog>;
+}
+
+/** Browsers can show images and PDFs. Office files can only be downloaded. */
+function canPreview(mimeType: string) {
+	return mimeType.startsWith("image/") || mimeType === "application/pdf";
 }
 
 function formatProofBytes(bytes: number, locale: string) {

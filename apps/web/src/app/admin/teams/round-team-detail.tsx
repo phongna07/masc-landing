@@ -15,6 +15,7 @@ import { useRoundLabel } from "@/hooks/use-round-label";
 import { queryClient, trpc } from "@/utils/trpc";
 import { AdminEmpty, AdminError, AdminLoading, formatBirthdate, formatDate } from "../admin-state";
 import { promotionTargets, useAdminRoundOptions } from "../use-round-options";
+import { MemberDialog, RemoveMemberButton, RenameTeamButton } from "./roster-editor";
 
 export default function RoundTeamDetail({ round, slug, teamId }: { round: RoundId; slug: string; teamId: string }) {
   const t = useTranslations("Admin"); const locale = useLocale();
@@ -29,7 +30,7 @@ export default function RoundTeamDetail({ round, slug, teamId }: { round: RoundI
   const update = useMutation(trpc.admin.updateTeamStatus.mutationOptions({ onSuccess: async () => {
     toast.success(t("teams.statusUpdateSuccess"));
     await Promise.all([queryClient.invalidateQueries({ queryKey: trpc.admin.getTeam.queryKey(input) }),
-      queryClient.invalidateQueries({ queryKey: trpc.admin.listTeams.queryKey({ round }) }),
+      queryClient.invalidateQueries({ queryKey: trpc.admin.listTeams.queryKey() }),
       queryClient.invalidateQueries({ queryKey: trpc.admin.getTeamStats.queryKey({ round }) })]);
   }, onError: () => toast.error(t("teams.statusUpdateError")) }));
   const promote = useMutation(trpc.admin.promoteTeams.mutationOptions({ onSuccess: ({ results }) => {
@@ -51,6 +52,7 @@ export default function RoundTeamDetail({ round, slug, teamId }: { round: RoundI
     <div className="admin-detail-heading"><div><p>{t("teams.roundTitle", { roundLabel: roundLabel(round) })}</p><h1>{team.data.name}</h1></div>
       <span className={`status-badge status-${team.data.status}`}>{t(`values.status.${team.data.status}`)}</span></div>
     <div className="admin-status-actions">
+      <RenameTeamButton team={input} name={team.data.name} />
       {isApplication && <Button variant="outline" nativeButton={false}
         render={<Link href={`/admin/screening?round=${encodeURIComponent(round)}` as Route} />}>{t("teams.openScreening")}</Button>}
       {!isApplication && team.data.status !== "approved" && <ConfirmationDialog
@@ -100,10 +102,11 @@ export default function RoundTeamDetail({ round, slug, teamId }: { round: RoundI
         <Detail label={t("fields.name")} value={team.data.captainName ?? "—"} /><Detail label={t("fields.email")} value={team.data.captainEmail ?? "—"} /><Detail label={t("fields.phone")} value={team.data.captainPhone} />
         {captain?.facebookProfileUrl && <Detail label={t("fields.facebookProfile")} value={<FacebookLink url={captain.facebookProfileUrl} />} />}
       </CardContent></Card></div>
-    <Card className="admin-table-card"><CardHeader><CardTitle>{t("detail.roster")}</CardTitle></CardHeader><CardContent className="admin-table-scroll"><table className="admin-table">
+    <Card className="admin-table-card"><CardHeader><div className="admin-roster-heading"><CardTitle>{t("detail.roster")}</CardTitle>
+      {config && team.data.members.length < config.teamSizeMax && <MemberDialog team={input} />}</div></CardHeader><CardContent className="admin-table-scroll"><table className="admin-table">
       <thead><tr><th>{t("fields.member")}</th><th>{t("fields.email")}</th><th>{t("fields.birthdate")}</th><th>{t("fields.university")}</th>
         {showContacts && <><th>{t("fields.phone")}</th><th>{t("fields.facebookProfile")}</th></>}<th>{t("fields.role")}</th>
-        {showFiles && <th>{t("teams.files")}</th>}</tr></thead>
+        {showFiles && <th>{t("teams.files")}</th>}<th>{t("teams.roster.actions")}</th></tr></thead>
       <tbody>{team.data.members.map((member) => <tr key={member.id}><td><strong>{member.fullName}</strong>
         {Object.entries(member.answers).map(([key, value]) => <span key={key}>{fieldLabel(key)}: {value}</span>)}</td>
         <td>{member.email}</td><td>{formatBirthdate(member.birthdate, locale)}</td>
@@ -114,7 +117,9 @@ export default function RoundTeamDetail({ round, slug, teamId }: { round: RoundI
             <Button size="sm" variant="outline" onClick={() => fileUrl.mutate({ teamId, fileId: member.cv!.id, disposition: "attachment" })}><DownloadIcon />{t("teams.downloadCv")}</Button></>}
           {member.proofs.map((proof) => <Button key={proof.id} size="sm" variant="ghost" title={proof.filename}
             onClick={() => fileUrl.mutate({ teamId, fileId: proof.id, disposition: "inline" })}><EyeIcon />{proof.filename}</Button>)}
-        </div></td>}</tr>)}</tbody>
+        </div></td>}
+        <td><div className="admin-status-actions"><MemberDialog key={JSON.stringify(member)} team={input} member={member} captainPhone={team.data.captainPhone} />
+          {!member.isCaptain && <RemoveMemberButton team={input} member={member} />}</div></td></tr>)}</tbody>
     </table></CardContent></Card>
   </>;
 }

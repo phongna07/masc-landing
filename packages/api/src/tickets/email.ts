@@ -5,6 +5,7 @@ import { admissionTickets, ticketEmailJobs, ticketOrders } from "@masc-landing/d
 import { env } from "@masc-landing/env/server";
 import { and, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import { sendMail } from "../email/send-mail";
+import { logError } from "../log";
 import { ticketPng } from "./artwork";
 import { renderTicketEmail } from "./email-template";
 
@@ -31,7 +32,8 @@ export async function runTicketEmailJobs(limit = 5) {
 			for (const ticket of tickets) attachments.push({ name: `ticket-${ticket.ordinal}.png`, content: (await ticketPng(ticket)).toString("base64"), mimeType: "image/png" });
 			await sendMail({ id: job.id, from: `Ban Tổ chức MASC <${env.MAIL_USERNAME}>`, to: job.toAddress, cc: [], subject, text, html, attachments, confidential: true });
 			await db.update(ticketEmailJobs).set({ status: "sent", sentAt: sql`now()`, leaseUntil: null, lastError: null }).where(and(eq(ticketEmailJobs.id, job.id), eq(ticketEmailJobs.attempts, job.attempts)));
-		} catch {
+		} catch (error) {
+			logError("ticket_email_failed", error, { jobId: job.id, attempt: job.attempts });
 			await db.update(ticketEmailJobs).set({ status: job.attempts >= 6 ? "failed" : "pending", nextAttemptAt: new Date(Date.now() + Math.min(3600, 30 * 2 ** job.attempts) * 1000), leaseUntil: null, lastError: "deliveryFailed" }).where(and(eq(ticketEmailJobs.id, job.id), eq(ticketEmailJobs.attempts, job.attempts)));
 		}
 	}

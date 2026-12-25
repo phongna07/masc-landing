@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import NextTopLoader from "nextjs-toploader";
 import PrivateAnalytics from "@/components/private-analytics";
@@ -8,6 +7,8 @@ import PrivateAnalytics from "@/components/private-analytics";
 import "../index.css";
 import logo from "../assets/logo.png";
 import Providers from "@/components/providers";
+import PageMessages from "@/i18n/page-messages";
+import { siteUrl } from "@/lib/site";
 
 const castela = localFont({
   src: "../assets/BHNCastelaMolgateRegular.woff2",
@@ -25,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = t("description");
 
   return {
-    metadataBase: new URL("https://marketingallstarchallenge.com"),
-    title,
+    metadataBase: new URL(siteUrl),
+    title: { default: title, template: "%s | MASC 2026" },
     description,
     icons: {
       icon: logo.src,
@@ -72,9 +73,9 @@ export default async function RootLayout({
     <html lang={locale}>
       <body className={castela.variable}>
         <NextTopLoader color="linear-gradient(90deg, var(--violet), #f5d078, var(--ember))" height={2} showSpinner={false}></NextTopLoader>
-        <NextIntlClientProvider>
+        <PageMessages namespaces={[]}>
           <Providers>{children}</Providers>
-        </NextIntlClientProvider>
+        </PageMessages>
         <PrivateAnalytics />
       </body>
     </html>

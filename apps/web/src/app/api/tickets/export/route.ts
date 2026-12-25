@@ -1,4 +1,6 @@
 import { canAccessAdminArea } from "@masc-landing/api/admin-roles";
+import { logError } from "@masc-landing/api/log";
+import { TRPCError } from "@trpc/server";
 import { getLocale } from "next-intl/server";
 import { getAdminByEmail } from "@masc-landing/api/admin-access";
 import { renderOrderCsv } from "@masc-landing/api/tickets/order-csv";
@@ -21,5 +23,9 @@ export async function GET() {
 		const copy = (locale === "en" ? en : vi).Tickets;
 		const rows = await exportOrders(session.user.id);
 		return new Response(renderOrderCsv(rows, copy), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="ticket-orders.csv"', "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" } });
-	} catch { return new Response(null, { status: 500 }); }
+	} catch (error) {
+		if (error instanceof TRPCError && error.code === "TOO_MANY_REQUESTS") return new Response(null, { status: 429, headers: { "Retry-After": "60" } });
+		logError("ticket-export", error);
+		return new Response(null, { status: 500 });
+	}
 }

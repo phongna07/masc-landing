@@ -1,3 +1,4 @@
+import { logError } from "@masc-landing/api/log";
 import { isInvalidWebhookError, receiveWebhook } from "@masc-landing/api/tickets/payments";
 
 export const runtime = "nodejs";
@@ -13,6 +14,7 @@ export async function POST(request: Request) {
 		return Response.json({ received: true });
 	} catch (error) {
 		const invalid = error instanceof SyntaxError || isInvalidWebhookError(error);
+		logError(invalid ? "webhook_rejected" : "webhook_failed", error);
 		// 5xx tells PayOS to retry if persistence/configuration is unavailable.
 		return new Response(null, { status: invalid ? 400 : 503 });
 	}

@@ -57,13 +57,29 @@ export async function vipUsage(tx: TicketTransaction) {
 	return (result?.count ?? 0) + (offline?.count ?? 0);
 }
 
+/** Holds past their deadline count as free before a worker or checkout releases them. */
+export const isActiveHold = (state: typeof ticketOrders.reservation | typeof ticketOrders.promoReservation) =>
+	sql`${state} = 'held' and ${ticketOrders.expiresAt} > now()`;
+
+// Read only: showing prices must never wait for, or delay, the checkout lock. Checkout
+// checks prices and capacity again while holding it.
 export async function getTicketConfig() {
-	return ticketTransaction(async tx => {
-		const settings = await lockSales(tx);
-		await releaseExpiredReservations(tx);
-		const used = await vipUsage(tx);
-		return { ...settings, vipUsed: used, vipAvailable: Math.max(0, settings.vipCapacity - used), packages: await tx.select().from(ticketPackages) };
-	});
+	const read = () => Promise.all([
+		db.select().from(ticketSettings).where(eq(ticketSettings.id, 1)),
+		db.select().from(ticketPackages),
+	]);
+	let [[settings], packages] = await read();
+	if (!settings || packages.length < 4) {
+		await ticketTransaction(initializeTickets);
+		[[settings], packages] = await read();
+	}
+	const [[orders], [offline]] = await Promise.all([
+		db.select({ count: sql<number>`coalesce(sum((${ticketOrders.snapshot}->>'quantity')::int), 0)::int` }).from(ticketOrders)
+			.where(sql`${ticketOrders.reservation} = 'consumed' or (${isActiveHold(ticketOrders.reservation)})`),
+		db.select({ count: sql<number>`coalesce(sum(${salesLogs.quantity}), 0)::int` }).from(salesLogs).where(eq(salesLogs.category, "vip")),
+	]);
+	const used = (orders?.count ?? 0) + (offline?.count ?? 0);
+	return { ...settings!, vipUsed: used, vipAvailable: Math.max(0, settings!.vipCapacity - used), packages };
 }
 
 export async function rateLimit(actorId: string, scope: string, limit: number) {

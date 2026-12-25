@@ -388,6 +388,7 @@ function PreferenceSettingRow({ round, setting, disabled, onChanged, onSave, onS
 		<div className="admin-track-description-control">
 			<div><Label>{t("overview.preferences.trackDescription.label")}</Label>
 				{setting.description
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by the API before it is stored.
 					? <div className="admin-track-description-preview" dangerouslySetInnerHTML={{ __html: setting.description }} />
 					: <span className="field-hint">{t("overview.preferences.trackDescription.empty")}</span>}</div>
 			<DescriptionEditorDialog setting={setting} disabled={rowDisabled} onSave={onSaveDescription} />

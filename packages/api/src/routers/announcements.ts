@@ -1,4 +1,4 @@
-import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, type HeadObjectCommandOutput, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { db } from "@masc-landing/db";
 import { announcements } from "@masc-landing/db/schema/index";
@@ -103,7 +103,7 @@ export const announcementsRouter = router({
     let image: { objectKey: string; originalFilename: string; mimeType: string; fileSize: number } | undefined;
     if (input.image) {
       const key = objectKey(input.image.uploadId, validateImage(input.image));
-      let object;
+      let object: HeadObjectCommandOutput;
       try {
         object = await s3.send(new HeadObjectCommand({ Bucket: env.R2_BUCKET, Key: key }));
       } catch {
@@ -162,7 +162,7 @@ export const announcementsRouter = router({
 
     const replacement = input.image.image;
     const key = objectKey(replacement.uploadId, validateImage(replacement));
-    let object;
+    let object: HeadObjectCommandOutput;
     try {
       object = await s3.send(new HeadObjectCommand({ Bucket: env.R2_BUCKET, Key: key }));
     } catch {

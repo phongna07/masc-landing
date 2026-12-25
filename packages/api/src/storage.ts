@@ -1,4 +1,4 @@
-import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { CopyObjectCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, type HeadObjectCommandOutput, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { env } from "@masc-landing/env/server";
 import { TRPCError } from "@trpc/server";
@@ -6,7 +6,8 @@ import { TRPCError } from "@trpc/server";
 import { attachmentContentDisposition } from "./submission-files";
 
 export const URL_EXPIRY_SECONDS = 300;
-const OFFICE_PREVIEW_EXPIRY_SECONDS = 60 * 60;
+/** Browser uploads land here first. Everything under this prefix is disposable; see maintenance.ts. */
+export const STAGING_PREFIX = "uploads-staging/";
 
 export const s3 = new S3Client({
 	region: "auto",
@@ -24,32 +25,46 @@ export async function createDownloadUrl(key: string, filename: string, options: 
 	disposition?: "inline" | "attachment";
 	contentType?: string;
 } = {}) {
-	const disposition = options.disposition ?? "attachment";
-	const isOfficePreview = disposition === "inline" && /\.(docx?|xlsx?|pptx?)$/i.test(filename);
-	const url = await getSignedUrl(s3, new GetObjectCommand({
+	// Browsers cannot show Office files, and an online viewer would send personal documents to a third party.
+	const disposition = /\.(docx?|xlsx?|pptx?)$/i.test(filename) ? "attachment" : options.disposition ?? "attachment";
+	return getSignedUrl(s3, new GetObjectCommand({
 		Bucket: env.R2_BUCKET,
 		Key: key,
 		...(options.contentType ? { ResponseContentType: options.contentType } : {}),
 		ResponseContentDisposition: disposition === "attachment"
 			? attachmentContentDisposition(filename)
 			: `inline; filename="${filename.replace(/[^a-zA-Z0-9._ -]/g, "_")}"`,
-	}), { expiresIn: isOfficePreview ? OFFICE_PREVIEW_EXPIRY_SECONDS : URL_EXPIRY_SECONDS });
-	return isOfficePreview
-		? `https://view.officeapps.live.com/op/embed.aspx?${new URLSearchParams({ src: url })}`
-		: url;
+	}), { expiresIn: URL_EXPIRY_SECONDS });
 }
 
-/** Confirms an uploaded object exists and matches the declared size and type. */
-export async function verifyUpload(key: string, fileSize: number, mimeType: string) {
-	let object;
+/** Where a browser upload waits until it is accepted. `owner` is the user or team allowed to finalize it. */
+export function stagingKey(owner: string, uploadId: string) {
+	return `${STAGING_PREFIX}${owner}/${uploadId}`;
+}
+
+/**
+ * Copies a verified upload to its permanent key.
+ *
+ * The permanent key must be unique to the current request. That way, undoing a failed request can
+ * only remove its own copy, never a file that an earlier successful request already saved.
+ */
+export async function acceptUpload(input: { staged: string; key: string; fileSize: number; mimeType: string }) {
+	let object: HeadObjectCommandOutput;
 	try {
-		object = await s3.send(new HeadObjectCommand({ Bucket: env.R2_BUCKET, Key: key }));
+		object = await s3.send(new HeadObjectCommand({ Bucket: env.R2_BUCKET, Key: input.staged }));
 	} catch {
 		throw new TRPCError({ code: "BAD_REQUEST", message: "UPLOAD_NOT_FOUND" });
 	}
-	if (object.ContentLength !== fileSize || object.ContentType !== mimeType) {
+	if (object.ContentLength !== input.fileSize || object.ContentType !== input.mimeType) {
 		throw new TRPCError({ code: "BAD_REQUEST", message: "UPLOAD_MISMATCH" });
 	}
+	await s3.send(new CopyObjectCommand({
+		Bucket: env.R2_BUCKET,
+		Key: input.key,
+		CopySource: `${env.R2_BUCKET}/${input.staged.split("/").map(encodeURIComponent).join("/")}`,
+		// The upload URL stays valid for a few minutes, so refuse a file replaced after the check above.
+		...(object.ETag ? { CopySourceIfMatch: object.ETag } : {}),
+	}));
 }
 
 export async function deleteObject(key: string) {
@@ -58,7 +73,7 @@ export async function deleteObject(key: string) {
 
 export async function bestEffortDelete(keys: string | string[]) {
 	await Promise.all([keys].flat().map(async (key) => {
-		try { await deleteObject(key); } catch { /* Bucket lifecycle rules clean up abandoned objects. */ }
+		try { await deleteObject(key); } catch { /* A leftover object is harmless; the request must not fail because of it. */ }
 	}));
 }
 
