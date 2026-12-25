@@ -50,11 +50,14 @@ export default function CheckInScanner({ isRoot }: { isRoot: boolean }) {
 		void import("@zxing/browser").catch(() => {});
 	}, []);
 
+	// Leaving the page turns the camera off, also when it is still starting.
+	useEffect(() => () => { cameraGeneration.current++; controlsRef.current?.stop(); controlsRef.current = null; }, []);
+
 	function stopCamera() { cameraGeneration.current++; controlsRef.current?.stop(); controlsRef.current = null; }
 	useEffect(() => {
 		const update = () => setOnline(navigator.onLine);
 		update(); window.addEventListener("online", update); window.addEventListener("offline", update);
-		return () => { stopCamera(); window.removeEventListener("online", update); window.removeEventListener("offline", update); };
+		return () => { window.removeEventListener("online", update); window.removeEventListener("offline", update); };
 	}, []);
 
 	function lookupCode(value: string) {

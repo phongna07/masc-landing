@@ -39,13 +39,6 @@
   justify-self: start;
 }
 
-.header-cta.is-disabled {
-  color: rgba(255, 255, 255, 0.38);
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.04);
-  cursor: not-allowed;
-}
-
 .hero {
   position: relative;
   display: flex;
@@ -55,7 +48,6 @@
   background: #020204;
 }
 
-.hero-media,
 .why-media {
   position: absolute;
   inset: -12%;
@@ -65,11 +57,6 @@
   height: 100%;
   object-fit: cover;
   will-change: transform;
-}
-
-.hero-media img {
-  object-position: center 60%;
-  filter: brightness(0.72) contrast(1.06);
 }
 
 .hero-shade {
@@ -112,7 +99,7 @@
 .journey-intro h2,
 .final-content h2 {
   margin: 0;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -234,7 +221,7 @@
 }
 
 .countdown strong {
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 24px;
   font-weight: 400;
   line-height: 1;
@@ -251,7 +238,7 @@
 .deadline-status {
   display: block;
   color: #f2d584;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 400;
   text-align: center;
@@ -409,7 +396,7 @@
   max-width: 590px;
   margin: 36px 2.5% 0 auto;
   color: #96929c;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(24px, 2.4vw, 37px);
   line-height: 1.14;
 }
@@ -455,7 +442,7 @@
 .criteria-intro h2,
 .partners-heading h2 {
   margin: 0;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(52px, 6.7vw, 98px);
   font-weight: 400;
   line-height: 1;
@@ -520,7 +507,7 @@
   z-index: 1;
   margin: 0;
   color: #fff8e6;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(52px, 7vw, 98px);
   line-height: 0.75;
   letter-spacing: -0.055em;
@@ -531,7 +518,7 @@
   display: block;
   margin-bottom: 14px;
   color: #8d8992;
-  font-family: Inter, sans-serif;
+  font-family: var(--font-inter, Inter), sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -540,7 +527,7 @@
 
 .prize-pool-amount small {
   color: #d2a66c;
-  font-family: Inter, sans-serif;
+  font-family: var(--font-inter, Inter), sans-serif;
   font-size: 0.14em;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -581,7 +568,7 @@
   top: 16px;
   right: 28px;
   color: rgba(255, 255, 255, 0.05);
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 112px;
   line-height: 1;
   letter-spacing: -0.06em;
@@ -604,7 +591,7 @@
 .prize-card h3,
 .criteria-card h3 {
   margin: 0 0 22px;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(34px, 3vw, 48px);
   font-weight: 400;
   line-height: 1;
@@ -630,7 +617,7 @@
   margin: auto 0 0;
   padding-top: 36px;
   color: #f8e4aa;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(44px, 4.2vw, 68px);
   line-height: 1;
   letter-spacing: -0.04em;
@@ -638,7 +625,7 @@
 
 .prize-amount span {
   color: #d2a66c;
-  font-family: Inter, sans-serif;
+  font-family: var(--font-inter, Inter), sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -718,7 +705,7 @@
 
 .feature h3 {
   margin: 0 0 16px;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(30px, 3vw, 46px);
   font-weight: 400;
   line-height: 1;
@@ -828,7 +815,7 @@
 
 .timeline-title {
   margin: 0 0 16px;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(30px, 3vw, 46px);
   line-height: 1;
@@ -1065,7 +1052,7 @@
 .mentor-copy h3 {
   min-height: 2.25em;
   margin: 0 0 20px;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(25px, 2vw, 32px);
   font-weight: 400;
   line-height: 1.1;
@@ -1218,10 +1205,6 @@ footer {
 
 @media (max-width: 900px) {
 
-  .auth-header {
-    width: min(100% - 40px, 620px);
-  }
-
   .page-shell {
     width: min(100% - 40px, 1360px);
   }
@@ -1319,14 +1302,6 @@ footer {
 
 @media (max-width: 680px) {
 
-  .auth-header {
-    width: min(100% - 32px, 520px);
-  }
-
-  .auth-header {
-    height: 70px;
-  }
-
   .page-shell {
     width: min(100% - 32px, 1360px);
   }
@@ -1335,7 +1310,6 @@ footer {
     min-height: 820px;
   }
 
-  .hero-media,
   .hero-shade {
     display: none;
   }

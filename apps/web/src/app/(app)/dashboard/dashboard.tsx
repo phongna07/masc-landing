@@ -7,9 +7,7 @@ import { ArrowDownIcon, ArrowRightIcon, MegaphoneIcon, TicketIcon } from "lucide
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
-import { BrandLogo } from "@/components/hero-brand-logo";
-import LanguageSwitcher from "@/components/language-switcher";
-import UserMenu from "@/components/user-menu";
+import AppNavbar from "@/components/app-navbar";
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { trpc } from "@/utils/trpc";
 import { StateCard } from "./dashboard-parts";
@@ -46,23 +44,11 @@ export default function Dashboard({ session, activeRound, initialRounds, initial
 
   return (
     <div className="dashboard-page">
-      <header className="dashboard-navbar">
-        <Link className="brand" href="/" aria-label={t("nav.homeLabel")}>
-          <BrandLogo className="brand-logo" />
-          <span className="brand-copy">
-            Marketing All-Star Challenge 2026
-            <br />
-            <small>HYPERNOVA</small>
-          </span>
-        </Link>
-        <div className="dashboard-nav-actions">
-          {env.NEXT_PUBLIC_IS_SELLING_TICKETS_OPENED && <Link className="dashboard-ticket-nav" href="/my-tickets">
-            <TicketIcon aria-hidden="true" />{t("actions.myTickets")}
-          </Link>}
-          <LanguageSwitcher />
-          <UserMenu />
-        </div>
-      </header>
+      <AppNavbar homeLabel={t("nav.homeLabel")}>
+        {env.NEXT_PUBLIC_IS_SELLING_TICKETS_OPENED && <Link className="dashboard-ticket-nav" href="/my-tickets">
+          <TicketIcon aria-hidden="true" />{t("actions.myTickets")}
+        </Link>}
+      </AppNavbar>
 
       <main className="dashboard-main" id="main-content">
         <div className="dashboard-heading-row">

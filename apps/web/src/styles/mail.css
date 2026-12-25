@@ -13,13 +13,6 @@
   font-weight: 600;
 }
 
-.mail-row-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
 .mail-status {
   display: inline-flex !important;
   width: fit-content;
@@ -90,7 +83,7 @@
 
 .mail-campaign-form-card [data-slot="card-title"],
 .mail-campaign-preview-card [data-slot="card-title"] {
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 25px;
   font-weight: 400;
 }
@@ -458,7 +451,7 @@
 
 .mail-team-heading h2 {
   margin: 0 0 4px;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 28px;
   font-weight: 400;
 }

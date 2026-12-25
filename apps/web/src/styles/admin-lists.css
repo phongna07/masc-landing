@@ -4,7 +4,7 @@
 
 .admin-setting-section-heading h3 {
   margin: 0 0 8px;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 28px;
   font-weight: 400;
 }
@@ -29,7 +29,7 @@
 }
 
 .admin-round-setting [data-slot="card-title"] {
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 24px;
   font-weight: 400;
 }
@@ -89,8 +89,7 @@
   font-size: 15px;
 }
 
-.admin-track-submission-heading p,
-.admin-track-submission-message p {
+.admin-track-submission-heading p {
   margin: 0;
   color: var(--muted);
   font-size: 13px;
@@ -148,16 +147,8 @@
   text-transform: uppercase;
 }
 
-.admin-round-setting .admin-track-submission-row [data-slot="button"],
-.admin-track-submission-message [data-slot="button"] {
+.admin-round-setting .admin-track-submission-row [data-slot="button"] {
   width: auto;
-}
-
-.admin-track-submission-error {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
 
 .admin-table-card,
@@ -263,30 +254,6 @@
   font-size: 12px !important;
 }
 
-.admin-activity-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
-  margin-top: 22px;
-}
-
-.admin-activity-pagination>span {
-  min-width: 80px;
-  color: var(--muted);
-  text-align: center;
-}
-
-@media (max-width: 700px) {
-  .admin-activity-pagination {
-    justify-content: space-between;
-  }
-
-  .admin-activity-pagination [data-slot="button"] {
-    padding-inline: 12px;
-  }
-}
-
 .elimination-badge {
   display: inline-flex !important;
   width: fit-content;
@@ -354,7 +321,7 @@
 }
 
 .admin-empty [data-slot="card-title"] {
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 26px;
   font-weight: 400;
 }

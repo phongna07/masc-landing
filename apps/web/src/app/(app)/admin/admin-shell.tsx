@@ -8,9 +8,7 @@ import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { BrandLogo } from "@/components/hero-brand-logo";
-import LanguageSwitcher from "@/components/language-switcher";
-import UserMenu from "@/components/user-menu";
+import AppNavbar from "@/components/app-navbar";
 import WorkerStatusBanner from "./worker-status-banner";
 
 const items = [
@@ -38,25 +36,15 @@ export default function AdminShell({ children, role }: { children: React.ReactNo
 
   return (
     <div className="admin-page">
-      <header className="dashboard-navbar admin-navbar">
-        <Link className="brand" href="/" aria-label={t("nav.homeLabel")}>
-          <BrandLogo className="brand-logo" />
-          <span className="brand-copy">Marketing All-Star Challenge 2026<br /><small>HYPERNOVA</small></span>
-        </Link>
-        <div className="dashboard-nav-actions">
-          <LanguageSwitcher />
-          <UserMenu />
-          <button
-            className="admin-menu-button"
-            type="button"
-            aria-label={t(open ? "nav.close" : "nav.open")}
-            aria-expanded={open}
-            onClick={() => setOpen((current) => !current)}
-          >
-            {open ? <XIcon aria-hidden="true" /> : <MenuIcon aria-hidden="true" />}
-          </button>
-        </div>
-      </header>
+      <AppNavbar className="admin-navbar" homeLabel={t("nav.homeLabel")} menuButton={<button
+        className="admin-menu-button"
+        type="button"
+        aria-label={t(open ? "nav.close" : "nav.open")}
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        {open ? <XIcon aria-hidden="true" /> : <MenuIcon aria-hidden="true" />}
+      </button>} />
 
       <div className="admin-layout">
         <aside className={`admin-sidebar${open ? " is-open" : ""}`} aria-label={t("nav.label")}>

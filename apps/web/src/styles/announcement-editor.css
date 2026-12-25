@@ -5,7 +5,7 @@
 }
 
 .announcement-composer [data-slot="card-title"] {
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 26px;
   font-weight: 400;
 }

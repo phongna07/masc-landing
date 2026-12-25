@@ -100,7 +100,7 @@
 .dashboard-ticket-promo h2 {
   max-width: 680px;
   margin: 0 0 12px;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(28px, 3vw, 38px);
   font-weight: 400;
   line-height: 1.2;
@@ -174,7 +174,7 @@
 
 .dashboard-heading h1 {
   margin: 0 0 16px;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(42px, 5vw, 68px);
   font-weight: 400;
   line-height: 1;
@@ -470,7 +470,7 @@
 
 .assigned-track strong {
   color: #bde7ad;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 24px;
   font-weight: 400;
 }
@@ -579,7 +579,7 @@
 
 .round-entry-team strong {
   color: var(--ink);
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 400;
 }
@@ -960,7 +960,7 @@
 
 .dashboard-card [data-slot="card-title"],
 .dashboard-state-card [data-slot="card-title"] {
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(25px, 2.5vw, 34px);
   font-weight: 400;
   line-height: 1.15;
@@ -1458,7 +1458,7 @@
 }
 
 .team-hero-title {
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(25px, 2.5vw, 34px);
   font-weight: 400;
   line-height: 1.15;
@@ -1675,7 +1675,7 @@
 
 .roster-index {
   color: #d2a66c;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 19px;
 }
 
@@ -1855,19 +1855,6 @@
     flex-basis: 32px;
   }
 
-}
-
-.admin-status-label {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.admin-status-editor-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
 }
 
 .admin-status-actions {
@@ -2071,17 +2058,6 @@
   }
 }
 
-.admin-status-editor-controls>.status-badge {
-  flex: 0 0 auto;
-}
-
-.admin-status-editor-controls>span:last-child:not(.status-badge) {
-  flex-basis: 100%;
-  color: var(--muted);
-  font-size: 13px;
-  text-align: right;
-}
-
 .team-incomplete-notice {
   display: flex;
   align-items: center;
@@ -2176,4 +2152,19 @@
   .team-hero-card {
     transition-duration: 0.01ms !important;
   }
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.pager>span {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
 }

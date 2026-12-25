@@ -6,7 +6,7 @@ import { useState } from "react";
 export default function AnnouncementImage({ src }: { src: string }) {
 	const [loading, setLoading] = useState(true);
 	const finish = () => setLoading(false);
-	// biome-ignore lint/performance/noImgElement: the signed storage address changes on every visit, so optimized copies would never be reused.
+	// The signed storage address changes on every visit, so optimized copies would never be reused.
 	return <img className="announcement-image" src={src} alt="" loading="lazy" decoding="async"
 		data-loading={loading ? "" : undefined} onLoad={finish} onError={finish} />;
 }

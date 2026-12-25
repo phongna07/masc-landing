@@ -8,13 +8,14 @@ import { ConfirmationDialog } from "@masc-landing/ui/components/confirmation-dia
 import { Label } from "@masc-landing/ui/components/label";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { DownloadIcon, FileTextIcon, Trash2Icon, UploadIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import FileInput from "@/components/file-input";
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { trpc } from "@/utils/trpc";
+import { formatFileSize } from "@/lib/format-file-size";
 import type { AdminRound } from "../../use-round-options";
 import { LiveSwitch } from "./live-switch";
 
@@ -40,6 +41,7 @@ function RoundProblemStatementControls({ round, isPublished, onPublicationChange
 	onPublicationChanged: () => Promise<unknown>;
 }) {
 	const t = useTranslations("Admin");
+	const locale = useLocale();
 	const roundLabel = useRoundLabel()(round);
 	const documents = useQuery(trpc.roundProblemStatement.adminList.queryOptions({ round }));
 	const statement = documents.data?.roundDocument ?? null;
@@ -98,8 +100,7 @@ function RoundProblemStatementControls({ round, isPublished, onPublicationChange
 					<div><Label htmlFor={inputId}>{t("overview.preferences.problemStatement.label")}</Label>
 						<span className="field-hint">{t("overview.preferences.problemStatement.hint")}</span></div>
 					{statement && <div className="admin-problem-statement-current"><FileTextIcon aria-hidden="true" />
-						<div><strong title={statement.originalFilename}>{statement.originalFilename}</strong><span>{statement.fileSize < 1024 * 1024
-							? `${Math.ceil(statement.fileSize / 1024)} KiB` : `${(statement.fileSize / (1024 * 1024)).toFixed(1)} MiB`}</span></div>
+						<div><strong title={statement.originalFilename}>{statement.originalFilename}</strong><span>{formatFileSize(statement.fileSize, locale)}</span></div>
 						<Button type="button" size="sm" variant="outline" disabled={disabled || download.isPending} onClick={() => download.mutate({ round, trackId: null })}>
 							<DownloadIcon aria-hidden="true" />{t("overview.preferences.problemStatement.download")}</Button>
 					</div>}

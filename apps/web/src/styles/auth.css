@@ -19,31 +19,11 @@
   filter: brightness(0.50) contrast(1.08) saturate(0.88);
 }
 
-.auth-header,
 .auth-layout {
   position: relative;
   z-index: 2;
   width: min(100% - 64px, 1280px);
   margin-inline: auto;
-}
-
-.auth-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 88px;
-}
-
-.auth-header-status,
-.auth-panel-index {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.auth-header-status {
-  color: rgba(255, 255, 255, 0.7);
 }
 
 .auth-layout {
@@ -52,10 +32,6 @@
   align-content: center;
   place-items: center;
   padding-block: 120px 48px;
-}
-
-.auth-panel-index {
-  color: #d7b671;
 }
 
 .auth-panel {
@@ -95,7 +71,7 @@
 #auth-title {
   max-width: 650px;
   margin: 26px 0 0;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(50px, 4vw, 60px);
   font-weight: 400;
   line-height: 1.15;
@@ -292,7 +268,7 @@
 
 .auth-assurance h2 {
   margin: 10px 0 0;
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(27px, 2.6vw, 36px);
   font-weight: 400;
   line-height: 1.05;

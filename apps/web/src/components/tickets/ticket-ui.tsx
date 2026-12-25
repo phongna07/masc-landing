@@ -1,9 +1,10 @@
 "use client";
 
-import { Button } from "@masc-landing/ui/components/button";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@masc-landing/ui/components/skeleton";
-import { ArrowLeftIcon, ArrowRightIcon, AlertCircleIcon, TicketIcon } from "lucide-react";
+import { AlertCircleIcon, TicketIcon } from "lucide-react";
+
+import Pager from "@/components/pager";
 
 export function TicketHeading({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {
 	const t = useTranslations("Tickets");
@@ -30,5 +31,7 @@ export function TicketError({ error }: { error: { message: string } | null | und
 
 export function Pagination({ page, total, pageSize, setPage, showTotal = true }: { page: number; total: number; pageSize: number; setPage: (page: number) => void; showTotal?: boolean }) {
 	const t = useTranslations("Tickets");
-	return <nav className="ticket-pagination" aria-label={t("pagination")}><Button type="button" variant="outline" onClick={() => setPage(page - 1)} disabled={!page}><ArrowLeftIcon aria-hidden="true" />{t("previous")}</Button><span>{showTotal ? t("page", { page: page + 1, total }) : t("pageNumber", { page: page + 1 })}</span><Button type="button" variant="outline" onClick={() => setPage(page + 1)} disabled={(page + 1) * pageSize >= total}>{t("next")}<ArrowRightIcon aria-hidden="true" /></Button></nav>;
+	return <Pager label={t("pagination")} previousLabel={t("previous")} nextLabel={t("next")}
+		position={showTotal ? t("page", { page: page + 1, total }) : t("pageNumber", { page: page + 1 })}
+		onPrevious={page > 0 && (() => setPage(page - 1))} onNext={(page + 1) * pageSize < total && (() => setPage(page + 1))} />;
 }

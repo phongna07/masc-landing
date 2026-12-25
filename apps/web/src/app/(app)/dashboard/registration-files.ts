@@ -1,3 +1,5 @@
+import { formatFileSize } from "@/lib/format-file-size";
+
 export function proofFileIdentity(file: File) {
   return `${file.name}\u0000${file.size}\u0000${file.lastModified}`;
 }
@@ -55,16 +57,6 @@ export async function mapWithConcurrency<Item, Result>(items: Item[], concurrenc
   return results;
 }
 
-export function formatUploadLimit(bytes: number) {
-  return `${bytes / 1024 / 1024} MiB`;
-}
-
-export function selectedFileLabel(file: File | null | undefined) {
-  return file ? `${file.name} · ${formatBytes(file.size)}` : null;
-}
-
-export function formatBytes(bytes: number) {
-  return bytes < 1024 * 1024
-    ? `${Math.ceil(bytes / 1024)} KiB`
-    : `${(bytes / 1024 / 1024).toFixed(1)} MiB`;
+export function selectedFileLabel(file: File | null | undefined, locale: string) {
+  return file ? `${file.name} · ${formatFileSize(file.size, locale)}` : null;
 }

@@ -10,7 +10,7 @@
 }
 
 .screening-track-distribution-header [data-slot="card-title"] {
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 25px;
   font-weight: 400;
 }
@@ -442,7 +442,6 @@
   color: #666;
 }
 
-.screening-proof-preview-note,
 .screening-proof-preview .admin-file-error {
   margin: 0;
   padding: 10px 16px;

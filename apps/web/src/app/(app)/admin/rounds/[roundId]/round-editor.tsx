@@ -321,19 +321,21 @@ function CustomFieldsEditor({ fields, onChange }: { fields: CustomField[]; onCha
 	</div>;
 }
 
+function formatOptions(options: CustomField["options"]) {
+	return options.map((option) => [option.value, option.label.en, option.label.vi].join(" | ")).join("\n");
+}
+
 function SelectOptionsTextarea({ id, options, onChange }: {
 	id: string;
 	options: CustomField["options"];
 	onChange: (options: CustomField["options"]) => void;
 }) {
-	const format = (items: CustomField["options"]) =>
-		items.map((option) => [option.value, option.label.en, option.label.vi].join(" | ")).join("\n");
-	const [draft, setDraft] = useState(() => format(options));
+	const [draft, setDraft] = useState(() => formatOptions(options));
 	const lastEmitted = useRef(options);
 	useEffect(() => {
 		if (lastEmitted.current !== options) {
 			lastEmitted.current = options;
-			setDraft(format(options));
+			setDraft(formatOptions(options));
 		}
 	}, [options]);
 	return <Textarea id={id} rows={4} value={draft} onChange={(event) => {

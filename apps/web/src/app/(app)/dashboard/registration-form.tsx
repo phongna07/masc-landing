@@ -26,12 +26,12 @@ import UploadProgress from "@/components/upload-progress";
 import { uploadFile as sendFile } from "@/lib/upload-file";
 import { useRegistrationDraft, useSaveRegistrationDraft } from "@/lib/registration-draft";
 import { trpc } from "@/utils/trpc";
+import { formatFileSize } from "@/lib/format-file-size";
 import { Field } from "./dashboard-parts";
 import { ProofFilesDialog } from "./proof-files-dialog";
 import {
   RegistrationFileUploadError,
   type RegistrationUploadKind,
-  formatUploadLimit,
   mapWithConcurrency,
   proofFileIdentity,
   selectedFileLabel,
@@ -157,7 +157,7 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
     if (!file.name.toLowerCase().endsWith(".pdf")) return t("registration.cv.fileType");
     if (file.size === 0) return t("registration.cv.fileEmpty", { filename: file.name });
     if (file.size > maxCvFileSize) {
-      return t("registration.cv.fileSizeNamed", { filename: file.name, maxSize: formatUploadLimit(maxCvFileSize) });
+      return t("registration.cv.fileSizeNamed", { filename: file.name, maxSize: formatFileSize(maxCvFileSize, locale) });
     }
     return undefined;
   };
@@ -309,7 +309,7 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
               break;
             }
             if (file.size > maxCvFileSize) {
-              next[`proofs.${memberIndex}`] = t("registration.cvProofs.fileSizeNamed", { filename: file.name, maxSize: formatUploadLimit(maxCvFileSize) });
+              next[`proofs.${memberIndex}`] = t("registration.cvProofs.fileSizeNamed", { filename: file.name, maxSize: formatFileSize(maxCvFileSize, locale) });
               break;
             }
           }
@@ -411,7 +411,7 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
           fileErrors[key] = fileFailure === "FILE_EMPTY"
             ? t(kind === "cv" ? "registration.cv.fileEmpty" : "registration.cvProofs.fileEmpty", { filename })
             : t(kind === "cv" ? "registration.cv.fileSizeNamed" : "registration.cvProofs.fileSizeNamed", {
-              filename, maxSize: formatUploadLimit(currentLimit),
+              filename, maxSize: formatFileSize(currentLimit, locale),
             });
         };
         if (cause instanceof RegistrationFileUploadError) setFileError(cause.kind, cause.memberIndex, cause.filename);
@@ -420,7 +420,7 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
           delete next.form;
           if (!Object.keys(fileErrors).length) {
             next.form = t(fileFailure === "FILE_TOO_LARGE" ? "registration.cv.fileSize" : "registration.cv.uploadError", {
-              maxSize: formatUploadLimit(currentLimit),
+              maxSize: formatFileSize(currentLimit, locale),
             });
           }
           return next;
@@ -468,11 +468,11 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
     <div className="cv-proof-controls">
       {form.cv && <div>
         <Label htmlFor={`member-${index}-cv`}>{t("registration.cv.memberLabel", { name })}</Label>
-        <FileInput id={`member-${index}-cv`} selectedFileName={selectedFileLabel(cvFiles[index])} accept=".pdf,application/pdf"
+        <FileInput id={`member-${index}-cv`} selectedFileName={selectedFileLabel(cvFiles[index], locale)} accept=".pdf,application/pdf"
           aria-invalid={!!errors[`cvs.${index}`]}
           aria-describedby={`member-${index}-cv-hint${errors[`cvs.${index}`] ? ` member-${index}-cv-error` : ""}`}
           onChange={(event) => updateCvFile(index, event.target.files?.[0] ?? null)} />
-        <span className="field-hint" id={`member-${index}-cv-hint`}>{t("registration.cv.description", { maxSize: formatUploadLimit(maxCvFileSize) })}</span>
+        <span className="field-hint" id={`member-${index}-cv-hint`}>{t("registration.cv.description", { maxSize: formatFileSize(maxCvFileSize, locale) })}</span>
       </div>}
       {form.proofs.enabled && <ProofFilesDialog memberName={name} files={proofFiles[index] ?? []}
         error={errors[`proofs.${index}`]} maxFileSize={maxCvFileSize} maxPerMember={form.proofs.maxPerMember}

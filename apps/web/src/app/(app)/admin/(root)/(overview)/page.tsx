@@ -21,6 +21,7 @@ import { localize } from "@masc-landing/api/rounds";
 import FileInput from "@/components/file-input";
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { trpc } from "@/utils/trpc";
+import { formatFileSize } from "@/lib/format-file-size";
 
 import { AdminEmpty, AdminError, AdminHeading, AdminLoading } from "../../admin-state";
 import RichTextEditor from "../../mail/rich-text-editor";
@@ -312,6 +313,7 @@ function PreferenceSettingRow({ round, setting, disabled, onChanged, onSave, onS
 	last: boolean;
 }) {
 	const t = useTranslations("Admin");
+	const locale = useLocale();
 	const [name, setName] = useState(setting.name);
 	const [file, setFile] = useState<File | null>(null);
 	const [fileError, setFileError] = useState<string | null>(null);
@@ -397,7 +399,7 @@ function PreferenceSettingRow({ round, setting, disabled, onChanged, onSave, onS
 			<div className="admin-problem-statement-heading"><div><Label htmlFor={inputId}>{t("overview.preferences.problemStatement.label")}</Label>
 				<span className="field-hint">{t("overview.preferences.problemStatement.hint")}</span></div>
 				{setting.problemStatement && <div className="admin-problem-statement-current"><FileTextIcon aria-hidden="true" />
-					<div><strong title={setting.problemStatement.originalFilename}>{setting.problemStatement.originalFilename}</strong><span>{formatFileSize(setting.problemStatement.fileSize)}</span></div>
+					<div><strong title={setting.problemStatement.originalFilename}>{setting.problemStatement.originalFilename}</strong><span>{formatFileSize(setting.problemStatement.fileSize, locale)}</span></div>
 					<Button type="button" size="sm" variant="outline" disabled={download.isPending}
 						onClick={() => download.mutate({ round, trackId: setting.id })}><DownloadIcon aria-hidden="true" />
 						{t("overview.preferences.problemStatement.download")}</Button></div>}
@@ -484,12 +486,6 @@ function DescriptionEditorDialog({ setting, disabled, onSave }: {
 	</Dialog>;
 }
 
-function formatFileSize(bytes: number) {
-	return bytes < MEBIBYTE
-		? `${Math.ceil(bytes / 1024)} KiB`
-		: `${(bytes / MEBIBYTE).toFixed(1)} MiB`;
-}
-
 function UploadLimitCard({ kind, maxFileSize, onSaved }: {
 	kind: UploadLimitKind;
 	maxFileSize: number;
@@ -536,7 +532,7 @@ function UploadLimitCard({ kind, maxFileSize, onSaved }: {
 				<div className="admin-upload-limit-input"><Input id={inputId} type="number" min="1" max={MAX_UPLOAD_LIMIT_MIB} step="1"
 					inputMode="numeric" value={value} disabled={update.isPending} aria-invalid={!!error}
 					aria-describedby={error ? errorId : undefined} onChange={(event) => setValue(event.target.value)} />
-					<span aria-hidden="true">MiB</span></div></div>
+					<span aria-hidden="true">MB</span></div></div>
 			{error && <p className="admin-file-error" id={errorId} role="alert">{error}</p>}
 			<Button type="submit" disabled={update.isPending}>{update.isPending
 				? t("overview.uploadLimits.saving") : t("overview.uploadLimits.save")}</Button>

@@ -1,5 +1,6 @@
 import { Toaster } from "@masc-landing/ui/components/sonner";
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -16,6 +17,12 @@ const castela = localFont({
   variable: "--font-castela",
   display: "swap",
   weight: "400",
+});
+
+const inter = Inter({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-inter",
+  display: "swap",
 });
 
 export async function rootMetadata(locale: Locale): Promise<Metadata> {
@@ -62,8 +69,8 @@ export default async function RootDocument({ locale, children }: Readonly<{ loca
   const t = await getTranslations({ locale, namespace: "Metadata" });
 
   return (
-    <html lang={locale}>
-      <body className={castela.variable}>
+    <html lang={locale} className={`${castela.variable} ${inter.variable}`}>
+      <body>
         <a className="skip-link" href="#main-content">{t("skipToContent")}</a>
         <NextTopLoader color="linear-gradient(90deg, var(--violet), #f5d078, var(--ember))" height={2} showSpinner={false}></NextTopLoader>
         <NextIntlClientProvider messages={{}}>

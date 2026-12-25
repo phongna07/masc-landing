@@ -29,6 +29,7 @@ export default function TicketTemplatePreview() {
 	const currentPreview = preview?.key === previewKey ? preview.result : undefined;
 	const currentError = previewError?.key === previewKey ? previewError : undefined;
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: changing "retry" is how the button asks for the same preview again.
 	useEffect(() => {
 		const controller = new AbortController();
 		const timer = window.setTimeout(async () => {
