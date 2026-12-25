@@ -47,7 +47,7 @@ export default function TicketMailQueue() {
 			{statuses.map(key => <Button key={key} type="button" size="sm" variant={status === key ? "default" : "outline"}
 				aria-pressed={status === key} onClick={() => { setStatus(key); setPage(0); }}>{t(`statuses.${key}`)}</Button>)}</div>
 			<Button type="button" variant="outline" disabled={jobs.isFetching} onClick={() => { void refresh(); }}><RefreshCwIcon aria-hidden="true" />{t("refresh")}</Button></div>
-		{jobs.isPending ? <AdminLoading /> : jobs.isError ? <AdminError title={t("loadErrorTitle")} description={t("loadError")}
+		{jobs.isPending ? <AdminLoading /> : jobs.isLoadingError ? <AdminError title={t("loadErrorTitle")} description={t("loadError")}
 			retry={() => { void refresh(); }} retryLabel={t("retry")} /> : <>
 			{jobs.data.items.length === 0 ? <AdminEmpty title={t("empty")} description={t("emptyDescription")} />
 				: <Card className="admin-table-card"><CardContent className="admin-table-scroll"><table className="admin-table mail-queue-table">

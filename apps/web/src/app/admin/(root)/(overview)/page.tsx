@@ -44,7 +44,7 @@ export default function AdminPage() {
 	const rounds = useQuery(trpc.admin.listRounds.queryOptions());
 	const uploadLimits = useQuery(trpc.admin.getUploadLimits.queryOptions());
 	const roundList = rounds.data ?? [];
-	const roundsState = rounds.isPending ? <AdminLoading /> : rounds.isError
+	const roundsState = rounds.isPending ? <AdminLoading /> : rounds.isLoadingError
 		? <AdminError title={t("errors.loadTitle")} description={t("overview.loadError")} retry={() => rounds.refetch()} retryLabel={t("actions.retry")} />
 		: roundList.length === 0 ? <AdminEmpty title={t("rounds.emptyTitle")} description={t("rounds.emptyDescription")} /> : null;
 	const refresh = () => rounds.refetch();
@@ -75,7 +75,7 @@ export default function AdminPage() {
 				<section className="admin-setting-section" aria-labelledby="upload-limit-settings-title">
 					<div className="admin-setting-section-heading"><h3 id="upload-limit-settings-title">{t("overview.uploadLimits.title")}</h3>
 						<p>{t("overview.uploadLimits.description")}</p></div>
-					{uploadLimits.isPending ? <AdminLoading /> : uploadLimits.isError ?
+					{uploadLimits.isPending ? <AdminLoading /> : uploadLimits.isLoadingError ?
 						<AdminError title={t("errors.loadTitle")} description={t("overview.uploadLimits.loadError")}
 							retry={() => uploadLimits.refetch()} retryLabel={t("actions.retry")} /> :
 						<div className="admin-upload-limit-settings">
@@ -273,7 +273,7 @@ function TrackSettingsSection({ round }: { round: AdminRound }) {
 	return <section className="admin-setting-section" aria-labelledby={`track-settings-${round.id}`}>
 		<div className="admin-setting-section-heading"><h3 id={`track-settings-${round.id}`}>{t("overview.preferences.title", { roundLabel })}</h3>
 			<p>{t("overview.preferences.description", { roundLabel })}</p></div>
-		{tracks.isPending ? <AdminLoading /> : tracks.isError ? <AdminError title={t("errors.loadTitle")}
+		{tracks.isPending ? <AdminLoading /> : tracks.isLoadingError ? <AdminError title={t("errors.loadTitle")}
 			description={t("overview.preferences.loadError")} retry={() => tracks.refetch()} retryLabel={t("actions.retry")} /> : <>
 			<div className="admin-preference-settings">{tracks.data.map((track, index) => <PreferenceSettingRow key={track.id}
 				round={round.id} setting={{ ...track, problemStatement: statementFor(track.id) }} disabled={update.isPending || reorder.isPending}

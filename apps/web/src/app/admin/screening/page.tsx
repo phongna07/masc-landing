@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/compo
 import { ConfirmationDialog } from "@masc-landing/ui/components/confirmation-dialog";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@masc-landing/ui/components/dialog";
 import { Skeleton } from "@masc-landing/ui/components/skeleton";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, DownloadIcon, EyeIcon, FileTextIcon, RefreshCwIcon, XIcon } from "lucide-react";
 import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -14,13 +14,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { useRoundLabel } from "@/hooks/use-round-label";
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 import { useAdminRoundOptions } from "../use-round-options";
 import { AdminEmpty, AdminError, AdminHeading, AdminLoading, AdminMetrics, formatBirthdate, formatDate } from "../admin-state";
 
 type TeamFilter = "all" | "rejected" | "pending_applications" | `track:${string}`;
 
 export default function ScreeningPage() {
+	const queryClient = useQueryClient();
 	const t = useTranslations("Admin");
 	const locale = useLocale();
 	const router = useRouter();
@@ -82,7 +83,7 @@ export default function ScreeningPage() {
 		config?.trackMode === "ranked_preferences" && team.preferences.length ? team.preferences : activeTracks;
 
 	if (screeningRounds.isPending) return <AdminLoading />;
-	if (screeningRounds.isError) return <AdminError title={t("errors.loadTitle")} description={t("screening.loadError")}
+	if (screeningRounds.isLoadingError) return <AdminError title={t("errors.loadTitle")} description={t("screening.loadError")}
 		retry={() => screeningRounds.refetch()} retryLabel={t("actions.retry")} />;
 	if (!round) return <><AdminHeading eyebrow={t("eyebrow")} title={t("screening.title")} description={t("screening.description")} />
 		<AdminEmpty title={t("screening.noRoundsTitle")} description={t("screening.noRoundsDescription")} /></>;
@@ -95,7 +96,7 @@ export default function ScreeningPage() {
 					router.replace(`/admin/screening?round=${encodeURIComponent(option.id)}` as Route);
 				}}>{roundLabel(option.id)}</Button>)}
 		</div>}
-		<AdminMetrics label={t("screening.summaryLabel")} isPending={stats.isPending} isError={stats.isError}
+		<AdminMetrics label={t("screening.summaryLabel")} isPending={stats.isPending} isError={stats.isLoadingError}
 			errorLabel={t("stats.error")} retry={() => stats.refetch()} retryLabel={t("actions.retry")} locale={locale} metrics={[
 				{ label: t("stats.totalTeams"), value: stats.data?.totalTeams },
 				...(config?.trackMode === "ranked_preferences" ? [{ label: t("screening.stats.waitingForPreferences"), value: stats.data?.waitingForPreferences }] : []),
@@ -121,7 +122,7 @@ export default function ScreeningPage() {
 				<RefreshCwIcon />{t("actions.retry")}
 			</Button>
 		</div>
-		{teams.isPending ? <AdminLoading /> : teams.isError ? <AdminError title={t("errors.loadTitle")}
+		{teams.isPending ? <AdminLoading /> : teams.isLoadingError ? <AdminError title={t("errors.loadTitle")}
 			description={t("screening.loadError")} retry={() => teams.refetch()} retryLabel={t("actions.retry")} />
 			: teams.data.length === 0 ? <AdminEmpty title={t("screening.emptyTitle")} description={t("screening.emptyDescription")} />
 				: <Card className="admin-table-card"><CardContent className="admin-table-scroll">
@@ -238,7 +239,7 @@ function TeamDetailDialog({ round, usesTracks, team, onClose }: {
 			<div className="screening-detail-dialog-body">
 				{detail.isPending ? <div className="screening-detail-loading" role="status" aria-label={t("actions.loading")}>
 					<Skeleton className="h-48 w-full" /><Skeleton className="h-48 w-full" />
-				</div> : detail.isError ? <div className="screening-detail-error" role="alert">
+				</div> : detail.isLoadingError ? <div className="screening-detail-error" role="alert">
 					<p>{t("screening.details.loadError")}</p>
 					<Button variant="outline" onClick={() => detail.refetch()}><RefreshCwIcon />{t("actions.retry")}</Button>
 				</div> : <>
@@ -347,7 +348,7 @@ function ProofsDialog({ round, team, onClose }: { round: string; team: { id: str
 			</DialogClose>
 			<div className="screening-proof-dialog-body">
 				<div className="screening-proof-members">
-					{proofs.isPending ? <Skeleton className="h-48 w-full" /> : proofs.isError
+					{proofs.isPending ? <Skeleton className="h-48 w-full" /> : proofs.isLoadingError
 						? <div className="screening-proof-state"><p>{t("screening.proofs.loadError")}</p>
 							<Button variant="outline" onClick={() => detail.refetch()}><RefreshCwIcon />{t("actions.retry")}</Button></div>
 						: (proofs.data ?? []).map((member) => <section key={member.id}>

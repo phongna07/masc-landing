@@ -4,7 +4,7 @@ import { localize } from "@masc-landing/api/rounds";
 import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent } from "@masc-landing/ui/components/card";
 import { ConfirmationDialog } from "@masc-landing/ui/components/confirmation-dialog";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon, ChevronRightIcon, FileSpreadsheetIcon, SendIcon } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -15,12 +15,13 @@ import { toast } from "sonner";
 
 import { useRoundBySlug, useRoundLabel } from "@/hooks/use-round-label";
 import { useAdminRoundOptions } from "@/app/admin/use-round-options";
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 import { AdminEmpty, AdminError, AdminHeading, AdminLoading, formatDate } from "@/app/admin/admin-state";
 import { RoundPdfExport } from "./round-pdf-export";
 import { exportRoundSubmissionsToExcel } from "./round-submission-excel-export";
 
 export default function AdminRoundPage() {
+  const queryClient = useQueryClient();
   const { roundSlug } = useParams<{ roundSlug: string }>();
   const summary = useRoundBySlug(roundSlug); if (!summary) notFound();
   const round = summary.id;
@@ -91,7 +92,7 @@ export default function AdminRoundPage() {
         onConfirm={() => publishAllFeedback.mutate(input)}
       />
     </div></div>
-    {submissions.isPending ? <AdminLoading /> : submissions.isError ? <AdminError title={t("errors.loadTitle")} description={t("errors.round")} retry={() => submissions.refetch()} retryLabel={t("actions.retry")} />
+    {submissions.isPending ? <AdminLoading /> : submissions.isLoadingError ? <AdminError title={t("errors.loadTitle")} description={t("errors.round")} retry={() => submissions.refetch()} retryLabel={t("actions.retry")} />
     : submissions.data.length === 0 ? <AdminEmpty title={t("round.emptyTitle", { roundLabel })} description={t("round.emptyDescription")} />
     : <Card className="admin-table-card"><CardContent className="admin-table-scroll"><table className="admin-table admin-round-table">
       <thead><tr><th>{t("fields.team")}</th><th>{t("fields.captain")}</th><th>{t("fields.file")}</th><th>{t("fields.size")}</th><th>{t("fields.submitted")}</th><th><span className="sr-only">{t("actions.view")}</span></th></tr></thead>

@@ -264,12 +264,7 @@
       "label": "Your promotion announcements",
       "successLabel": "Promotion update",
       "title": "Promoted to {roundLabel}",
-      "description": "Your team {team} has been promoted to {roundLabel}.",
-      "errors": {
-        "title": "Could not load your promotion announcements",
-        "description": "Check your connection and try again.",
-        "retry": "Try again"
-      }
+      "description": "Your team {team} has been promoted to {roundLabel}."
     },
     "hub": {
       "roundTitle": "{roundLabel}",
@@ -304,6 +299,8 @@
     "registration": {
       "section": "Registration",
       "title": "Create your team",
+      "draftRestored": "We restored what you entered earlier in this tab.",
+      "draftRestoredFiles": "We restored what you entered earlier in this tab. Please choose your files again.",
       "teamSection": "Team",
       "teamDetails": "Team details",
       "captainSection": "Captain",
@@ -1709,7 +1706,8 @@
     "signIn": "Sign In",
     "account": "My Account",
     "profile": "Dashboard",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "signOutError": "Could not sign you out. Please try again."
   },
   "Tickets": {
     "buy": "Buy tickets",

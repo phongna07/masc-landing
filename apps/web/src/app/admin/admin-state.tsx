@@ -52,7 +52,7 @@ export function AdminEmpty({ title, description }: { title: string; description:
 }
 
 export function formatDate(value: string | Date, locale: string) {
-  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 }
 
 export function formatBirthdate(value: string, locale: string) {

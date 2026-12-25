@@ -38,7 +38,7 @@ export default function CampaignDetail({ campaignId }: { campaignId: string }) {
 		onError: () => toast.error(t("archiveError")),
 	}));
 	if (campaign.isPending) return <AdminLoading />;
-	if (campaign.isError) return campaign.error.data?.code === "NOT_FOUND"
+	if (campaign.isLoadingError) return campaign.error.data?.code === "NOT_FOUND"
 		? <AdminEmpty title={t("notFound")} description={t("notFoundDescription")} />
 		: <AdminError title={t("loadErrorTitle")} description={t("loadError")} retry={() => campaign.refetch()} retryLabel={t("retry")} />;
 	const archived = campaign.data.archivedAt !== null;
@@ -99,7 +99,7 @@ function CampaignTeams({ campaignId, archived, dirty }: { campaignId: string; ar
 				onClick={() => { setFilter(status); setSelected([]); }}>{t(`teams.filters.${status}`)}</Button>)}</div>
 			<Input type="search" value={search} placeholder={t("teams.search")} aria-label={t("teams.search")}
 				onChange={(event) => { setSearch(event.target.value); setSelected([]); }} /></div>
-		{teams.isPending ? <AdminLoading /> : teams.isError ? <AdminError title={t("loadErrorTitle")} description={t("teams.loadError")}
+		{teams.isPending ? <AdminLoading /> : teams.isLoadingError ? <AdminError title={t("loadErrorTitle")} description={t("teams.loadError")}
 			retry={() => teams.refetch()} retryLabel={t("retry")} /> : teams.data.teams.length === 0
 			? <AdminEmpty title={t("teams.empty")} description={t("teams.emptyDescription")} />
 			: <Card className="admin-table-card"><CardContent className="admin-table-scroll"><table className="admin-table mail-delivery-table">

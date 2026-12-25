@@ -3,7 +3,17 @@ import { QueryClient } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
-export const queryClient = new QueryClient();
+let browserQueryClient: QueryClient | undefined;
+
+/**
+ * The browser keeps one cache for the whole visit. The server must create one for every request:
+ * a shared cache would put one user's data into the next user's page.
+ */
+export function getQueryClient() {
+  if (typeof window === "undefined") return new QueryClient();
+  browserQueryClient ??= new QueryClient();
+  return browserQueryClient;
+}
 
 const trpcClient = createTRPCClient<AppRouter>({
   links: [
@@ -21,5 +31,5 @@ const trpcClient = createTRPCClient<AppRouter>({
 
 export const trpc = createTRPCOptionsProxy<AppRouter>({
   client: trpcClient,
-  queryClient,
+  queryClient: getQueryClient,
 });

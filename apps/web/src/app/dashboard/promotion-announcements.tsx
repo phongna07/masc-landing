@@ -1,10 +1,9 @@
 "use client";
 
 import type { AppRouter } from "@masc-landing/api/routers/index";
-import { Button } from "@masc-landing/ui/components/button";
 import { useQuery } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
-import { CheckCircle2Icon, RefreshCwIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckCircle2Icon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { useRoundLabel } from "@/hooks/use-round-label";
@@ -23,13 +22,6 @@ export default function PromotionAnnouncements({ initialAnnouncements }: {
     initialData: initialAnnouncements,
   });
 
-  if (announcements.isError) return <div className="promotion-announcement promotion-announcement-error" role="alert">
-    <TriangleAlertIcon aria-hidden="true" />
-    <div><strong>{t("errors.title")}</strong><p>{t("errors.description")}</p></div>
-    <Button type="button" variant="outline" size="sm" onClick={() => announcements.refetch()}>
-      <RefreshCwIcon aria-hidden="true" />{t("errors.retry")}
-    </Button>
-  </div>;
   if (announcements.data.length === 0) return null;
 
   return <section className="promotion-announcements" aria-label={t("label")}>

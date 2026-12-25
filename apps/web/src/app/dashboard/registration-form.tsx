@@ -15,14 +15,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/compo
 import { Input } from "@masc-landing/ui/components/input";
 import { Label } from "@masc-landing/ui/components/label";
 import { Textarea } from "@masc-landing/ui/components/textarea";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PlusIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { toast } from "sonner";
 
 import FileInput from "@/components/file-input";
-import { queryClient, trpc } from "@/utils/trpc";
+import { useRegistrationDraft, useSaveRegistrationDraft } from "@/lib/registration-draft";
+import { trpc } from "@/utils/trpc";
 import { Field } from "./dashboard-parts";
 import { ProofFilesDialog } from "./proof-files-dialog";
 import {
@@ -48,6 +49,20 @@ type Teammate = {
   facebookProfileUrl: string;
   answers: Record<string, string>;
 };
+type RegistrationDraft = {
+  teamName: string;
+  captainFullName: string;
+  captainBirthdate: string;
+  captainPhone: string;
+  captainFacebookProfileUrl: string;
+  captainUniversityName: string;
+  captainAnswers: Record<string, string>;
+  teamAnswers: Record<string, string>;
+  awarenessSource: AwarenessSource | "";
+  awarenessSourceDetail: string;
+  teammates: Omit<Teammate, "id">[];
+  preferenceIds: string[];
+};
 type FormErrors = Record<string, string>;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -70,6 +85,7 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
   path: RegistrationPath;
   maxCvFileSize: number;
 }) {
+  const queryClient = useQueryClient();
   const t = useTranslations("Dashboard");
   const locale = useLocale();
   const { form } = path;
@@ -78,26 +94,34 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
   const collectsPreferences = form.preferences && round.trackMode === "ranked_preferences";
   const teamFields = form.customFields.filter((field) => field.scope === "team");
   const memberFields = form.customFields.filter((field) => field.scope === "member");
-  const [teamName, setTeamName] = useState("");
-  const [captainFullName, setCaptainFullName] = useState(session.user.name);
+  const { restored, clear: clearDraft, key: draftKey } = useRegistrationDraft<RegistrationDraft>(session.user.id, round.id);
+  const [teamName, setTeamName] = useState(restored?.teamName ?? "");
+  const [captainFullName, setCaptainFullName] = useState(restored?.captainFullName ?? session.user.name);
   const captainEmail = session.user.email;
-  const [captainBirthdate, setCaptainBirthdate] = useState("");
-  const [captainPhone, setCaptainPhone] = useState("");
-  const [captainFacebookProfileUrl, setCaptainFacebookProfileUrl] = useState("");
-  const [captainUniversityName, setCaptainUniversityName] = useState("");
-  const [captainAnswers, setCaptainAnswers] = useState<Record<string, string>>({});
-  const [teamAnswers, setTeamAnswers] = useState<Record<string, string>>({});
-  const [awarenessSource, setAwarenessSource] = useState<AwarenessSource | "">("");
-  const [awarenessSourceDetail, setAwarenessSourceDetail] = useState("");
+  const [captainBirthdate, setCaptainBirthdate] = useState(restored?.captainBirthdate ?? "");
+  const [captainPhone, setCaptainPhone] = useState(restored?.captainPhone ?? "");
+  const [captainFacebookProfileUrl, setCaptainFacebookProfileUrl] = useState(restored?.captainFacebookProfileUrl ?? "");
+  const [captainUniversityName, setCaptainUniversityName] = useState(restored?.captainUniversityName ?? "");
+  const [captainAnswers, setCaptainAnswers] = useState<Record<string, string>>(restored?.captainAnswers ?? {});
+  const [teamAnswers, setTeamAnswers] = useState<Record<string, string>>(restored?.teamAnswers ?? {});
+  const [awarenessSource, setAwarenessSource] = useState<AwarenessSource | "">(restored?.awarenessSource ?? "");
+  const [awarenessSourceDetail, setAwarenessSourceDetail] = useState(restored?.awarenessSourceDetail ?? "");
   const [teammates, setTeammates] = useState<Teammate[]>(
-    () => Array.from({ length: round.teamSizeMin - 1 }, () => emptyTeammate()),
+    () => {
+      const saved = restored?.teammates ?? [];
+      const count = Math.min(round.teamSizeMax, Math.max(round.teamSizeMin, saved.length + 1)) - 1;
+      return Array.from({ length: count }, (_, index) => ({ ...emptyTeammate(), ...saved[index] }));
+    },
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [showValidationWarning, setShowValidationWarning] = useState(false);
-  const [cvFiles, setCvFiles] = useState<(File | null)[]>(() => Array.from({ length: round.teamSizeMin }, () => null));
-  const [proofFiles, setProofFiles] = useState<File[][]>(() => Array.from({ length: round.teamSizeMin }, () => []));
+  const [cvFiles, setCvFiles] = useState<(File | null)[]>(() => Array.from({ length: teammates.length + 1 }, () => null));
+  const [proofFiles, setProofFiles] = useState<File[][]>(() => Array.from({ length: teammates.length + 1 }, () => []));
   const [uploading, setUploading] = useState(false);
-  const [preferenceIds, setPreferenceIds] = useState(() => Array.from({ length: round.preferenceCount }, () => ""));
+  const [preferenceIds, setPreferenceIds] = useState(() => Array.from({ length: round.preferenceCount }, (_, index) => {
+    const saved = restored?.preferenceIds?.[index];
+    return round.tracks.some((track) => track.id === saved) ? saved! : "";
+  }));
   const proofCoverageErrorId = useId();
   const birthdateRange = getEligibleBirthdateRange();
   const proofMemberCount = countRoundOneCvProofMembers(proofFiles);
@@ -106,6 +130,7 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
 
   const register = useMutation(trpc.registration.register.mutationOptions({
     onSuccess: async () => {
+      clearDraft();
       toast.success(t("success.created"));
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: trpc.registration.current.queryKey({ round: round.id }) }),
@@ -115,6 +140,12 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
   }));
   const createUploadUrl = useMutation(trpc.registration.createUploadUrl.mutationOptions());
   const isSubmitting = register.isPending || uploading;
+  const draft: RegistrationDraft = {
+    teamName, captainFullName, captainBirthdate, captainPhone, captainFacebookProfileUrl, captainUniversityName,
+    captainAnswers, teamAnswers, awarenessSource, awarenessSourceDetail,
+    teammates: teammates.map(({ id: _id, ...member }) => member), preferenceIds,
+  };
+  useSaveRegistrationDraft(draftKey, draft, cvFiles.some(Boolean) || proofFiles.some((files) => files.length > 0), register.isSuccess);
   const awarenessDetailRequired = form.awarenessSource && awarenessSource !== "" &&
     awarenessSourcesRequiringDetail.includes(awarenessSource);
 
@@ -439,6 +470,11 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
             ? t("registration.descriptionFixed", { count: round.teamSizeMin })
             : t("registration.descriptionRange", { min: round.teamSizeMin, max: round.teamSizeMax })}</p>
         </CardHeader>
+        {restored && <CardContent>
+          <p className="registration-draft-notice" role="status">
+            {t(form.cv || form.proofs.enabled ? "registration.draftRestoredFiles" : "registration.draftRestored")}
+          </p>
+        </CardContent>}
       </Card>
 
       <Card className="dashboard-card">

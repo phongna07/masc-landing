@@ -19,7 +19,7 @@ export default function AnnouncementsFeed() {
 	const announcements = useQuery(trpc.announcements.list.queryOptions());
 
 	if (announcements.isPending) return <AnnouncementsSkeleton />;
-	if (announcements.isError) return <Card className="dashboard-state-card">
+	if (announcements.isLoadingError) return <Card className="dashboard-state-card">
 		<CardHeader><CardTitle>{t("announcements.errors.loadTitle")}</CardTitle></CardHeader>
 		<CardContent><p>{t("announcements.errors.load")}</p><Button onClick={() => announcements.refetch()}>
 			<RefreshCwIcon aria-hidden="true" />{t("actions.retry")}

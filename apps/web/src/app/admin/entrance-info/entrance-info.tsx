@@ -1,20 +1,21 @@
 "use client";
 
 import { Button } from "@masc-landing/ui/components/button";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileSpreadsheetIcon, RefreshCwIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import AdminTicketHeading from "@/components/tickets/admin-ticket-heading";
 import { TicketEmpty, TicketError, TicketLoading } from "@/components/tickets/ticket-ui";
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 import { AdminPagination, AdminSearch, useListControls } from "../admin-list-controls";
 import { columnGroups, columnKeys, entranceRows, exportEntranceExcel, visibleColumns } from "./entrance-info-data";
 
 const sources = ["purchased", "gifted", "sales-log"] as const;
 
 export default function EntranceInfo({ seesTicketAdminColumns }: { seesTicketAdminColumns: boolean }) {
+	const queryClient = useQueryClient();
 	const t = useTranslations("EntranceInfo");
 	const locale = useLocale();
 	const { text, setText, search, page, setPage } = useListControls();

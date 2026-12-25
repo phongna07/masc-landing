@@ -4,7 +4,7 @@ import { localize, type RoundId } from "@masc-landing/api/rounds";
 import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
 import { ConfirmationDialog } from "@masc-landing/ui/components/confirmation-dialog";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon, ArrowUpRightIcon, CheckIcon, DownloadIcon, EyeIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -12,12 +12,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { useRoundLabel } from "@/hooks/use-round-label";
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 import { AdminEmpty, AdminError, AdminLoading, formatBirthdate, formatDate } from "../admin-state";
 import { promotionTargets, useAdminRoundOptions } from "../use-round-options";
 import { MemberDialog, RemoveMemberButton, RenameTeamButton } from "./roster-editor";
 
 export default function RoundTeamDetail({ round, slug, teamId }: { round: RoundId; slug: string; teamId: string }) {
+  const queryClient = useQueryClient();
   const t = useTranslations("Admin"); const locale = useLocale();
   const roundLabel = useRoundLabel();
   const roundOptions = useAdminRoundOptions();
@@ -40,7 +41,7 @@ export default function RoundTeamDetail({ round, slug, teamId }: { round: RoundI
   const fileUrl = useMutation(trpc.admin.createTeamFileUrl.mutationOptions({ onSuccess: ({ url }) => window.open(url, "_blank", "noopener,noreferrer"),
     onError: () => toast.error(t("teams.cvError")) }));
   if (team.isPending) return <AdminLoading />;
-  if (team.isError) return team.error.data?.code === "NOT_FOUND" ? <AdminEmpty title={t("detail.notFoundTitle")} description={t("detail.notFoundDescription")} />
+  if (team.isLoadingError) return team.error.data?.code === "NOT_FOUND" ? <AdminEmpty title={t("detail.notFoundTitle")} description={t("detail.notFoundDescription")} />
     : <AdminError title={t("errors.loadTitle")} description={t("errors.detail")} retry={() => team.refetch()} retryLabel={t("actions.retry")} />;
   const decide = (status: "approved" | "rejected") => update.mutate({ ...input, status });
   const isApplication = team.data.admissionKind === "application";

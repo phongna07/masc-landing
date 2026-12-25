@@ -4,7 +4,7 @@ import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
 import { Label } from "@masc-landing/ui/components/label";
 import { Textarea } from "@masc-landing/ui/components/textarea";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon, DownloadIcon, EyeIcon, FileTextIcon } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -12,24 +12,27 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useRoundLabel } from "@/hooks/use-round-label";
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 import { AdminEmpty, AdminError, AdminLoading, formatBirthdate, formatDate } from "@/app/admin/admin-state";
 
 export default function RoundSubmissionDetail({ round, slug, submissionId }: { round: RoundId; slug: string; submissionId: string }) {
+  const queryClient = useQueryClient();
   const t = useTranslations("Admin"); const locale = useLocale(); const input = { submissionId };
   const roundLabel = useRoundLabel()(round);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null); const [fileError, setFileError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState("");
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const submission = useQuery(trpc.admin.getRoundSubmission.queryOptions(input));
-  useEffect(() => { if (submission.data) setFeedback(submission.data.feedback ?? ""); }, [submission.data]);
+  // Only a change to the saved feedback replaces the text, so a refresh does not discard what is being typed.
+  const savedFeedback = submission.data?.feedback ?? "";
+  useEffect(() => { setFeedback(savedFeedback); }, [savedFeedback]);
   const feedbackSaved = async (published: boolean) => { setFeedbackError(null); toast.success(t(published ? "feedback.published" : "feedback.draftSaved")); await queryClient.invalidateQueries({ queryKey: trpc.admin.getRoundSubmission.queryKey(input) }); };
   const saveDraft = useMutation(trpc.admin.saveRoundFeedbackDraft.mutationOptions({ onSuccess: () => feedbackSaved(false), onError: () => setFeedbackError(t("feedback.saveError")) }));
   const publish = useMutation(trpc.admin.publishRoundFeedback.mutationOptions({ onSuccess: () => feedbackSaved(true), onError: () => setFeedbackError(t("feedback.saveError")) }));
   const download = useMutation(trpc.admin.createRoundDownloadUrl.mutationOptions({ onSuccess: ({ downloadUrl }) => { setFileError(null); window.location.assign(downloadUrl); }, onError: () => setFileError(t("errors.download")) }));
   const preview = useMutation(trpc.admin.createRoundPreviewUrl.mutationOptions({ onSuccess: ({ previewUrl: url }) => { setFileError(null); setPreviewUrl(url); }, onError: () => setFileError(t("errors.preview")) }));
   if (submission.isPending) return <AdminLoading />;
-  if (submission.isError) return submission.error.data?.code === "NOT_FOUND" ? <AdminEmpty title={t("round.notFoundTitle")} description={t("round.notFoundDescription")} /> : <AdminError title={t("errors.loadTitle")} description={t("errors.roundDetail")} retry={() => submission.refetch()} retryLabel={t("actions.retry")} />;
+  if (submission.isLoadingError) return submission.error.data?.code === "NOT_FOUND" ? <AdminEmpty title={t("round.notFoundTitle")} description={t("round.notFoundDescription")} /> : <AdminError title={t("errors.loadTitle")} description={t("errors.roundDetail")} retry={() => submission.refetch()} retryLabel={t("actions.retry")} />;
   const data = submission.data; const backHref = `/admin/submissions/${slug}?deliverable=${encodeURIComponent(data.deliverableId)}`; const captain = data.members.find((member) => member.isCaptain); const canPreview = data.mimeType === "application/pdf";
   const submitFeedback = (published: boolean) => { const clean = feedback.trim(); setFeedbackError(null); if (!clean) return setFeedbackError(t("feedback.required")); if (clean.length > 100_000) return setFeedbackError(t("feedback.tooLong")); (published ? publish : saveDraft).mutate({ ...input, feedback: clean }); };
   return <><Link className="admin-back-link" href={backHref as Route}><ArrowLeftIcon />{t("actions.backToRound", { roundLabel })}</Link>

@@ -26,7 +26,7 @@ export default function AdminMailPage() {
 			<Button variant={!archived ? "default" : "outline"} onClick={() => setArchived(false)}>{t("active")}</Button>
 			<Button variant={archived ? "default" : "outline"} onClick={() => setArchived(true)}><ArchiveIcon />{t("archived")}</Button>
 		</div>
-		{campaigns.isPending ? <AdminLoading /> : campaigns.isError ? <AdminError title={t("loadErrorTitle")}
+		{campaigns.isPending ? <AdminLoading /> : campaigns.isLoadingError ? <AdminError title={t("loadErrorTitle")}
 			description={t("loadError")} retry={() => campaigns.refetch()} retryLabel={t("retry")} />
 			: campaigns.data.length === 0 ? <AdminEmpty title={t("emptyCampaigns")} description={t("emptyCampaignsDescription")} />
 				: <Card className="admin-table-card"><CardContent className="admin-table-scroll"><table className="admin-table mail-campaign-table">

@@ -30,7 +30,7 @@ export default function AdminActivityLogPage() {
 
   return <>
     <AdminHeading eyebrow={adminT("eyebrow")} title={t("title")} description={t("description")} />
-    {logs.isPending ? <AdminLoading /> : logs.isError ? (
+    {logs.isPending ? <AdminLoading /> : logs.isLoadingError ? (
       <AdminError title={t("loadErrorTitle")} description={t("loadError")} retry={() => logs.refetch()} retryLabel={adminT("actions.retry")} />
     ) : logs.data.items.length === 0 && cursorHistory.length === 0 ? (
       <AdminEmpty title={t("emptyTitle")} description={t("emptyDescription")} />

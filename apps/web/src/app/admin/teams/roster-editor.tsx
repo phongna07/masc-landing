@@ -7,14 +7,14 @@ import { ConfirmationDialog } from "@masc-landing/ui/components/confirmation-dia
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@masc-landing/ui/components/dialog";
 import { Input } from "@masc-landing/ui/components/input";
 import { Label } from "@masc-landing/ui/components/label";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
 import { PencilIcon, UserMinusIcon, UserPlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 
 type Member = inferRouterOutputs<AppRouter>["admin"]["getTeam"]["members"][number];
 type Team = { round: RoundId; teamId: string };
@@ -33,6 +33,7 @@ const optionalFields = new Set<FieldName>(["phone", "facebookProfileUrl"]);
 const knownErrors = ["EMAIL_ALREADY_REGISTERED", "MEMBER_HAS_SUBMISSIONS", "TEAM_FULL"] as const;
 
 function useRosterFeedback({ round, teamId }: Team, onDone?: () => void) {
+	const queryClient = useQueryClient();
 	const t = useTranslations("Admin.teams.roster");
 	return {
 		onSuccess: async () => {

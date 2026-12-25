@@ -2,15 +2,16 @@
 
 import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent } from "@masc-landing/ui/components/card";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArchiveIcon, DownloadIcon, RefreshCwIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 import { formatDate } from "@/app/admin/admin-state";
 
 export function RoundPdfExport({ deliverableId, disabled }: { deliverableId: string; disabled: boolean }) {
+	const queryClient = useQueryClient();
 	const t = useTranslations("Admin.round.bulkExport");
 	const locale = useLocale();
 	const [actionError, setActionError] = useState<string | null>(null);
