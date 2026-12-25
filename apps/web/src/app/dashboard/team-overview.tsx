@@ -104,7 +104,7 @@ export function TeamOverview({ membership, round }: { membership: RegisteredMemb
                 <table className={`roster-table${showContacts ? " round-one-roster-table" : ""}`}>
                   <thead>
                     <tr>
-                      <th scope="col" aria-label="Number">#</th>
+                      <th scope="col" aria-label={t("overview.number")}>#</th>
                       <th scope="col">{t("fields.fullName")}</th>
                       <th scope="col">{t("fields.birthdate")}</th>
                       <th scope="col">{t("fields.university")}</th>

@@ -2,6 +2,7 @@
   "Metadata": {
     "title": "Marketing All-Star Challenge 2026 - Hypernova",
     "description": "Marketing All-Star Challenge 2026: Hypernova - Vietnam’s arena for the next generation of marketing talent.",
+    "skipToContent": "Skip to content",
     "pages": {
       "login": "Sign in",
       "dashboard": "Dashboard",
@@ -545,6 +546,7 @@
       "teamSize": "Team size",
       "people": "{count, plural, one {# person} other {# people}}",
       "captainContact": "Captain contact",
+      "number": "No.",
       "roster": "Team roster",
       "admissionMethod": "Admission method",
       "admissionKinds": {
@@ -764,6 +766,7 @@
         }
       },
       "preferences": {
+        "name": "Track name",
         "title": "{roundLabel} track settings",
         "description": "Configure the tracks of {roundLabel}, their descriptions, and their problem statements.",
         "active": "Active",

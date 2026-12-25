@@ -2,6 +2,7 @@
   "Metadata": {
     "title": "Marketing All-Star Challenge 2026 - Hypernova",
     "description": "Marketing All-Star Challenge 2026: Hypernova - đấu trường dành cho thế hệ tài năng marketing tiếp theo tại Việt Nam.",
+    "skipToContent": "Chuyển đến nội dung chính",
     "pages": {
       "login": "Đăng nhập",
       "dashboard": "Dashboard",
@@ -545,6 +546,7 @@
       "teamSize": "Số thành viên",
       "people": "{count} người",
       "captainContact": "Liên hệ đội trưởng",
+      "number": "STT",
       "roster": "Danh sách thành viên",
       "admissionMethod": "Hình thức tham gia",
       "admissionKinds": {
@@ -764,6 +766,7 @@
         }
       },
       "preferences": {
+        "name": "Tên track",
         "title": "Cài đặt track {roundLabel}",
         "description": "Thiết lập các track của {roundLabel}, mô tả track và đề bài tương ứng.",
         "active": "Đang hoạt động",

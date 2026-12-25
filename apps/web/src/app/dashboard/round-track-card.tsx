@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/compo
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCwIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useId, useState } from "react";
 import { toast } from "sonner";
 
 import { trpc } from "@/utils/trpc";
@@ -22,17 +22,18 @@ export function PreferenceSelects({ tracks, values, onChange, error, disabled = 
   disabled?: boolean;
 }) {
   const t = useTranslations("Dashboard");
+  const errorId = useId();
   return <div className="preference-select-group">
     {values.map((value, index) => <Field key={index} label={t("preferences.rank", { rank: index + 1 })}>
       <select className="preference-select" value={value} disabled={disabled}
-        aria-invalid={!!error} onChange={(event) => onChange(values.map((item, itemIndex) =>
+        aria-invalid={!!error} aria-describedby={error ? errorId : undefined} onChange={(event) => onChange(values.map((item, itemIndex) =>
           itemIndex === index ? event.target.value : item))}>
         <option value="">{t("preferences.selectPlaceholder")}</option>
         {tracks.map((track) => <option key={track.id} value={track.id}
           disabled={value !== track.id && values.includes(track.id)}>{track.name}</option>)}
       </select>
     </Field>)}
-    {error && <p className="field-error preference-error" role="alert">{error}</p>}
+    {error && <p className="field-error preference-error" id={errorId} role="alert">{error}</p>}
   </div>;
 }
 

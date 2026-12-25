@@ -18,6 +18,6 @@ export default async function TicketShell({ children, showNavigation = true }: {
 			<div className="dashboard-nav-actions"><Link href="/dashboard" className="language-trigger">{ticketT("dashboard")}</Link><LanguageSwitcher /><UserMenu /></div>
 		</header>
 		{showNavigation && <div className="ticket-nav-container"><TicketNavigation /></div>}
-		<main className="dashboard-main ticket-main">{children}</main>
+		<main className="dashboard-main ticket-main" id="main-content">{children}</main>
 	</div>;
 }

@@ -198,9 +198,9 @@
 .dashboard-eyebrow,
 .dashboard-card-index {
   color: #d2a66c;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -411,7 +411,7 @@
   width: fit-content;
   padding: 6px 9px;
   border: 1px solid rgba(255, 255, 255, .18);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -499,7 +499,7 @@
 
 .assigned-track span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -608,9 +608,9 @@
 
 .round-entry-team span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -823,8 +823,8 @@
 
 .participant-feedback-heading [data-slot="label"] {
   color: inherit;
-  font-size: 11px;
-  letter-spacing: .14em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -864,10 +864,11 @@
   gap: 12px;
 }
 
-.submission-description [data-slot="label"] {
+.submission-label {
+  font-weight: 400;
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: .12em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -915,13 +916,6 @@
   margin-top: 10px;
 }
 
-.submission-preview [data-slot="label"] {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
 .submission-preview iframe {
   width: 100%;
   height: min(70vh, 720px);
@@ -940,8 +934,8 @@
 
 .problem-statement-preview-heading>span {
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: .12em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -1510,9 +1504,9 @@
   gap: 10px;
   padding-bottom: 3px;
   color: #f2d584;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -1559,9 +1553,9 @@
 .member-tag {
   padding: 7px 10px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -1670,9 +1664,9 @@
 .roster-table th {
   padding-top: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 

@@ -75,10 +75,10 @@ export function ProofFilesDialog({ memberName, files, maxFileSize, maxPerMember,
     setSelectionError(nextError);
   };
   return <div className="cv-proof-manager">
-    <Label>{t("registration.cvProofs.mainLabel")}</Label>
+    <Label id={`${inputId}-label`}>{t("registration.cvProofs.mainLabel")}</Label>
     <Button type="button" variant="outline" disabled={disabled} onClick={() => setOpen(true)}
-      aria-invalid={!!coverageError}
-      aria-describedby={`${coverageProgressId}${coverageError ? ` ${coverageErrorId}` : ""}`}>
+      aria-invalid={!!coverageError || !!error}
+      aria-describedby={`${inputId}-label ${coverageProgressId}${coverageError ? ` ${coverageErrorId}` : ""}${error ? ` ${inputId}-error` : ""}`}>
       <FilePlus2Icon aria-hidden="true" />{t("registration.cvProofs.manage")}
       <span className="cv-proof-count">{t("registration.cvProofs.selectedCount", { count: files.length })}</span>
     </Button>
@@ -95,7 +95,7 @@ export function ProofFilesDialog({ memberName, files, maxFileSize, maxPerMember,
     </span>
     {showCoverageError && coverageError &&
       <span className="field-error" id={coverageErrorId} role="alert">{coverageError}</span>}
-    {error && <span className="field-error">{error}</span>}
+    {error && <span className="field-error" id={`${inputId}-error`}>{error}</span>}
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="cv-proof-dialog">
         <DialogHeader>

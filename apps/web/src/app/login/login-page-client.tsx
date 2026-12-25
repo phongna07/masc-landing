@@ -22,9 +22,9 @@ export default function LoginPageClient({ next }: { next: string }) {
 
       <SiteHeader />
 
-      <section className="auth-layout" aria-label="MASC account portal">
+      <div className="auth-layout" id="main-content">
         <AuthForm next={next} />
-      </section>
+      </div>
     </main>
   );
 }

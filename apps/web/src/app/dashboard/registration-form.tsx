@@ -339,7 +339,17 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     register.reset();
-    if (!validate()) return;
+    const formElement = event.currentTarget;
+    if (!validate()) {
+      // The errors are on the page by the next frame.
+      requestAnimationFrame(() => {
+        const invalid = formElement.querySelector<HTMLElement>(
+          ':is(input, select, textarea, button)[aria-invalid="true"], fieldset[aria-invalid="true"] input');
+        invalid?.focus({ preventScroll: true });
+        invalid?.scrollIntoView({ block: "center" });
+      });
+      return;
+    }
     setUploading(true);
     let uploadStage: RegistrationUploadKind | "finalize" = "cv";
     try {
@@ -443,13 +453,15 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
         : <Input id={id} type={field.type === "url" ? "url" : "text"} value={value} maxLength={500} aria-invalid={!!error}
           onChange={(event) => onChange(event.target.value)} />}
     </Field>;
-  const memberFiles = (index: number, name: string) => (form.cv || form.proofs.enabled) && <Field full error={errors[`cvs.${index}`]}>
+  const memberFiles = (index: number, name: string) => (form.cv || form.proofs.enabled) && <div className="dashboard-field field-full">
     <div className="cv-proof-controls">
       {form.cv && <div>
-        <Label>{t("registration.cv.memberLabel", { name })}</Label>
-        <FileInput selectedFileName={selectedFileLabel(cvFiles[index])} accept=".pdf,application/pdf"
-          aria-invalid={!!errors[`cvs.${index}`]} onChange={(event) => updateCvFile(index, event.target.files?.[0] ?? null)} />
-        <span className="field-hint">{t("registration.cv.description", { maxSize: formatUploadLimit(maxCvFileSize) })}</span>
+        <Label htmlFor={`member-${index}-cv`}>{t("registration.cv.memberLabel", { name })}</Label>
+        <FileInput id={`member-${index}-cv`} selectedFileName={selectedFileLabel(cvFiles[index])} accept=".pdf,application/pdf"
+          aria-invalid={!!errors[`cvs.${index}`]}
+          aria-describedby={`member-${index}-cv-hint${errors[`cvs.${index}`] ? ` member-${index}-cv-error` : ""}`}
+          onChange={(event) => updateCvFile(index, event.target.files?.[0] ?? null)} />
+        <span className="field-hint" id={`member-${index}-cv-hint`}>{t("registration.cv.description", { maxSize: formatUploadLimit(maxCvFileSize) })}</span>
       </div>}
       {form.proofs.enabled && <ProofFilesDialog memberName={name} files={proofFiles[index] ?? []}
         error={errors[`proofs.${index}`]} maxFileSize={maxCvFileSize} maxPerMember={form.proofs.maxPerMember}
@@ -458,7 +470,8 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
         coverageError={errors.proofCoverage} coverageErrorId={proofCoverageErrorId}
         showCoverageError={index === 0} onChange={(files) => updateProofFiles(index, files)} />}
     </div>
-  </Field>;
+    {errors[`cvs.${index}`] && <span className="field-error" id={`member-${index}-cv-error`}>{errors[`cvs.${index}`]}</span>}
+  </div>;
 
   return (
     <form className="registration-form" onSubmit={submit} aria-label={t("registration.sectionLabel")} noValidate>
@@ -484,10 +497,10 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
         </CardHeader>
         <CardContent className="dashboard-fields">
           <Field label={t("fields.teamName")} error={errors.teamName}>
-            <Input value={teamName} onChange={(event) => setTeamName(event.target.value)} aria-invalid={!!errors.teamName} />
+            <Input autoComplete="off" value={teamName} onChange={(event) => setTeamName(event.target.value)} aria-invalid={!!errors.teamName} />
           </Field>
           {!collectsMemberPhone && <Field label={t("fields.captainPhone")} error={errors.captainPhone}>
-            <Input type="tel" value={captainPhone} onChange={(event) => setCaptainPhone(event.target.value)} aria-invalid={!!errors.captainPhone} />
+            <Input autoComplete="tel" type="tel" value={captainPhone} onChange={(event) => setCaptainPhone(event.target.value)} aria-invalid={!!errors.captainPhone} />
           </Field>}
           {teamFields.map((field) => customInput(field, `team-answer-${field.key}`, teamAnswers[field.key] ?? "",
             (value) => setTeamAnswers((current) => ({ ...current, [field.key]: value })), errors[`teamAnswers.${field.key}`]))}
@@ -501,19 +514,19 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
         </CardHeader>
         <CardContent className="dashboard-fields">
           <Field label={t("fields.fullName")} error={errors.captainFullName}>
-            <Input value={captainFullName} onChange={(event) => setCaptainFullName(event.target.value)} aria-invalid={!!errors.captainFullName} />
+            <Input autoComplete="name" value={captainFullName} onChange={(event) => setCaptainFullName(event.target.value)} aria-invalid={!!errors.captainFullName} />
           </Field>
           <Field label={t("fields.email")} error={errors.captainEmail}>
-            <Input type="email" value={captainEmail} readOnly aria-readonly="true" aria-invalid={!!errors.captainEmail} />
+            <Input autoComplete="email" type="email" value={captainEmail} readOnly aria-readonly="true" aria-invalid={!!errors.captainEmail} />
           </Field>
           <Field label={t("fields.birthdate")} error={errors.captainBirthdate}>
-            <Input type="date" min={birthdateRange.min} max={birthdateRange.max} value={captainBirthdate} onChange={(event) => setCaptainBirthdate(event.target.value)} aria-invalid={!!errors.captainBirthdate} />
+            <Input autoComplete="bday" type="date" min={birthdateRange.min} max={birthdateRange.max} value={captainBirthdate} onChange={(event) => setCaptainBirthdate(event.target.value)} aria-invalid={!!errors.captainBirthdate} />
           </Field>
           <Field label={t("fields.university")} error={errors.captainUniversityName}>
-            <Input value={captainUniversityName} onChange={(event) => setCaptainUniversityName(event.target.value)} aria-invalid={!!errors.captainUniversityName} />
+            <Input autoComplete="organization" value={captainUniversityName} onChange={(event) => setCaptainUniversityName(event.target.value)} aria-invalid={!!errors.captainUniversityName} />
           </Field>
           {collectsMemberPhone && <Field label={t("fields.phone")} error={errors.captainPhone}>
-            <Input type="tel" value={captainPhone} onChange={(event) => setCaptainPhone(event.target.value)} aria-invalid={!!errors.captainPhone} />
+            <Input autoComplete="tel" type="tel" value={captainPhone} onChange={(event) => setCaptainPhone(event.target.value)} aria-invalid={!!errors.captainPhone} />
           </Field>}
           {collectsFacebook && <Field label={t("fields.facebookProfileUrl")} error={errors.captainFacebookProfileUrl}>
             <Input type="url" placeholder={t("fields.facebookProfilePlaceholder")} value={captainFacebookProfileUrl}
@@ -549,20 +562,20 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
               </div>
               <div className="dashboard-fields">
                 <Field label={t("fields.fullName")} error={errors[`teammates.${index}.fullName`]}>
-                  <Input value={member.fullName} onChange={(event) => updateTeammate(member.id, "fullName", event.target.value)} aria-invalid={!!errors[`teammates.${index}.fullName`]} />
+                  <Input autoComplete="off" value={member.fullName} onChange={(event) => updateTeammate(member.id, "fullName", event.target.value)} aria-invalid={!!errors[`teammates.${index}.fullName`]} />
                 </Field>
                 <Field label={t("fields.email")} error={errors[`teammates.${index}.email`]}>
-                  <Input type="email" pattern={form.gmailOnly ? ".+@gmail\\.com" : undefined} value={member.email} onChange={(event) => updateTeammate(member.id, "email", event.target.value)} aria-invalid={!!errors[`teammates.${index}.email`]} />
+                  <Input autoComplete="off" type="email" pattern={form.gmailOnly ? ".+@gmail\\.com" : undefined} value={member.email} onChange={(event) => updateTeammate(member.id, "email", event.target.value)} aria-invalid={!!errors[`teammates.${index}.email`]} />
                 </Field>
                 <Field label={t("fields.birthdate")} error={errors[`teammates.${index}.birthdate`]}>
-                  <Input type="date" min={birthdateRange.min} max={birthdateRange.max} value={member.birthdate} onChange={(event) => updateTeammate(member.id, "birthdate", event.target.value)} aria-invalid={!!errors[`teammates.${index}.birthdate`]} />
+                  <Input autoComplete="off" type="date" min={birthdateRange.min} max={birthdateRange.max} value={member.birthdate} onChange={(event) => updateTeammate(member.id, "birthdate", event.target.value)} aria-invalid={!!errors[`teammates.${index}.birthdate`]} />
                 </Field>
                 <Field label={t("fields.university")} error={errors[`teammates.${index}.universityName`]}>
-                  <Input value={member.universityName} onChange={(event) => updateTeammate(member.id, "universityName", event.target.value)} aria-invalid={!!errors[`teammates.${index}.universityName`]} />
+                  <Input autoComplete="off" value={member.universityName} onChange={(event) => updateTeammate(member.id, "universityName", event.target.value)} aria-invalid={!!errors[`teammates.${index}.universityName`]} />
                 </Field>
                 {collectsMemberPhone && <Field label={form.memberPhone === "optional" ? `${t("fields.phone")} (${t("registration.optional")})` : t("fields.phone")}
                   error={errors[`teammates.${index}.phone`]}>
-                  <Input type="tel" value={member.phone} onChange={(event) => updateTeammate(member.id, "phone", event.target.value)} aria-invalid={!!errors[`teammates.${index}.phone`]} />
+                  <Input autoComplete="off" type="tel" value={member.phone} onChange={(event) => updateTeammate(member.id, "phone", event.target.value)} aria-invalid={!!errors[`teammates.${index}.phone`]} />
                 </Field>}
                 {collectsFacebook && <Field label={form.memberFacebook === "optional" ? `${t("fields.facebookProfileUrl")} (${t("registration.optional")})` : t("fields.facebookProfileUrl")}
                   error={errors[`teammates.${index}.facebookProfileUrl`]}>

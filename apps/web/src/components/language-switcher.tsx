@@ -27,7 +27,7 @@ export default function LanguageSwitcher() {
     }}>
       <DropdownMenuTrigger
         className="language-trigger"
-        aria-label={t("label")}
+        aria-label={`${activeLabel} – ${t("label")}`}
       >
         <span>{activeLabel}</span>
         <ChevronDownIcon aria-hidden="true" />

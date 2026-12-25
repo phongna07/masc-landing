@@ -2,6 +2,7 @@ import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
 import { Skeleton } from "@masc-landing/ui/components/skeleton";
 import { RefreshCwIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export function AdminHeading({ eyebrow, title, description, badge }: {
   eyebrow: string;
@@ -40,7 +41,8 @@ export function AdminMetrics({ label, metrics, isPending, isError, errorLabel, r
 }
 
 export function AdminLoading() {
-  return <div className="admin-loading" role="status" aria-label="Loading"><Skeleton className="h-12 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /></div>;
+  const t = useTranslations("Admin.actions");
+  return <div className="admin-loading" role="status" aria-label={t("loading")}><Skeleton className="h-12 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /></div>;
 }
 
 export function AdminError({ title, description, retry, retryLabel = "Retry" }: { title: string; description: string; retry: () => void; retryLabel?: string }) {

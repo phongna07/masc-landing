@@ -22,5 +22,5 @@ export default function GoogleCallbackClient({ next, success, popup }: { next: s
 		}
 		window.location.replace(success ? loginDestination(next) : `/login?next=${encodeURIComponent(loginDestination(next))}`);
 	}, [next, success, popup]);
-	return <main className="dashboard-page auth-callback-page"><section className="auth-callback-card"><BrandLogo className="brand-logo" /><p className="dashboard-eyebrow">MASC · HYPERNOVA</p><p className="auth-callback-status" role="status"><LoaderCircleIcon aria-hidden="true" />{t("google.completing")}</p></section></main>;
+	return <main className="dashboard-page auth-callback-page" id="main-content"><section className="auth-callback-card"><BrandLogo className="brand-logo" /><p className="dashboard-eyebrow">MASC · HYPERNOVA</p><p className="auth-callback-status" role="status"><LoaderCircleIcon aria-hidden="true" />{t("google.completing")}</p></section></main>;
 }
