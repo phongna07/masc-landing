@@ -13,8 +13,10 @@ import {
 import { Skeleton } from "@masc-landing/ui/components/skeleton";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
+import { clearRegistrationDrafts } from "@/lib/registration-draft";
 
 function proxiedAvatarUrl(image: string) {
   return `https://wsrv.nl/?url=${encodeURIComponent(image)}&w=64&h=64&fit=cover`;
@@ -30,9 +32,7 @@ export default function UserMenu() {
 
   if (!session) {
     return (
-      <Link href="/login">
-        <Button variant="outline">{t("signIn")}</Button>
-      </Link>
+      <Button variant="outline" nativeButton={false} render={<Link href="/login" />}>{t("signIn")}</Button>
     );
   }
 
@@ -72,11 +72,13 @@ export default function UserMenu() {
           <DropdownMenuItem
             variant="destructive"
             onClick={() => {
-              authClient.signOut({
+              void authClient.signOut({
                 fetchOptions: {
                   onSuccess: () => {
+                    clearRegistrationDrafts();
                     window.location.assign("/");
                   },
+                  onError: () => { toast.error(t("signOutError")); },
                 },
               });
             }}

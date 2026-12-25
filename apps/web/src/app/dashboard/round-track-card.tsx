@@ -3,13 +3,13 @@
 import { localize } from "@masc-landing/api/rounds";
 import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCwIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
 
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 import { Field } from "./dashboard-parts";
 import { ProblemStatementPreview } from "./problem-statement-preview";
 import type { PublicRound, RegisteredMembership } from "./types";
@@ -41,6 +41,7 @@ export function RoundTrackCard({ membership, round, sectionNumber }: {
   round: PublicRound;
   sectionNumber: string;
 }) {
+  const queryClient = useQueryClient();
   const t = useTranslations("Dashboard");
   const locale = useLocale();
   const team = membership.team;
@@ -112,7 +113,7 @@ function AssignedTrackDocument({ round }: { round: string }) {
   const documents = useQuery(trpc.roundProblemStatement.current.queryOptions({ round }));
 
   if (documents.isPending) return <p className="problem-statement-message">{t("preferences.problemStatement.loading")}</p>;
-  if (documents.isError) {
+  if (documents.isLoadingError) {
     return <div className="problem-statement-message problem-statement-error">
       <p>{t("errors.loadDescription")}</p>
       <Button type="button" size="sm" variant="outline" onClick={() => documents.refetch()}>

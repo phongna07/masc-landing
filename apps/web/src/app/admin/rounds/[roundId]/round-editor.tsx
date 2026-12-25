@@ -53,7 +53,7 @@ export default function RoundEditor({ roundId }: { roundId: string }) {
 	};
 
 	if (rounds.isPending) return <AdminLoading />;
-	if (rounds.isError) return <AdminError title={tAdmin("errors.loadTitle")} description={t("loadError")} retry={() => rounds.refetch()} retryLabel={tAdmin("actions.retry")} />;
+	if (rounds.isLoadingError) return <AdminError title={tAdmin("errors.loadTitle")} description={t("loadError")} retry={() => rounds.refetch()} retryLabel={tAdmin("actions.retry")} />;
 	if (!round) return <AdminEmpty title={t("notFoundTitle")} description={t("notFoundDescription")} />;
 	return <>
 		<Link className="admin-back-link" href="/admin/rounds"><ArrowLeftIcon />{t("back")}</Link>
@@ -108,9 +108,21 @@ function TextPair({ id, label, value, onChange, multiline = false, maxLength = 1
 	</div>;
 }
 
+/** Keeps unsaved edits when another section is saved, and only resets when this section's own saved values change. */
+function useSavedForm<Form>(saved: Form) {
+	const [form, setForm] = useState(saved);
+	const savedKey = JSON.stringify(saved);
+	const [appliedKey, setAppliedKey] = useState(savedKey);
+	if (appliedKey !== savedKey) {
+		setAppliedKey(savedKey);
+		setForm(saved);
+	}
+	return [form, setForm] as const;
+}
+
 function GeneralSection({ round, onSaved }: { round: RoundConfig; onSaved: () => Promise<void> }) {
 	const t = useTranslations("Admin.rounds");
-	const initial = () => ({
+	const saved = {
 		slug: round.slug,
 		name: round.name,
 		tagline: round.tagline ?? emptyText,
@@ -120,10 +132,9 @@ function GeneralSection({ round, onSaved }: { round: RoundConfig; onSaved: () =>
 		teamSizeMax: String(round.teamSizeMax),
 		trackMode: round.trackMode as TrackMode,
 		preferenceCount: String(round.preferenceCount),
-	});
-	const [form, setForm] = useState(initial);
+	};
+	const [form, setForm] = useSavedForm(saved);
 	const [error, setError] = useState<string | null>(null);
-	useEffect(() => setForm(initial()), [round]);
 	const update = useMutation(trpc.admin.roundConfig.updateRound.mutationOptions({
 		onSuccess: async () => { await onSaved(); toast.success(t("saved")); },
 		onError: (cause) => setError(cause.message === "ROUND_SLUG_EXISTS" ? t("errors.slugExists")
@@ -357,7 +368,7 @@ function DeliverableEditor({ round, deliverable, onSaved, onCancel }: {
 }) {
 	const t = useTranslations("Admin.rounds");
 	const tAdmin = useTranslations("Admin");
-	const initial = () => ({
+	const saved = {
 		name: deliverable?.name ?? { en: "Submission", vi: "Bài nộp" },
 		filenameLabel: deliverable?.filenameLabel ?? `${round.name.en} Submission`,
 		acceptedFileTypes: deliverable?.acceptedFileTypes ?? ["pdf", "pptx"],
@@ -365,10 +376,9 @@ function DeliverableEditor({ round, deliverable, onSaved, onCancel }: {
 		maxFileSizeMiB: deliverable?.maxFileSize ? String(deliverable.maxFileSize / 1024 / 1024) : "",
 		requiresTrack: deliverable?.requiresTrack ?? false,
 		isOpen: deliverable?.isOpen ?? true,
-	});
-	const [form, setForm] = useState(initial);
+	};
+	const [form, setForm] = useSavedForm(saved);
 	const [error, setError] = useState<string | null>(null);
-	useEffect(() => setForm(initial()), [deliverable]);
 	const save = useMutation(trpc.admin.roundConfig.saveDeliverable.mutationOptions({
 		onSuccess: async () => { await onSaved(); toast.success(t("saved")); },
 		onError: () => toast.error(t("saveError")),

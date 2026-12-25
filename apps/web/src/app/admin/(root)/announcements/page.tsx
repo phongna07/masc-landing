@@ -7,7 +7,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "@masc-landing/ui/components/input";
 import { Label } from "@masc-landing/ui/components/label";
 import { Textarea } from "@masc-landing/ui/components/textarea";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ImageIcon, MegaphoneIcon, PencilIcon, RotateCcwIcon, SendIcon, Trash2Icon, XIcon } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
@@ -16,13 +16,14 @@ import { toast } from "sonner";
 
 import mascLogo from "@/assets/masc-logo-new.png";
 import { SafeLinkifiedText } from "@/components/safe-linkified-text";
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 import { AdminError, AdminHeading, AdminLoading } from "../../admin-state";
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export default function AdminAnnouncementsPage() {
+  const queryClient = useQueryClient();
   const t = useTranslations("Admin");
   const locale = useLocale();
   const announcements = useQuery(trpc.announcements.list.queryOptions());
@@ -103,7 +104,7 @@ export default function AdminAnnouncementsPage() {
       </form>
     </CardContent></Card>
 
-    {announcements.isPending ? <AdminLoading /> : announcements.isError ? <AdminError title={t("errors.loadTitle")} description={t("errors.announcements")} retry={() => announcements.refetch()} retryLabel={t("actions.retry")} /> : (
+    {announcements.isPending ? <AdminLoading /> : announcements.isLoadingError ? <AdminError title={t("errors.loadTitle")} description={t("errors.announcements")} retry={() => announcements.refetch()} retryLabel={t("actions.retry")} /> : (
       <div className="announcement-feed admin-announcement-feed">
         {announcements.data.length === 0 ? <Card className="announcement-empty"><MegaphoneIcon aria-hidden="true" /><h2>{t("announcements.emptyTitle")}</h2><p>{t("announcements.emptyDescription")}</p></Card> : announcements.data.map((item) => (
           <AnnouncementCard key={item.id} item={item} locale={locale} organizer={t("announcements.organizer")} deleteLabel={t("announcements.delete")} deleting={deleteAnnouncement.isPending}
@@ -135,6 +136,7 @@ function AnnouncementCard({ item, locale, organizer, deleteLabel, deleting, conf
 }
 
 function EditAnnouncementDialog({ item }: { item: { id: string; content: string; imageUrl: string | null } }) {
+  const queryClient = useQueryClient();
   const t = useTranslations("Admin");
   const createUploadUrl = useMutation(trpc.announcements.createUploadUrl.mutationOptions());
   const updateAnnouncement = useMutation(trpc.announcements.update.mutationOptions());

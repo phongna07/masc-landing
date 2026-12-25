@@ -1043,7 +1043,6 @@
   grid-template-columns: 64px 1fr;
   gap: 30px;
   min-height: 275px;
-  opacity: 0.28;
 }
 
 .timeline-marker {

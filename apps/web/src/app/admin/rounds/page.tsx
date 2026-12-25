@@ -57,7 +57,7 @@ export default function RoundConfigPage() {
 				await changed(t("created"));
 				router.push(`/admin/rounds/${encodeURIComponent(id)}` as Route);
 			}} /></div>
-		{rounds.isPending ? <AdminLoading /> : rounds.isError
+		{rounds.isPending ? <AdminLoading /> : rounds.isLoadingError
 			? <AdminError title={tAdmin("errors.loadTitle")} description={t("loadError")} retry={() => rounds.refetch()} retryLabel={tAdmin("actions.retry")} />
 			: rounds.data.length === 0 ? <AdminEmpty title={t("emptyTitle")} description={t("emptyDescription")} />
 				: <Card className="admin-table-card"><CardContent className="admin-table-scroll"><table className="admin-table admin-round-builder-table">

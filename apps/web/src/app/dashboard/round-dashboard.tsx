@@ -29,7 +29,7 @@ export function RoundDashboard({ round, session, uploadLimits }: {
   const roundLabel = useRoundLabel();
   const membership = useQuery(trpc.registration.current.queryOptions({ round: round.id }));
   if (membership.isPending) return <DashboardSkeleton />;
-  if (membership.isError) return <StateCard title={t("errors.loadTitle")} description={t("errors.loadDescription")} retry={() => membership.refetch()} />;
+  if (membership.isLoadingError) return <StateCard title={t("errors.loadTitle")} description={t("errors.loadDescription")} retry={() => membership.refetch()} />;
   const back = <Link className="admin-back-link" href="/dashboard">← {t("hub.back")}</Link>;
   if (!membership.data.registered) {
     return <div className="team-dashboard">{back}

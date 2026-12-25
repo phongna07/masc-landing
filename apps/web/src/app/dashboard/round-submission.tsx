@@ -5,7 +5,7 @@ import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
 import { Input } from "@masc-landing/ui/components/input";
 import { Label } from "@masc-landing/ui/components/label";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2Icon, Clock3Icon, DownloadIcon, FileTextIcon, MessageSquareQuoteIcon, RefreshCwIcon, UploadIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -13,7 +13,7 @@ import { toast } from "sonner";
 
 import FileInput from "@/components/file-input";
 import { useRoundLabel } from "@/hooks/use-round-label";
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 
 export default function RoundSubmission({ round, deliverable, showDeliverableName, sectionNumber = "01" }: {
   round: RoundId;
@@ -21,6 +21,7 @@ export default function RoundSubmission({ round, deliverable, showDeliverableNam
   showDeliverableName: boolean;
   sectionNumber?: string;
 }) {
+  const queryClient = useQueryClient();
   const t = useTranslations("Dashboard"); const format = useFormatter(); const locale = useLocale();
   const roundName = useRoundLabel()(round);
   const roundLabel = showDeliverableName ? `${roundName} · ${localize(deliverable.name, locale)}` : roundName;
@@ -76,7 +77,7 @@ export default function RoundSubmission({ round, deliverable, showDeliverableNam
     preview.mutate(input);
   }, [previewKey, existing?.mimeType, showForm, deliverable.id, preview.mutate]);
   if (submission.isPending) return <StateCard loading />;
-  if (submission.isError) return <StateCard title={t("round.errors.loadTitle", { roundLabel })} description={t("round.errors.load")} retry={() => submission.refetch()} />;
+  if (submission.isLoadingError) return <StateCard title={t("round.errors.loadTitle", { roundLabel })} description={t("round.errors.load")} retry={() => submission.refetch()} />;
 
   const chooseFile = (selected: File | null) => {
     setFile(selected);

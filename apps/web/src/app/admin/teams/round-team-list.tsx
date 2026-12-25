@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@masc-landing/ui/components/dropdown-menu";
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRightIcon, BanIcon, ChevronDownIcon, ChevronRightIcon, FileSpreadsheetIcon, RotateCcwIcon } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -20,13 +20,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { useRoundLabel } from "@/hooks/use-round-label";
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 import { AdminPagination, AdminSearch, useListControls } from "../admin-list-controls";
 import { AdminEmpty, AdminError, AdminHeading, AdminLoading, AdminMetrics, formatDate } from "../admin-state";
 import { promotionTargets, useAdminRoundOptions } from "../use-round-options";
 import { exportTeamsToExcel } from "./team-excel-export";
 
 export default function RoundTeamList({ round, slug }: { round: RoundId; slug: string }) {
+  const queryClient = useQueryClient();
   const t = useTranslations("Admin"); const locale = useLocale();
   const roundLabel = useRoundLabel();
   const roundOptions = useAdminRoundOptions();
@@ -114,7 +115,7 @@ export default function RoundTeamList({ round, slug }: { round: RoundId; slug: s
   };
   return <><Link className="admin-back-link" href="/admin/teams">← {t("teams.backToRounds")}</Link>
     <AdminHeading eyebrow={t("eyebrow")} title={t("teams.roundTitle", { roundLabel: roundLabel(round) })} description={t("teams.roundDescription", { roundLabel: roundLabel(round) })} />
-    <AdminMetrics label={t("stats.label")} isPending={stats.isPending} isError={stats.isError} errorLabel={t("stats.error")}
+    <AdminMetrics label={t("stats.label")} isPending={stats.isPending} isError={stats.isLoadingError} errorLabel={t("stats.error")}
       retry={() => stats.refetch()} retryLabel={t("actions.retry")} locale={locale} metrics={[
         { label: t("stats.totalTeams"), value: stats.data?.totalTeams }, { label: t("stats.totalParticipants"), value: stats.data?.totalParticipants },
         { label: t("stats.pendingTeams"), value: stats.data?.pendingTeams }, { label: t("stats.approvedTeams"), value: stats.data?.approvedTeams },
@@ -169,7 +170,7 @@ export default function RoundTeamList({ round, slug }: { round: RoundId; slug: s
     </div>
     <div className="admin-list-toolbar"><AdminSearch label={t("teams.search")} value={text}
       onChange={(value) => { setText(value); clearSelection(); }} /></div>
-    {teams.isPending ? <AdminLoading /> : teams.isError ? <AdminError title={t("errors.loadTitle")} description={t("errors.teams")}
+    {teams.isPending ? <AdminLoading /> : teams.isLoadingError ? <AdminError title={t("errors.loadTitle")} description={t("errors.teams")}
       retry={() => teams.refetch()} retryLabel={t("actions.retry")} /> : visibleTeams.length === 0 ?
       <AdminEmpty title={t(search || statusFilter !== "all" ? "teams.noMatches" : "teams.emptyTitle")}
         description={t(search || statusFilter !== "all" ? "teams.noMatchesDescription" : "teams.emptyDescription")} /> :

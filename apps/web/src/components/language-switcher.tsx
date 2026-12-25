@@ -8,20 +8,23 @@ import {
 } from "@masc-landing/ui/components/dropdown-menu";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 import type { Locale } from "@/i18n/config";
 
 export default function LanguageSwitcher() {
   const activeLocale = useLocale() as Locale;
-  const pathname = usePathname();
+  // Read when the menu opens, so ticket codes, filters and other address details are kept.
+  const [returnTo, setReturnTo] = useState("/");
   const t = useTranslations("LanguageSwitcher");
   const localeHref = (locale: Locale) =>
-    `/api/locale?locale=${locale}&returnTo=${encodeURIComponent(pathname)}`;
+    `/api/locale?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`;
   const activeLabel = activeLocale === "en" ? t("english") : t("vietnamese");
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={(open) => {
+      if (open) setReturnTo(`${window.location.pathname}${window.location.search}${window.location.hash}`);
+    }}>
       <DropdownMenuTrigger
         className="language-trigger"
         aria-label={t("label")}

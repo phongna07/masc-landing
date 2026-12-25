@@ -11,17 +11,18 @@ import {
 import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
 import { ConfirmationDialog } from "@masc-landing/ui/components/confirmation-dialog";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronDownIcon, LogOutIcon, TriangleAlertIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { queryClient, trpc } from "@/utils/trpc";
+import { trpc } from "@/utils/trpc";
 import { Detail } from "./dashboard-parts";
 import type { PublicRound, RegisteredMembership } from "./types";
 
 export function TeamOverview({ membership, round }: { membership: RegisteredMembership; round: PublicRound }) {
+  const queryClient = useQueryClient();
   const t = useTranslations("Dashboard");
   const format = useFormatter();
   const locale = useLocale();

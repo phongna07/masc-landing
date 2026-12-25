@@ -52,7 +52,7 @@ export default function CountdownSettingsSection() {
 			<h3 id="home-countdown-settings-title">{t("overview.countdown.title")}</h3>
 			<p>{t("overview.countdown.description")}</p>
 		</div>
-		{settings.isPending ? <AdminLoading /> : settings.isError ?
+		{settings.isPending ? <AdminLoading /> : settings.isLoadingError ?
 			<AdminError title={t("errors.loadTitle")} description={t("overview.countdown.loadError")}
 				retry={() => settings.refetch()} retryLabel={t("actions.retry")} /> :
 			<CountdownSettingsForm settings={settings.data} onSaved={() => settings.refetch()} />}

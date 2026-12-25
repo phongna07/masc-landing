@@ -268,15 +268,21 @@ export default function RichTextEditor({ id, ariaLabel, ariaInvalid, ariaDescrib
 		emitChange();
 	};
 
+	const leaveOnTabRef = useRef(false);
 	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-		if (event.key === "Tab" && tabIndentsLists) {
-			event.preventDefault();
+		if (event.key === "Tab" && tabIndentsLists && !leaveOnTabRef.current) {
 			const editor = editorRef.current;
 			const selection = window.getSelection();
 			const listItem = editor && selection?.anchorNode ? closestListItem(selection.anchorNode, editor) : null;
-			if (listItem && (event.shiftKey ? outdentListItem(listItem) : indentListItem(listItem))) emitChange();
+			// Outside a list, or when the item cannot move further, Tab leaves the editor as usual.
+			if (listItem && (event.shiftKey ? outdentListItem(listItem) : indentListItem(listItem))) {
+				event.preventDefault();
+				emitChange();
+			}
 			return;
 		}
+		// Escape lets the next Tab leave the editor from inside a list.
+		leaveOnTabRef.current = event.key === "Escape" || (leaveOnTabRef.current && event.key === "Shift");
 		if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
 		const command = ({ b: "bold", i: "italic", u: "underline" } as const)[event.key.toLowerCase() as "b" | "i" | "u"];
 		if (!command) return;

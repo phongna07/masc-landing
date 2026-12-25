@@ -54,7 +54,7 @@ export default function AdminManagement() {
 			<p className="text-sm text-muted-foreground">{t("developerNotice")}</p>
 			<Button disabled={pending} onClick={() => setForm({ email: "", role: "professional" })}><PlusIcon aria-hidden="true" />{t("create")}</Button>
 		</div>
-		{admins.isPending ? <AdminLoading /> : admins.isError ? (
+		{admins.isPending ? <AdminLoading /> : admins.isLoadingError ? (
 			<AdminError title={t("loadErrorTitle")} description={t("loadError")} retry={() => admins.refetch()} retryLabel={adminT("actions.retry")} />
 		) : admins.data.length === 0 ? (
 			<AdminEmpty title={t("emptyTitle")} description={t("emptyDescription")} />

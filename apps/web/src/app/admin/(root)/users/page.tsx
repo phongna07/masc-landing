@@ -17,11 +17,11 @@ export default function AdminUsersPage() {
 
   return <>
     <AdminHeading eyebrow={t("eyebrow")} title={t("users.title")} description={t("users.description")} />
-    <AdminMetrics label={t("stats.label")} isPending={stats.isPending} isError={stats.isError}
+    <AdminMetrics label={t("stats.label")} isPending={stats.isPending} isError={stats.isLoadingError}
       errorLabel={t("stats.error")} retry={() => stats.refetch()} retryLabel={t("actions.retry")} locale={locale}
       metrics={[{ label: t("stats.totalUsers"), value: stats.data?.totalUsers }]} />
     <div className="admin-list-toolbar"><AdminSearch label={t("users.search")} value={text} onChange={setText} /></div>
-    {users.isPending ? <AdminLoading /> : users.isError ? (
+    {users.isPending ? <AdminLoading /> : users.isLoadingError ? (
       <AdminError title={t("errors.loadTitle")} description={t("errors.users")} retry={() => users.refetch()} retryLabel={t("actions.retry")} />
     ) : users.data.items.length === 0 ? (
       <AdminEmpty title={t(search ? "users.noMatches" : "users.emptyTitle")} description={t(search ? "users.noMatchesDescription" : "users.emptyDescription")} />

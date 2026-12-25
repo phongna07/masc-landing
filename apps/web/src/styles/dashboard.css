@@ -274,29 +274,13 @@
   white-space: nowrap;
 }
 
-.promotion-announcement-error {
-  margin: -22px 0 28px;
-  border-color: rgba(255, 154, 82, .35);
-  color: var(--ink);
-  background: rgba(125, 62, 28, .18);
-}
-
-.promotion-announcement-error>svg {
-  color: var(--ember);
-}
-
-.promotion-announcement-error [data-slot="button"] {
-  white-space: nowrap;
-}
-
 @media (max-width: 700px) {
   .promotion-announcement {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
   }
 
-  .promotion-announcement time,
-  .promotion-announcement-error [data-slot="button"] {
+  .promotion-announcement time {
     grid-column: 2;
     justify-self: start;
   }
@@ -1300,6 +1284,13 @@
 .teammate-list {
   display: grid;
   gap: 14px;
+}
+
+.registration-draft-notice {
+  margin: 0;
+  color: #f2d584;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .registration-email-notice {

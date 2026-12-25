@@ -10,6 +10,8 @@ export default getRequestConfig(async () => {
 
   return {
     locale,
+    // The competition runs in Vietnam. Without this, times follow the server, which runs in UTC.
+    timeZone: "Asia/Ho_Chi_Minh",
     messages: (await import(`../../messages/${locale}.json`)).default,
   };
 });

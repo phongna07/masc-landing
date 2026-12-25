@@ -2,9 +2,8 @@
 
 import { env } from "@masc-landing/env/web";
 import { Button } from "@masc-landing/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@masc-landing/ui/components/card";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownIcon, ArrowRightIcon, MegaphoneIcon, RefreshCwIcon, TicketIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowRightIcon, MegaphoneIcon, TicketIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
@@ -13,7 +12,7 @@ import LanguageSwitcher from "@/components/language-switcher";
 import UserMenu from "@/components/user-menu";
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { trpc } from "@/utils/trpc";
-import { DashboardSkeleton, StateCard } from "./dashboard-parts";
+import { StateCard } from "./dashboard-parts";
 import PromotionAnnouncements from "./promotion-announcements";
 import { RoundDashboard } from "./round-dashboard";
 import { RoundHub } from "./round-hub";
@@ -31,6 +30,7 @@ export default function Dashboard({ session, activeRound, initialRounds, initial
   }) {
   const t = useTranslations("Dashboard");
   const roundLabel = useRoundLabel();
+  // The server provides the first data, so a failed refresh keeps showing it instead of an error.
   const rounds = useQuery({ ...trpc.registration.rounds.queryOptions(), initialData: initialRounds });
   const memberships = useQuery({ ...trpc.registration.memberships.queryOptions(), initialData: initialMemberships });
   const submissionStatuses = useQuery({
@@ -38,7 +38,7 @@ export default function Dashboard({ session, activeRound, initialRounds, initial
     initialData: initialSubmissionStatuses,
   });
   const uploadLimits = useQuery({ ...trpc.uploadLimits.queryOptions(), initialData: initialUploadLimits });
-  const round = activeRound ? rounds.data?.find((candidate) => candidate.id === activeRound) ?? null : null;
+  const round = activeRound ? rounds.data.find((candidate) => candidate.id === activeRound) ?? null : null;
 
   return (
     <div className="dashboard-page">
@@ -91,22 +91,8 @@ export default function Dashboard({ session, activeRound, initialRounds, initial
 
         {!activeRound && <PromotionAnnouncements initialAnnouncements={initialUserAnnouncements} />}
 
-        {rounds.isPending || memberships.isPending || uploadLimits.isPending ? (
-          <DashboardSkeleton />
-        ) : rounds.isError || memberships.isError || uploadLimits.isError ? (
-          <Card className="dashboard-state-card">
-            <CardHeader>
-              <CardTitle>{t("errors.loadTitle")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p>{t("errors.loadDescription")}</p>
-              <Button onClick={() => { rounds.refetch(); memberships.refetch(); uploadLimits.refetch(); }}>
-                <RefreshCwIcon aria-hidden="true" /> {t("actions.retry")}
-              </Button>
-            </CardContent>
-          </Card>
-        ) : !activeRound ? <RoundHub rounds={rounds.data} memberships={memberships.data}
-          submissionStatuses={submissionStatuses.data ?? initialSubmissionStatuses} />
+        {!activeRound ? <RoundHub rounds={rounds.data} memberships={memberships.data}
+          submissionStatuses={submissionStatuses.data} />
           : round ? <RoundDashboard round={round} session={session} uploadLimits={uploadLimits.data} />
             : <StateCard title={t("hub.notEligible")} description={t("errors.loadDescription")} retry={() => rounds.refetch()} />}
       </main>

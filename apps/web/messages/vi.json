@@ -264,12 +264,7 @@
       "label": "Thông báo vào vòng tiếp theo",
       "successLabel": "Kết quả đi tiếp",
       "title": "Chúc mừng đội đã vào {roundLabel}!",
-      "description": "Đội {team} đã được chọn vào {roundLabel}.",
-      "errors": {
-        "title": "Không tải được thông báo kết quả đi tiếp",
-        "description": "Vui lòng kiểm tra kết nối và thử lại.",
-        "retry": "Thử lại"
-      }
+      "description": "Đội {team} đã được chọn vào {roundLabel}."
     },
     "hub": {
       "roundTitle": "{roundLabel}",
@@ -304,6 +299,8 @@
     "registration": {
       "section": "Đăng ký",
       "title": "Tạo đội thi",
+      "draftRestored": "Thông tin bạn nhập trước đó trong tab này đã được khôi phục.",
+      "draftRestoredFiles": "Thông tin bạn nhập trước đó trong tab này đã được khôi phục. Vui lòng chọn lại các tệp đính kèm.",
       "teamSection": "Đội thi",
       "teamDetails": "Thông tin đội thi",
       "captainSection": "Đội trưởng",
@@ -1709,7 +1706,8 @@
     "signIn": "Đăng nhập",
     "account": "Tài khoản của tôi",
     "profile": "Cổng thông tin",
-    "signOut": "Đăng xuất"
+    "signOut": "Đăng xuất",
+    "signOutError": "Chưa đăng xuất được. Vui lòng thử lại."
   },
   "Tickets": {
     "buy": "Mua vé",
