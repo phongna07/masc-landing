@@ -1,3 +1,4 @@
+import PageMessages from "@/i18n/page-messages";
 import { adminPage } from "@/lib/page-metadata";
 
 import { requireAdminArea } from "../../admin-auth";
@@ -11,5 +12,5 @@ export default async function UsersAdminLayout({
 }>) {
   await requireAdminArea("users");
 
-  return children;
+  return <PageMessages namespaces={["Admin.users"]}>{children}</PageMessages>;
 }

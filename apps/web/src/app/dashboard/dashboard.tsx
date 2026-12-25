@@ -32,13 +32,16 @@ export default function Dashboard({ session, activeRound, initialRounds, initial
   const t = useTranslations("Dashboard");
   const roundLabel = useRoundLabel();
   // The server provides the first data, so a failed refresh keeps showing it instead of an error.
-  const rounds = useQuery({ ...trpc.registration.rounds.queryOptions(), initialData: initialRounds });
-  const memberships = useQuery({ ...trpc.registration.memberships.queryOptions(), initialData: initialMemberships });
+  // That data is fresh when the page opens, so nothing is requested again for the first half minute.
+  const staleTime = 30_000;
+  const rounds = useQuery({ ...trpc.registration.rounds.queryOptions(), initialData: initialRounds, staleTime });
+  const memberships = useQuery({ ...trpc.registration.memberships.queryOptions(), initialData: initialMemberships, staleTime });
   const submissionStatuses = useQuery({
     ...trpc.roundSubmission.statuses.queryOptions(),
     initialData: initialSubmissionStatuses,
+    staleTime,
   });
-  const uploadLimits = useQuery({ ...trpc.uploadLimits.queryOptions(), initialData: initialUploadLimits });
+  const uploadLimits = useQuery({ ...trpc.uploadLimits.queryOptions(), initialData: initialUploadLimits, staleTime });
   const round = activeRound ? rounds.data.find((candidate) => candidate.id === activeRound) ?? null : null;
 
   return (

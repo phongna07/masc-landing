@@ -1,3 +1,4 @@
+import PageMessages from "@/i18n/page-messages";
 import { adminPage } from "@/lib/page-metadata";
 
 import { requireAdminArea } from "@/app/admin/admin-auth";
@@ -11,5 +12,5 @@ export default async function SubmissionsAdminLayout({
 }>) {
   await requireAdminArea("rounds");
 
-  return children;
+  return <PageMessages namespaces={["Admin.feedback", "Admin.round", "Admin.rounds", "Admin.submissions"]}>{children}</PageMessages>;
 }

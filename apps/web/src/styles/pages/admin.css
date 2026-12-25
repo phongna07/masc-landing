@@ -1,0 +1,7 @@
+/* Admin pages reuse the dashboard styles, so those come first. */
+@import "./dashboard.css";
+@import "../admin.css";
+@import "../screening.css";
+@import "../admin-lists.css";
+@import "../mail.css";
+@import "../announcement-editor.css";

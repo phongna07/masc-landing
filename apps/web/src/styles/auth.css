@@ -1,24 +1,3 @@
-a {
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-img {
-  display: block;
-  width: 100%;
-}
-
-::selection {
-  color: #08080b;
-  background: #f3df8d;
-}
-
-.landing-page {
-  color: var(--ink);
-  background: var(--night);
-}
-
 .auth-page {
   position: relative;
   display: grid;
@@ -39,7 +18,6 @@ img {
   object-position: center;
   filter: brightness(0.50) contrast(1.08) saturate(0.88);
 }
-
 
 .auth-header,
 .auth-layout {
@@ -363,4 +341,122 @@ img {
   color: rgba(255, 255, 255, 0.7);
   font-size: 12px;
   line-height: 1.65;
+}
+
+.auth-callback-page {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.auth-callback-card {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  width: min(100%, 440px);
+  padding: 48px 28px;
+  border: 1px solid var(--border);
+  background: rgba(17, 16, 20, .88);
+  text-align: center;
+}
+
+.auth-callback-card p {
+  margin: 0;
+}
+
+.auth-callback-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.auth-callback-status svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ring);
+}
+
+@media (max-width: 900px) {
+
+  .auth-layout {
+    width: min(100% - 40px, 620px);
+  }
+
+  .auth-layout {
+    padding-top: 122px;
+  }
+
+  .auth-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-assurance {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 0;
+  }
+
+  .auth-background img {
+    object-position: 38% center;
+  }
+}
+
+@media (max-width: 680px) {
+
+  .competition-rulebook {
+    width: min(100% - 36px, 760px);
+    padding-block: 38px 54px;
+    font-size: 13px;
+  }
+
+  .competition-rulebook-cover {
+    margin-bottom: 42px;
+  }
+
+  .competition-rulebook h2 {
+    font-size: 17px;
+  }
+
+  .auth-layout {
+    width: min(100% - 32px, 520px);
+  }
+
+  .auth-layout {
+    padding-block: 104px 48px;
+  }
+
+  .auth-panel {
+    width: 100%;
+  }
+
+  .auth-panel-primary,
+  .auth-assurance {
+    padding: 34px 24px;
+  }
+
+  #auth-title {
+    margin-top: 20px;
+    font-size: clamp(32px, 3vw, 54px);
+  }
+
+  .auth-panel-heading p {
+    margin-top: 22px;
+  }
+
+  .auth-social {
+    margin-top: 34px;
+  }
+
+  .auth-assurance-heading {
+    padding-bottom: 24px;
+  }
+
+  .auth-assurance h2 {
+    font-size: 30px;
+  }
+
+  .auth-assurance-item {
+    padding-block: 20px;
+  }
 }

@@ -20,6 +20,7 @@ export default function PromotionAnnouncements({ initialAnnouncements }: {
   const announcements = useQuery({
     ...trpc.userAnnouncements.listMine.queryOptions(),
     initialData: initialAnnouncements,
+    staleTime: 30_000,
   });
 
   if (announcements.data.length === 0) return null;

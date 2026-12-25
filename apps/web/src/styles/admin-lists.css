@@ -368,22 +368,6 @@
   display: none;
 }
 
-.admin-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 30px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-
-.admin-back-link svg {
-  width: 15px;
-}
-
 .admin-detail-heading {
   display: flex;
   align-items: flex-end;

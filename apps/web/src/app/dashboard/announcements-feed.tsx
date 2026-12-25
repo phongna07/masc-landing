@@ -8,6 +8,7 @@ import Image from "next/image";
 import { useFormatter, useTranslations } from "next-intl";
 
 import mascLogo from "@/assets/masc-logo-new.png";
+import AnnouncementImage from "@/components/announcement-image";
 import { SafeLinkifiedText } from "@/components/safe-linkified-text";
 import { trpc } from "@/utils/trpc";
 
@@ -34,6 +35,6 @@ export default function AnnouncementsFeed() {
 			<CardTitle>{t("announcements.organizer")}</CardTitle>
 			<time dateTime={new Date(announcement.createdAt).toISOString()}>{format.dateTime(new Date(announcement.createdAt), { dateStyle: "medium", timeStyle: "short" })}</time>
 		</div></CardHeader>
-		<CardContent><p className="announcement-content"><SafeLinkifiedText text={announcement.content} /></p>{announcement.imageUrl && <img className="announcement-image" src={announcement.imageUrl} alt="" />}</CardContent>
+		<CardContent><p className="announcement-content"><SafeLinkifiedText text={announcement.content} /></p>{announcement.imageUrl && <AnnouncementImage src={announcement.imageUrl} />}</CardContent>
 	</Card>)}</div>;
 }

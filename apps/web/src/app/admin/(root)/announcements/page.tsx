@@ -15,6 +15,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import mascLogo from "@/assets/masc-logo-new.png";
+import AnnouncementImage from "@/components/announcement-image";
 import { SafeLinkifiedText } from "@/components/safe-linkified-text";
 import { trpc } from "@/utils/trpc";
 import { AdminError, AdminHeading, AdminLoading } from "../../admin-state";
@@ -131,7 +132,7 @@ function AnnouncementCard({ item, locale, organizer, deleteLabel, deleting, conf
         onConfirm={onDelete}
       />
     </div></CardHeader>
-    <CardContent><p className="announcement-content"><SafeLinkifiedText text={item.content} /></p>{item.imageUrl && <img className="announcement-image" src={item.imageUrl} alt="" />}</CardContent>
+    <CardContent><p className="announcement-content"><SafeLinkifiedText text={item.content} /></p>{item.imageUrl && <AnnouncementImage src={item.imageUrl} />}</CardContent>
   </Card>;
 }
 

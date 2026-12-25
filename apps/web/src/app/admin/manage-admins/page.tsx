@@ -1,3 +1,4 @@
+import PageMessages from "@/i18n/page-messages";
 import { adminPage } from "@/lib/page-metadata";
 
 import { requireAdminArea } from "../admin-auth";
@@ -7,5 +8,7 @@ export const generateMetadata = () => adminPage("manageAdmins");
 
 export default async function ManageAdminsPage() {
 	await requireAdminArea("manageAdmins");
-	return <AdminManagement />;
+	return <PageMessages namespaces={["Admin.manageAdmins"]}>
+		<AdminManagement />
+	</PageMessages>;
 }

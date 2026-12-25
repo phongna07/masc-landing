@@ -1,15 +1,3 @@
-/* Dashboard */
-.dashboard-page {
-  min-height: 100svh;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.6;
-  background:
-    radial-gradient(circle at 78% 5%, rgba(123, 102, 255, 0.13), transparent 30rem),
-    radial-gradient(circle at 10% 60%, rgba(210, 166, 108, 0.07), transparent 32rem),
-    var(--night);
-}
-
 .dashboard-navbar {
   position: sticky;
   z-index: 50;
@@ -65,36 +53,6 @@
 .dashboard-ticket-secondary:focus-visible {
   outline: 2px solid #f2d584;
   outline-offset: 4px;
-}
-
-.user-menu-avatar {
-  display: inline-block;
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-  border-radius: 999px;
-  object-fit: cover;
-}
-
-@media (max-width: 480px) {
-  /* The name stays readable to screen readers. */
-  .user-menu-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
-.user-menu-avatar-fallback {
-  display: inline-grid;
-  place-items: center;
-  color: var(--night);
-  background: #f5d078;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
 }
 
 .dashboard-main {
@@ -206,17 +164,12 @@
   background: rgba(210, 166, 108, .16);
 }
 
-.dashboard-eyebrow,
 .dashboard-card-index {
   color: #d2a66c;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-}
-
-.dashboard-eyebrow {
-  margin-bottom: 20px;
 }
 
 .dashboard-heading h1 {
@@ -455,7 +408,6 @@
   height: 44px;
   border: 1px solid rgba(255, 255, 255, .17);
   border-radius: 0;
-  outline: none;
   background: #17161b;
   padding: 0 38px 0 14px;
   color: var(--ink);
@@ -1483,7 +1435,6 @@
   min-height: 250px;
   padding: 82px clamp(22px, 4vw, 42px) 30px;
   border: 0;
-  outline: none;
   color: inherit;
   background: transparent;
   text-align: left;
@@ -2162,36 +2113,67 @@
   font-size: 14px;
 }
 
-.status-page {
-  display: grid;
-  min-height: 100svh;
-  align-content: center;
-  justify-items: center;
-  gap: 18px;
-  padding: 40px 24px;
-  text-align: center;
+@media (max-width: 720px) {
+  .preference-heading-row {
+    display: grid;
+  }
+
+  .preference-select-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .problem-statement-error {
+    display: grid;
+  }
+
+  .problem-statement-error [data-slot="button"] {
+    width: 100%;
+  }
+
+  .preference-form>[data-slot="button"] {
+    width: 100%;
+  }
 }
 
-.status-page h1 {
-  margin: 0;
-  font-family: var(--font-castela), Georgia, serif;
-  font-size: clamp(34px, 5vw, 56px);
-  font-weight: 400;
-}
-
-.status-page p {
-  max-width: 52ch;
-  margin: 0;
+.admin-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 30px;
   color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
 
-.status-page small {
-  color: var(--muted);
+.admin-back-link svg {
+  width: 15px;
 }
 
-.status-page-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 520px) {
+
+  .admin-back-link {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .team-details-panel,
+  .team-accordion-action svg,
+  .team-hero-card {
+    transition-duration: 0.01ms !important;
+  }
 }

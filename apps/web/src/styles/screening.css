@@ -204,7 +204,6 @@
   height: 38px;
   border: 1px solid rgba(255, 255, 255, .17);
   border-radius: 0;
-  outline: 0;
   background: #17161b;
   padding: 0 34px 0 10px;
   color: var(--ink);
@@ -453,11 +452,7 @@
 }
 
 @media (max-width: 720px) {
-  .preference-heading-row {
-    display: grid;
-  }
 
-  .preference-select-group,
   .admin-preference-setting-main,
   .admin-problem-statement-controls,
   .admin-preference-add>div {
@@ -465,24 +460,18 @@
   }
 
   .admin-problem-statement-heading,
-	.admin-track-description-control,
-  .problem-statement-error {
+	.admin-track-description-control {
     display: grid;
   }
 
   .admin-problem-statement-controls [data-slot="button"],
-	.admin-track-description-control [data-slot="button"],
-  .problem-statement-error [data-slot="button"] {
+	.admin-track-description-control [data-slot="button"] {
     width: 100%;
   }
 
   .screening-track-legend,
   .screening-track-legend-skeleton {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .preference-form>[data-slot="button"] {
-    width: 100%;
   }
 
   .screening-cv-dialog {

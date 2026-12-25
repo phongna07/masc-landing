@@ -1,13 +1,13 @@
+import { Toaster } from "@masc-landing/ui/components/sonner";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import NextTopLoader from "nextjs-toploader";
 import PrivateAnalytics from "@/components/private-analytics";
 
 import "../index.css";
-import logo from "../assets/logo.png";
-import Providers from "@/components/providers";
-import PageMessages from "@/i18n/page-messages";
+import PageMessages, { commonNamespaces } from "@/i18n/page-messages";
 import { siteUrl } from "@/lib/site";
 
 const castela = localFont({
@@ -29,9 +29,6 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteUrl),
     title: { default: title, template: "%s | MASC 2026" },
     description,
-    icons: {
-      icon: logo.src,
-    },
     openGraph: {
       type: "website",
       url: "/",
@@ -42,8 +39,8 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [
         {
           url: "/preview.png",
-          width: 1077,
-          height: 722,
+          width: 1200,
+          height: 630,
           alt: title,
           type: "image/png",
         },
@@ -74,9 +71,12 @@ export default async function RootLayout({
       <body className={castela.variable}>
         <a className="skip-link" href="#main-content">{t("skipToContent")}</a>
         <NextTopLoader color="linear-gradient(90deg, var(--violet), #f5d078, var(--ember))" height={2} showSpinner={false}></NextTopLoader>
-        <PageMessages namespaces={[]}>
-          <Providers>{children}</Providers>
-        </PageMessages>
+        <NextIntlClientProvider messages={{}}>
+          <PageMessages namespaces={commonNamespaces}>
+            {children}
+            <Toaster richColors position="bottom-right" />
+          </PageMessages>
+        </NextIntlClientProvider>
         <PrivateAnalytics />
       </body>
     </html>

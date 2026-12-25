@@ -137,17 +137,6 @@
   min-width: 132px;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 @media (max-width: 850px) {
   .admin-navbar {
     height: 68px;
@@ -242,10 +231,6 @@
   .admin-detail-heading {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .admin-back-link {
-    display: none;
   }
 
   .admin-mobile-back {

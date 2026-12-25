@@ -1,9 +1,6 @@
-"use client";
-
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
 
 import image1 from "@/assets/image-1.png";
 import image2 from "@/assets/image-2.png";
@@ -14,23 +11,18 @@ import mentor1 from "@/assets/mentor-1.png";
 import mentor2 from "@/assets/mentor-2.png";
 import mentor3 from "@/assets/mentor-3.png";
 import mentor4 from "@/assets/mentor-4.png";
-import { HeroBrandLogo } from "@/components/hero-brand-logo";
+import { BrandLogo } from "@/components/hero-brand-logo";
 import SessionAwareLink from "@/components/session-aware-link";
 import SiteHeader from "@/components/site-header";
+import PageMessages from "@/i18n/page-messages";
 import { type RoundPhase, roundPhase, seasonRounds, seasonStatus } from "@/lib/season";
 import { facebookPageUrl } from "@/lib/site";
+import DeadlineCountdown, { type CountdownConfig } from "./deadline-countdown";
+import HomeEffects from "./home-effects";
 import { env } from "@masc-landing/env/web";
-import type { HomeCountdownInput } from "@masc-landing/api/home-countdown-settings";
 
-type CountdownConfig = {
-  openAt: string;
-  closeAt: string;
-  copy: HomeCountdownInput["en"];
-};
-
-export default function HomePageClient({ countdown, now }: { countdown: CountdownConfig; now: number }) {
+export default function HomePage({ countdown, now }: { countdown: CountdownConfig; now: number }) {
   const t = useTranslations("Home");
-  const pageRef = useRef<HTMLDivElement>(null);
   const { applicationsClosed, ended } = seasonStatus(now);
   const showTickets = env.NEXT_PUBLIC_IS_SELLING_TICKETS_OPENED && !ended;
   const rounds = seasonRounds.map((round) => ({
@@ -82,32 +74,14 @@ export default function HomePageClient({ countdown, now }: { countdown: Countdow
       },
     ];
 
-  useEffect(() => {
-    const header = document.querySelector<HTMLElement>(".site-header");
-    const updateHeader = () => header?.classList.toggle("is-scrolled", window.scrollY > 80);
-    updateHeader();
-    window.addEventListener("scroll", updateHeader, { passive: true });
-    return () => window.removeEventListener("scroll", updateHeader);
-  }, []);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let stop: (() => void) | undefined;
-    let active = true;
-    // The page is complete without its effects, so it does not wait for them, or depend on them loading.
-    import("./home-animations").then(({ startHomeAnimations }) => {
-      if (active && pageRef.current) stop = startHomeAnimations(pageRef.current);
-    }).catch(() => undefined);
-    return () => { active = false; stop?.(); };
-  }, []);
-
   return (
-    <div ref={pageRef} className="landing-page" id="top">
+    <div className="landing-page" id="top">
       <div className="scroll-progress" aria-hidden="true">
         <span />
       </div>
 
-      <SiteHeader landingPage showTickets={showTickets} />
+      <HomeEffects />
+      <PageMessages namespaces={["Home.header"]}><SiteHeader landingPage showTickets={showTickets} /></PageMessages>
 
       <main id="main-content">
         <section className="hero" aria-labelledby="hero-title">
@@ -152,7 +126,7 @@ export default function HomePageClient({ countdown, now }: { countdown: Countdow
                 <div className="hero-brand-orbit hero-brand-orbit-outer"><span /></div>
                 <div className="hero-brand-orbit hero-brand-orbit-inner"><span /></div>
                 <div className="hero-brand-image">
-                  <HeroBrandLogo />
+                  <BrandLogo />
                 </div>
                 <span className="brand-spark brand-spark-one">✦</span>
                 <span className="brand-spark brand-spark-two">✦</span>
@@ -161,7 +135,9 @@ export default function HomePageClient({ countdown, now }: { countdown: Countdow
             </div>
           </div>
 
-          {env.NEXT_PUBLIC_IS_REGISTRATION_OPENED && <DeadlineCountdown config={countdown} initialNow={now} />}
+          {env.NEXT_PUBLIC_IS_REGISTRATION_OPENED && <PageMessages namespaces={["Home.countdown"]}>
+            <DeadlineCountdown config={countdown} initialNow={now} />
+          </PageMessages>}
           <div className="hero-meta" role="group" aria-label={t("hero.participantDetails")}>
             <span>{t("hero.country")}</span>
             <span>{t("hero.age")}</span>
@@ -464,56 +440,6 @@ export default function HomePageClient({ countdown, now }: { countdown: Countdow
         </div>
       </footer>
     </div>
-  );
-}
-
-/** Starts from the server's time, so the first page already shows the right state. */
-function DeadlineCountdown({ config, initialNow }: { config: CountdownConfig; initialNow: number }) {
-  const t = useTranslations("Home.countdown");
-  const [now, setNow] = useState(initialNow);
-
-  useEffect(() => {
-    const update = () => setNow(Date.now());
-    update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const openAt = new Date(config.openAt).getTime();
-  const closeAt = new Date(config.closeAt).getTime();
-  const isBeforeOpen = now < openAt;
-  const isClosed = now >= closeAt;
-  const activeTarget = isBeforeOpen ? openAt : closeAt;
-  const remaining = Math.max(0, activeTarget - now);
-  const days = Math.floor(remaining / 86_400_000);
-  const hours = Math.floor((remaining / 3_600_000) % 24);
-  const minutes = Math.floor((remaining / 60_000) % 60);
-  const seconds = Math.floor((remaining / 1000) % 60);
-
-  return (
-    <div className="deadline-panel">
-      {/* Announced when the deadline changes state, not every second. */}
-      <p aria-live="polite">{isClosed ? config.copy.applications : isBeforeOpen ? config.copy.opensIn : config.copy.closesIn}</p>
-      {isClosed ? (
-        <strong className="deadline-status">{config.copy.closed}</strong>
-      ) : (
-        <div className="countdown" role="timer" aria-live="off" aria-label={t("aria", { days, hours, minutes, seconds })}>
-          <TimeUnit value={days} label={t("days")} />
-          <TimeUnit value={hours} label={t("hours")} />
-          <TimeUnit value={minutes} label={t("minutes")} />
-          <TimeUnit value={seconds} label={t("seconds")} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function TimeUnit({ value, label }: { value: number; label: string }) {
-  return (
-    <span>
-      <strong>{String(value).padStart(2, "0")}</strong>
-      <small>{label}</small>
-    </span>
   );
 }
 
