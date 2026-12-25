@@ -1,11 +1,11 @@
 .announcement-composer {
   margin-bottom: 24px;
-  border-color: rgba(210, 166, 108, .25);
-  background: rgba(17, 16, 20, .82);
+  border-color: var(--gold-line);
+  background: var(--panel);
 }
 
 .announcement-composer [data-slot="card-title"] {
-  font-family: var(--font-castela), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 26px;
   font-weight: 400;
 }
@@ -137,7 +137,7 @@
   min-width: 132px;
 }
 
-@media (max-width: 850px) {
+@media (max-width: 900px) {
   .admin-navbar {
     height: 68px;
   }
@@ -182,7 +182,7 @@
     place-items: center;
     color: var(--ink);
     border: 1px solid var(--line);
-    background: rgba(255, 255, 255, .04);
+    background: var(--tint-2);
   }
 
   .admin-menu-button svg {
@@ -223,7 +223,7 @@
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 480px) {
   .admin-navbar .language-trigger {
     display: none;
   }

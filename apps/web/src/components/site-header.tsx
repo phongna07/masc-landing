@@ -13,9 +13,9 @@ import { useTranslations } from "next-intl";
 
 import { useSignedIn } from "@/lib/session-status";
 import { facebookPageUrl } from "@/lib/site";
-import { BrandLogo } from "@/components/hero-brand-logo";
 import LanguageSwitcher from "@/components/language-switcher";
 import SessionAwareLink from "@/components/session-aware-link";
+import SiteBrand from "@/components/site-brand";
 
 const UserMenu = dynamic(() => import("@/components/user-menu"));
 
@@ -32,14 +32,7 @@ export default function SiteHeader({ landingPage = false, showTickets }: SiteHea
 
   return (
     <header className="site-header">
-      <a className="brand" href={homeHref} aria-label={t("backToTop")}>
-        <BrandLogo className="brand-logo" />
-        <span className="brand-copy">
-          Marketing All-Star Challenge 2026
-          <br />
-          <small>HYPERNOVA</small>
-        </span>
-      </a>
+      <SiteBrand href={homeHref} label={t("backToTop")} />
       <nav aria-label={t("navigationLabel")}>
         <a href={sectionHref("#about")}>{t("lookingBack")}</a>
         <a href={sectionHref("#journey")}>{t("competitionTimeline")}</a>

@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  // The Vietnamese landing page is the default. Visitors who chose English go to theirs.
+  redirects: async () => [{ source: "/", has: [{ type: "cookie", key: "locale", value: "en" }], destination: "/en", permanent: false }],
   serverExternalPackages: ["sharp"],
   outputFileTracingRoot: path.resolve(__dirname, "../.."),
   outputFileTracingIncludes: {

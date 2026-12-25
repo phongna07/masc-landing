@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 15
     env:
       # Placeholders that only satisfy environment validation. Nothing here is a real credential,
-      # and the build does not connect to any of these services.
+      # and the build works without these services. The landing page is then built without its countdown.
       DATABASE_URL: postgresql://ci:ci@ci.invalid/ci
       BETTER_AUTH_SECRET: ci-placeholder-ci-placeholder-ci-placeholder
       BETTER_AUTH_URL: http://localhost:3000

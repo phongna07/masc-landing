@@ -32,7 +32,7 @@
 .hero-shade {
   z-index: -2;
   background:
-    linear-gradient(180deg, rgba(5, 3, 23, 0.42), transparent 22%, transparent 70%, #07070a 100%),
+    linear-gradient(180deg, rgba(5, 3, 23, 0.42), transparent 22%, transparent 70%, var(--night) 100%),
     linear-gradient(90deg, rgba(8, 4, 28, 0.62), transparent 52%, rgba(6, 8, 35, 0.22));
 }
 
