@@ -380,13 +380,13 @@ function PreferenceSettingRow({ round, setting, disabled, onChanged, onSave, onS
 				<Button type="button" size="icon-sm" variant="outline" aria-label={t("overview.preferences.moveDown")}
 					disabled={rowDisabled || last} onClick={onMoveDown}><ArrowDownIcon /></Button>
 			</div>
-			<Input value={name} maxLength={160} disabled={rowDisabled} onChange={(event) => setName(event.target.value)} />
+			<Input aria-label={t("overview.preferences.name")} value={name} maxLength={160} disabled={rowDisabled} onChange={(event) => setName(event.target.value)} />
 			<Button type="submit" variant="outline" disabled={rowDisabled || !name.trim() || name.trim() === setting.name}>{t("overview.preferences.save")}</Button>
 			<Button type="button" variant={setting.isActive ? "destructive" : "outline"} disabled={rowDisabled} onClick={onToggle}>
 				{t(setting.isActive ? "overview.preferences.deactivate" : "overview.preferences.activate")}</Button>
 		</form>
 		<div className="admin-track-description-control">
-			<div><Label>{t("overview.preferences.trackDescription.label")}</Label>
+			<div><strong>{t("overview.preferences.trackDescription.label")}</strong>
 				{setting.description
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by the API before it is stored.
 					? <div className="admin-track-description-preview" dangerouslySetInnerHTML={{ __html: setting.description }} />

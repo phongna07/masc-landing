@@ -58,14 +58,14 @@ img {
 
 .auth-header-status,
 .auth-panel-index {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .auth-header-status {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .auth-layout {
@@ -107,9 +107,9 @@ img {
 .auth-eyebrow {
   display: block;
   color: #d7b671;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   line-height: 1.3;
   text-transform: uppercase;
 }
@@ -168,9 +168,9 @@ img {
 .auth-signin-note {
   margin: 0;
   color: rgba(255, 255, 255, 0.4);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.1em;
   text-align: center;
   text-transform: uppercase;
 }
@@ -252,7 +252,7 @@ img {
   min-height: 1.5em;
   margin: 0;
   color: #d7b671;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -415,9 +415,9 @@ img {
 .auth-assurance-item>span {
   padding-top: 3px;
   color: #d7b671;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
 }
 
 .auth-assurance-item h3 {
@@ -440,6 +440,6 @@ img {
   margin: auto 0 0;
   padding-top: 24px;
   color: rgba(255, 255, 255, 0.38);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.65;
 }

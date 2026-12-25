@@ -265,9 +265,9 @@
 .eyebrow,
 .section-index {
   margin: 0 0 22px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -409,9 +409,9 @@
   border-radius: 99px;
   color: #09090c;
   background: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   transition:
     transform 220ms ease,
@@ -430,11 +430,13 @@
   right: 32px;
   bottom: 28px;
   display: flex;
-  gap: 22px;
-  color: rgba(255, 255, 255, 0.52);
-  font-size: 9px;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 7px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -453,10 +455,10 @@
 
 .deadline-panel>p {
   margin: 0 0 8px;
-  color: rgba(255, 255, 255, 0.52);
-  font-size: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.19em;
+  letter-spacing: 0.1em;
   text-align: center;
   text-transform: uppercase;
 }
@@ -482,10 +484,10 @@
 }
 
 .countdown small {
-  color: rgba(255, 255, 255, 0.38);
-  font-size: 6px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
@@ -506,10 +508,10 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: rgba(255, 255, 255, 0.48);
-  font-size: 9px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.17em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -589,7 +591,7 @@
 
 .about-copy p {
   margin: 24px 0 0;
-  color: #85828b;
+  color: #96929c;
   font-size: 14px;
   line-height: 1.75;
 }
@@ -636,19 +638,20 @@
   left: 0;
   display: flex;
   justify-content: space-between;
+  gap: 16px;
   margin: 0;
   padding: 26px 5%;
   color: rgba(255, 255, 255, 0.7);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .portal-caption {
   max-width: 590px;
   margin: 36px 2.5% 0 auto;
-  color: #77747c;
+  color: #96929c;
   font-family: var(--font-castela), Georgia, serif;
   font-size: clamp(24px, 2.4vw, 37px);
   line-height: 1.14;
@@ -684,8 +687,8 @@
 .prize-overline {
   max-width: 210px;
   margin: 24px 0 0;
-  color: #77747c;
-  font-size: 11px;
+  color: #96929c;
+  font-size: 12px;
   line-height: 1.6;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -742,9 +745,9 @@
 
 .prize-pool-copy span {
   color: #f2d584;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -772,9 +775,9 @@
   margin-bottom: 14px;
   color: #8d8992;
   font-family: Inter, sans-serif;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -835,9 +838,9 @@
 .criteria-card>span {
   margin: 0;
   color: #8d8992;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -853,7 +856,7 @@
 .prize-card-copy>p:not(.card-kicker),
 .criteria-card p {
   margin: 0;
-  color: #85828b;
+  color: #96929c;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -879,9 +882,9 @@
 .prize-amount span {
   color: #d2a66c;
   font-family: Inter, sans-serif;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.1em;
 }
 
 .why {
@@ -951,13 +954,12 @@
 }
 
 .feature-number {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.7);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
+  font-size: 12px;
 }
 
-.feature h3,
-.timeline-copy h3 {
+.feature h3 {
   margin: 0 0 16px;
   font-family: var(--font-castela), Georgia, serif;
   font-size: clamp(30px, 3vw, 46px);
@@ -997,7 +999,7 @@
 
 .journey-intro>p:last-child {
   margin: 0 0 5px;
-  color: #77747c;
+  color: #96929c;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -1065,24 +1067,18 @@
 
 .timeline-date {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
 }
 
 .timeline-copy {
   padding: 5px 0 70px;
 }
 
-.timeline-title-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 16px;
-}
-
 .timeline-title {
+  margin: 0 0 16px;
   font-family: var(--font-castela), Georgia, serif;
+  font-weight: 400;
   font-size: clamp(30px, 3vw, 46px);
   line-height: 1;
 }
@@ -1090,7 +1086,7 @@
 .timeline-summary {
   display: block;
   max-width: 500px;
-  color: #7c7982;
+  color: #96929c;
   font-size: 14px;
   line-height: 1.72;
 }
@@ -1111,7 +1107,7 @@
   border-left: 2px solid #d2a66c;
   color: #f0c98f;
   background: linear-gradient(90deg, rgba(210, 166, 108, 0.14), transparent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1237,7 +1233,7 @@
 
 .partners-heading>p {
   margin: 0 0 5px;
-  color: #77747c;
+  color: #96929c;
   font-size: 14px;
   line-height: 1.75;
 }
@@ -1262,10 +1258,10 @@
 .mentor-index {
   align-self: flex-start;
   margin-bottom: 24px;
-  color: #77747c;
+  color: #96929c;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
 }
 
 .mentor-portrait {
@@ -1398,10 +1394,10 @@ footer {
 
 .footer-label {
   margin: 0 0 9px;
-  color: #6f6c74;
-  font-size: 9px;
+  color: #96929c;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -1422,7 +1418,7 @@ footer {
 .footer-person-role,
 .footer-person a {
   color: #c8c4cc;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.75;
 }
@@ -1438,10 +1434,10 @@ footer {
   justify-content: space-between;
   padding-top: 24px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  color: #5d5a62;
-  font-size: 9px;
+  color: #96929c;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -1768,7 +1764,7 @@ footer {
 
   .eyebrow {
     margin-bottom: 28px;
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .scroll-cue {

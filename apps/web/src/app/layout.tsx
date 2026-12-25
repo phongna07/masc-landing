@@ -67,11 +67,12 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = await getLocale();
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("Metadata")]);
 
   return (
     <html lang={locale}>
       <body className={castela.variable}>
+        <a className="skip-link" href="#main-content">{t("skipToContent")}</a>
         <NextTopLoader color="linear-gradient(90deg, var(--violet), #f5d078, var(--ember))" height={2} showSpinner={false}></NextTopLoader>
         <PageMessages namespaces={[]}>
           <Providers>{children}</Providers>

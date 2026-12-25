@@ -60,7 +60,7 @@ export default function Dashboard({ session, activeRound, initialRounds, initial
         </div>
       </header>
 
-      <main className="dashboard-main">
+      <main className="dashboard-main" id="main-content">
         <div className="dashboard-heading-row">
           <div className="dashboard-heading">
             <p className="dashboard-eyebrow">{t("eyebrow")}</p>

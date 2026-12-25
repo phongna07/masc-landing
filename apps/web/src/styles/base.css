@@ -33,6 +33,42 @@ button {
   cursor: default;
 }
 
+.skip-link {
+  position: fixed;
+  z-index: 200;
+  top: 12px;
+  left: 12px;
+  padding: 12px 18px;
+  color: #09090c;
+  background: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Fingers need larger targets than a mouse, and iPhones zoom the page into fields with text under 16px. */
+@media (pointer: coarse) {
+
+  [data-slot="button"],
+  [data-slot="dropdown-menu-item"] {
+    min-height: 44px;
+  }
+
+  [data-slot="button"][aria-label] {
+    min-width: 44px;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* Shared entrance and exit motion for every native modal. */
 dialog {
   opacity: 0;

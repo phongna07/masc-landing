@@ -102,14 +102,14 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
   }, []);
 
   return (
-    <div ref={pageRef} className="landing-page">
+    <div ref={pageRef} className="landing-page" id="top">
       <div className="scroll-progress" aria-hidden="true">
         <span />
       </div>
 
       <SiteHeader landingPage />
 
-      <main id="top">
+      <main id="main-content">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-background" aria-hidden="true">
             <Image
@@ -543,9 +543,7 @@ function TimelineItem({
       <div className="timeline-marker"><span>{marker}</span></div>
       <div className="timeline-copy">
         <span className="timeline-date">{date}</span>
-        <span className="timeline-title-row">
-          <span className="timeline-title">{title}</span>
-        </span>
+        <h3 className="timeline-title">{title}</h3>
         <span className="timeline-summary">{summary}</span>
         <p className="timeline-detail">{detail}</p>
       </div>

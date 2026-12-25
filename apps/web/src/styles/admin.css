@@ -33,9 +33,9 @@
 .admin-detail-heading p {
   margin: 0 0 8px;
   color: #d2a66c;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -54,7 +54,7 @@
   color: #d8d0ff;
   border: 1px solid rgba(123, 102, 255, .32);
   background: rgba(123, 102, 255, .1);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .1em;
   line-height: 1.5;
@@ -129,7 +129,7 @@
   color: #d8d0ff;
   border: 1px solid rgba(123, 102, 255, .4);
   background: rgba(123, 102, 255, .12);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .08em;
   line-height: 1.5;
@@ -232,9 +232,9 @@
 
 .admin-metric-card dt {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: 0.1em;
   line-height: 1.5;
   text-transform: uppercase;
 }
@@ -665,7 +665,7 @@
 .admin-problem-statement-current span {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .admin-problem-statement .admin-problem-statement-current [data-slot="button"] {

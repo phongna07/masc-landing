@@ -84,7 +84,7 @@ export default function AdminShell({ children, role }: { children: React.ReactNo
           </nav>
         </aside>
         {open && <button className="admin-sidebar-backdrop" type="button" aria-label={t("nav.close")} onClick={() => setOpen(false)} />}
-        <main className="admin-main">{canAccessAdminArea(role, "tickets") && <WorkerStatusBanner />}{children}</main>
+        <main className="admin-main" id="main-content">{canAccessAdminArea(role, "tickets") && <WorkerStatusBanner />}{children}</main>
       </div>
     </div>
   );

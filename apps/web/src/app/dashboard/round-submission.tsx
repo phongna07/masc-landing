@@ -138,13 +138,13 @@ export default function RoundSubmission({ round, deliverable, showDeliverableNam
     {existing && !showForm && <CardContent className="submission-details">
       {!isOpen && <p className="round-submission-closed-note">{t(trackSubmissionClosed
         ? "round.trackUnavailableDescription" : "round.unavailableDescription")}</p>}
-      <div className="submission-description"><Label>{t("round.descriptionLabel")}</Label><p>{existing.description || t("round.noQuestionProvided")}</p></div>
+      <div className="submission-description"><strong className="submission-label">{t("round.descriptionLabel")}</strong><p>{existing.description || t("round.noQuestionProvided")}</p></div>
       <div className="submission-file"><FileTextIcon aria-hidden="true" /><div><strong>{existing.originalFilename}</strong><span>{formatBytes(existing.fileSize)}</span></div>
         <Button variant="outline" disabled={download.isPending} onClick={() => download.mutate(input)}><DownloadIcon aria-hidden="true" />{t("round.download")}</Button></div>
       {existing.feedback && <section className="participant-feedback" aria-labelledby={`deliverable-${deliverable.id}-feedback-title`}>
         <div className="participant-feedback-copy"><div className="participant-feedback-heading"><MessageSquareQuoteIcon aria-hidden="true" /><Label id={`deliverable-${deliverable.id}-feedback-title`}>{t("round.feedbackTitle")}</Label></div><p>{existing.feedback}</p></div>
       </section>}
-      {existing.mimeType === "application/pdf" && preview.data?.previewUrl && <div className="submission-preview"><Label>{t("round.previewLabel")}</Label><iframe src={preview.data.previewUrl} title={t("round.previewTitle", { filename: existing.originalFilename })} /></div>}
+      {existing.mimeType === "application/pdf" && preview.data?.previewUrl && <div className="submission-preview"><strong className="submission-label">{t("round.previewLabel")}</strong><iframe src={preview.data.previewUrl} title={t("round.previewTitle", { filename: existing.originalFilename })} /></div>}
     </CardContent>}
     {showForm && <form onSubmit={submit} className="round-submission-form" noValidate>
       <CardContent className="round-submission-fields"><Field id={`submission-file-${deliverable.id}`} label={t("round.fileLabel")}><FileInput id={`submission-file-${deliverable.id}`} selectedFileName={file ? `${file.name} · ${formatBytes(file.size)}` : null} accept={submissionAccept(acceptedFileTypes)} onChange={(event) => chooseFile(event.target.files?.[0] ?? null)} /><span className="field-hint">{t("round.fileHint", { maxSize: formatUploadLimit(maxFileSize), types: formatFileTypes(acceptedFileTypes) })}</span></Field>
