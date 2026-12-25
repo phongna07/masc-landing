@@ -6,7 +6,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { AdminEmpty, AdminHeading } from "@/app/admin/admin-state";
+import { AdminEmpty, AdminHeading } from "@/app/(app)/admin/admin-state";
 import { useRoundSummaries } from "@/components/rounds-provider";
 import { useRoundLabel } from "@/hooks/use-round-label";
 

@@ -8,7 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { trpc } from "@/utils/trpc";
-import { formatDate } from "@/app/admin/admin-state";
+import { formatDate } from "@/app/(app)/admin/admin-state";
 
 export function RoundPdfExport({ deliverableId, disabled }: { deliverableId: string; disabled: boolean }) {
 	const queryClient = useQueryClient();

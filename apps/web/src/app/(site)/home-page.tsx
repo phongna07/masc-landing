@@ -14,6 +14,7 @@ import mentor4 from "@/assets/mentor-4.png";
 import { BrandLogo } from "@/components/hero-brand-logo";
 import SessionAwareLink from "@/components/session-aware-link";
 import SiteHeader from "@/components/site-header";
+import type { Locale } from "@/i18n/config";
 import PageMessages from "@/i18n/page-messages";
 import { type RoundPhase, roundPhase, seasonRounds, seasonStatus } from "@/lib/season";
 import { facebookPageUrl } from "@/lib/site";
@@ -21,7 +22,7 @@ import DeadlineCountdown, { type CountdownConfig } from "./deadline-countdown";
 import HomeEffects from "./home-effects";
 import { env } from "@masc-landing/env/web";
 
-export default function HomePage({ countdown, now }: { countdown: CountdownConfig; now: number }) {
+export default function HomePage({ countdown, locale, now }: { countdown: CountdownConfig | null; locale: Locale; now: number }) {
   const t = useTranslations("Home");
   const { applicationsClosed, ended } = seasonStatus(now);
   const showTickets = env.NEXT_PUBLIC_IS_SELLING_TICKETS_OPENED && !ended;
@@ -80,7 +81,7 @@ export default function HomePage({ countdown, now }: { countdown: CountdownConfi
         <span />
       </div>
 
-      <HomeEffects />
+      <HomeEffects locale={locale} />
       <PageMessages namespaces={["Home.header"]}><SiteHeader landingPage showTickets={showTickets} /></PageMessages>
 
       <main id="main-content">
@@ -135,7 +136,7 @@ export default function HomePage({ countdown, now }: { countdown: CountdownConfi
             </div>
           </div>
 
-          {env.NEXT_PUBLIC_IS_REGISTRATION_OPENED && <PageMessages namespaces={["Home.countdown"]}>
+          {countdown && env.NEXT_PUBLIC_IS_REGISTRATION_OPENED && <PageMessages namespaces={["Home.countdown"]}>
             <DeadlineCountdown config={countdown} initialNow={now} />
           </PageMessages>}
           <div className="hero-meta" role="group" aria-label={t("hero.participantDetails")}>

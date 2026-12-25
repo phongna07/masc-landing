@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { columnKeys, entranceExcelData, entranceRows, visibleColumns } from "./entrance-info-data.ts";
 
-const messages = JSON.parse(readFileSync(new URL("../../../../messages/vi.json", import.meta.url), "utf8")).EntranceInfo;
+const messages = JSON.parse(readFileSync(new URL("../../../../../messages/vi.json", import.meta.url), "utf8")).EntranceInfo;
 const t = key => key.split(".").reduce((value, part) => value[part], messages);
 const ticket = {
 	id: "ticket-001", source: "sales-log", category: "normal", ordinal: 1, benefits: ["networkingLunch"], validity: "valid",
@@ -50,7 +50,7 @@ test("entrance staff do not get columns for the details the server withholds", (
 
 test("both locales provide the admin tab and every page/export label", () => {
 	for (const locale of ["en", "vi"]) {
-		const all = JSON.parse(readFileSync(new URL(`../../../../messages/${locale}.json`, import.meta.url), "utf8"));
+		const all = JSON.parse(readFileSync(new URL(`../../../../../messages/${locale}.json`, import.meta.url), "utf8"));
 		assert.equal(all.Admin.tabs.entranceInfo, all.EntranceInfo.title);
 		for (const key of columnKeys) assert.equal(typeof all.EntranceInfo.columns[key], "string", `${locale}: ${key}`);
 	}

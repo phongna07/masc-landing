@@ -14,7 +14,7 @@ import { trpc } from "@/utils/trpc";
 import AdminTicketHeading from "@/components/tickets/admin-ticket-heading";
 import { TicketLoading, TicketEmpty, TicketError } from "@/components/tickets/ticket-ui";
 import { TicketTime } from "@/components/tickets/ticket-card";
-import { AdminMetrics } from "@/app/admin/admin-state";
+import { AdminMetrics } from "@/app/(app)/admin/admin-state";
 
 import PromoCodes from "./promo-codes";
 

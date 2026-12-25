@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { isLocale, localeCookieName } from "@/i18n/config";
+import { homePath, isLocale, localeCookieName, locales } from "@/i18n/config";
 import { localPath } from "@/lib/login-destination";
 
 const oneYearInSeconds = 60 * 60 * 24 * 365;
@@ -23,5 +23,7 @@ export async function GET(request: NextRequest) {
     secure: process.env.NODE_ENV === "production",
   });
 
-  return NextResponse.redirect(new URL(returnTo, request.url));
+  const destination = new URL(returnTo, request.url);
+  if (locales.some((candidate) => homePath(candidate) === destination.pathname)) destination.pathname = homePath(locale);
+  return NextResponse.redirect(destination);
 }

@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { trpc } from "@/utils/trpc";
-import { AdminEmpty, AdminError, AdminLoading, formatBirthdate, formatDate } from "@/app/admin/admin-state";
+import { AdminEmpty, AdminError, AdminLoading, formatBirthdate, formatDate } from "@/app/(app)/admin/admin-state";
 
 export default function RoundSubmissionDetail({ round, slug, submissionId }: { round: RoundId; slug: string; submissionId: string }) {
   const queryClient = useQueryClient();

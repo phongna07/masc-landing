@@ -2,11 +2,12 @@ import { Toaster } from "@masc-landing/ui/components/sonner";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import NextTopLoader from "nextjs-toploader";
 import PrivateAnalytics from "@/components/private-analytics";
 
 import "../index.css";
+import { homePath, type Locale } from "@/i18n/config";
 import PageMessages, { commonNamespaces } from "@/i18n/page-messages";
 import { siteUrl } from "@/lib/site";
 
@@ -17,11 +18,8 @@ const castela = localFont({
   weight: "400",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const [locale, t] = await Promise.all([
-    getLocale(),
-    getTranslations("Metadata"),
-  ]);
+export async function rootMetadata(locale: Locale): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "Metadata" });
   const title = t("title");
   const description = t("description");
 
@@ -31,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     openGraph: {
       type: "website",
-      url: "/",
+      url: homePath(locale),
       siteName: "Marketing All-Star Challenge",
       locale: locale === "vi" ? "vi_VN" : "en_US",
       title,
@@ -59,12 +57,9 @@ export const viewport: Viewport = {
   themeColor: "#07070a",
 };
 
-export default async function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const [locale, t] = await Promise.all([getLocale(), getTranslations("Metadata")]);
+/** The page around every page. Each group of pages decides which language it is in. */
+export default async function RootDocument({ locale, children }: Readonly<{ locale: Locale; children: React.ReactNode }>) {
+  const t = await getTranslations({ locale, namespace: "Metadata" });
 
   return (
     <html lang={locale}>
