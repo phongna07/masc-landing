@@ -27,10 +27,17 @@ body {
   background: var(--night);
 }
 
-body,
-a,
-button {
+body {
   cursor: default;
+}
+
+a[href],
+button:not(:disabled),
+select,
+summary,
+label:has(input[type="checkbox"], input[type="radio"]),
+[data-slot="dropdown-menu-item"] {
+  cursor: pointer;
 }
 
 .skip-link {

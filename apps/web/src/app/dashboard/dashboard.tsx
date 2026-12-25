@@ -19,7 +19,7 @@ import { RoundHub } from "./round-hub";
 import type { Memberships, PublicRound, Session, SubmissionStatuses, UploadLimits, UserAnnouncements } from "./types";
 
 export default function Dashboard({ session, activeRound, initialRounds, initialMemberships, initialSubmissionStatuses,
-  initialUploadLimits, initialUserAnnouncements }: {
+  initialUploadLimits, initialUserAnnouncements, showTicketSale }: {
     session: Session;
     activeRound: string | null;
     initialRounds: PublicRound[];
@@ -27,6 +27,7 @@ export default function Dashboard({ session, activeRound, initialRounds, initial
     initialSubmissionStatuses: SubmissionStatuses;
     initialUploadLimits: UploadLimits;
     initialUserAnnouncements: UserAnnouncements;
+    showTicketSale: boolean;
   }) {
   const t = useTranslations("Dashboard");
   const roundLabel = useRoundLabel();
@@ -75,7 +76,7 @@ export default function Dashboard({ session, activeRound, initialRounds, initial
           </Button>}
         </div>
 
-        {env.NEXT_PUBLIC_IS_SELLING_TICKETS_OPENED && !activeRound && <section className="dashboard-ticket-promo" aria-labelledby="dashboard-ticket-promo-title">
+        {showTicketSale && !activeRound && <section className="dashboard-ticket-promo" aria-labelledby="dashboard-ticket-promo-title">
           <div className="dashboard-ticket-promo-copy">
             <p className="dashboard-eyebrow"><TicketIcon aria-hidden="true" />{t("ticketSale.eyebrow")}</p>
             <h2 id="dashboard-ticket-promo-title">{t("ticketSale.title")}</h2>

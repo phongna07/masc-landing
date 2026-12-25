@@ -12,7 +12,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import FileInput from "@/components/file-input";
+import UploadProgress from "@/components/upload-progress";
 import { useRoundLabel } from "@/hooks/use-round-label";
+import { uploadFile } from "@/lib/upload-file";
 import { trpc } from "@/utils/trpc";
 
 export default function RoundSubmission({ round, deliverable, showDeliverableName, sectionNumber = "01" }: {
@@ -30,6 +32,7 @@ export default function RoundSubmission({ round, deliverable, showDeliverableNam
   const [description, setDescription] = useState(""); const [file, setFile] = useState<File | null>(null);
   const [editing, setEditing] = useState(false); const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const createUploadUrl = useMutation(trpc.roundSubmission.createUploadUrl.mutationOptions());
   const finalize = useMutation(trpc.roundSubmission.finalize.mutationOptions({ onSuccess: async () => {
     toast.success(t("round.success", { roundLabel })); setEditing(false); setFile(null);
@@ -107,8 +110,9 @@ export default function RoundSubmission({ round, deliverable, showDeliverableNam
     setIsSubmitting(true);
     try {
       const upload = await createUploadUrl.mutateAsync(metadata);
-      const response = await fetch(upload.uploadUrl, { method: "PUT", body: file, headers: { "Content-Type": mimeType } });
-      if (!response.ok) throw new Error("UPLOAD_FAILED");
+      setProgress(0);
+      await uploadFile(upload.uploadUrl, file, mimeType, (sent) => setProgress(sent / file.size));
+      setProgress(null);
       await finalize.mutateAsync({ ...metadata, uploadId: upload.uploadId, description: cleanDescription });
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "";
@@ -124,6 +128,7 @@ export default function RoundSubmission({ round, deliverable, showDeliverableNam
       } else setError(t("round.errors.submit"));
     } finally {
       setIsSubmitting(false);
+      setProgress(null);
     }
   };
 
@@ -149,7 +154,7 @@ export default function RoundSubmission({ round, deliverable, showDeliverableNam
     {showForm && <form onSubmit={submit} className="round-submission-form" noValidate>
       <CardContent className="round-submission-fields"><Field id={`submission-file-${deliverable.id}`} label={t("round.fileLabel")}><FileInput id={`submission-file-${deliverable.id}`} selectedFileName={file ? `${file.name} · ${formatBytes(file.size)}` : null} accept={submissionAccept(acceptedFileTypes)} onChange={(event) => chooseFile(event.target.files?.[0] ?? null)} /><span className="field-hint">{t("round.fileHint", { maxSize: formatUploadLimit(maxFileSize), types: formatFileTypes(acceptedFileTypes) })}</span></Field>
       <Field id={`submission-question-${deliverable.id}`} label={t("round.descriptionLabel")}><Input id={`submission-question-${deliverable.id}`} className="submission-question-input" type="text" value={description} maxLength={5000} onChange={(event) => setDescription(event.target.value)} /><span className="field-hint">{t("round.characters", { count: description.length })}</span></Field></CardContent>
-      {error && <p className="form-error" role="alert">{error}</p>}<div className="registration-submit">{editing ? <Button type="button" variant="outline" onClick={() => { setEditing(false); setError(null); }}>{t("round.cancel")}</Button> : <span />}
+      {error && <p className="form-error" role="alert">{error}</p>}{progress !== null && <CardContent><UploadProgress value={progress} /></CardContent>}<div className="registration-submit">{editing ? <Button type="button" variant="outline" onClick={() => { setEditing(false); setError(null); }}>{t("round.cancel")}</Button> : <span />}
       <Button type="submit" size="lg" disabled={isSubmitting} aria-busy={isSubmitting}><UploadIcon aria-hidden="true" />{isSubmitting ? t("round.uploading") : t("round.submit", { roundLabel })}</Button></div></form>}
     </Card>
   </div>;

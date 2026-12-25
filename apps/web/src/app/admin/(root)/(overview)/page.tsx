@@ -27,6 +27,7 @@ import RichTextEditor from "../../mail/rich-text-editor";
 import type { AdminRound } from "../../use-round-options";
 import CountdownSettingsSection from "./countdown-settings-section";
 import RoundProblemStatementsSection from "./round-problem-statements-section";
+import { LiveSwitch } from "./live-switch";
 
 const MAX_UPLOAD_LIMIT_MIB = MAX_UPLOAD_LIMIT_BYTES / MEBIBYTE;
 
@@ -146,9 +147,9 @@ function RoundFlagCards({ rounds, flag, copy, onChanged }: {
 		return <Card className="admin-round-setting" key={round.id}>
 			<CardHeader><div><CardTitle>{t("overview.roundTitle", { roundLabel: label })}</CardTitle><p>{text.description}</p></div>
 				<span className={positive ? "is-open" : "is-closed"}>{value ? text.on : text.off}</span></CardHeader>
-			<CardContent><Button variant={value ? "default" : "outline"} role="switch" aria-checked={value}
-				disabled={update.isPending} onClick={() => update.mutate({ round: round.id, flag, value: !value })}
-			>{isUpdating ? t("overview.updating") : value ? text.turnOff : text.turnOn}</Button></CardContent>
+			<CardContent><LiveSwitch checked={value} name={label} action={value ? text.turnOff : text.turnOn}
+				pendingLabel={t("overview.updating")} pending={isUpdating} disabled={update.isPending}
+				onChange={(next) => update.mutate({ round: round.id, flag, value: next })} /></CardContent>
 		</Card>;
 	})}</div>;
 }
@@ -174,18 +175,19 @@ function SubmissionSettingCard({ round, onChanged }: { round: AdminRound; onChan
 			<span className={isOpen ? "is-open" : "is-closed"}>{t(isOpen ? "overview.open" : "overview.closed")}</span>
 		</CardHeader>
 		<CardContent className={needsTracks || deliverables.length > 1 ? "admin-round-one-submission-content" : undefined}>
-			<Button variant={isOpen ? "default" : "outline"} role="switch" aria-checked={isOpen}
-				disabled={update.isPending} onClick={() => update.mutate({ round: round.id, flag: "submissionOpen", value: !isOpen })}
-			>{update.isPending ? t("overview.updating") : t(isOpen ? "overview.closeAction" : "overview.openAction")}</Button>
+			<LiveSwitch checked={isOpen} name={displayRound} action={t(isOpen ? "overview.closeAction" : "overview.openAction")}
+				pendingLabel={t("overview.updating")} pending={update.isPending} disabled={update.isPending}
+				onChange={(next) => update.mutate({ round: round.id, flag: "submissionOpen", value: next })} />
 			{deliverables.length > 1 && <div className="admin-track-submission-settings">
 				<div className="admin-track-submission-heading"><strong>{t("overview.deliverables.title")}</strong>
 					<p>{t("overview.deliverables.description")}</p></div>
 				<div className="admin-track-submission-list">{deliverables.map((deliverable) => <div className="admin-track-submission-row" key={deliverable.id}>
 					<div><strong>{localize(deliverable.name, locale)}</strong><span>{deliverable.acceptedFileTypes.join(", ").toUpperCase()}</span></div>
 					<span className={deliverable.isOpen ? "is-open" : "is-closed"}>{t(deliverable.isOpen ? "overview.open" : "overview.closed")}</span>
-					<Button type="button" size="sm" variant={deliverable.isOpen ? "default" : "outline"} role="switch" aria-checked={deliverable.isOpen}
-						disabled={updateDeliverable.isPending} onClick={() => updateDeliverable.mutate({ deliverableId: deliverable.id, isOpen: !deliverable.isOpen })}>
-						{t(deliverable.isOpen ? "overview.closeAction" : "overview.openAction")}</Button>
+					<LiveSwitch size="sm" checked={deliverable.isOpen} name={`${displayRound} · ${localize(deliverable.name, locale)}`}
+						action={t(deliverable.isOpen ? "overview.closeAction" : "overview.openAction")}
+						pendingLabel={t("overview.updating")} disabled={updateDeliverable.isPending}
+						onChange={(next) => updateDeliverable.mutate({ deliverableId: deliverable.id, isOpen: next })} />
 				</div>)}</div>
 			</div>}
 			{needsTracks && <div className="admin-track-submission-settings">
@@ -200,12 +202,10 @@ function SubmissionSettingCard({ round, onChanged }: { round: AdminRound; onChan
 								? "overview.trackSubmissions.active" : "overview.trackSubmissions.inactive")}</span></div>
 							<span className={track.submissionOpen ? "is-open" : "is-closed"}>{t(track.submissionOpen
 								? "overview.trackSubmissions.configuredOpen" : "overview.trackSubmissions.configuredClosed")}</span>
-							<Button type="button" size="sm" variant={track.submissionOpen ? "default" : "outline"}
-								role="switch" aria-checked={track.submissionOpen} disabled={updateTrack.isPending}
-								onClick={() => updateTrack.mutate({ id: track.id, submissionOpen: !track.submissionOpen })}>
-								{isTrackUpdating ? t("overview.updating") : t(track.submissionOpen
-									? "overview.trackSubmissions.closeAction" : "overview.trackSubmissions.openAction")}
-							</Button>
+							<LiveSwitch size="sm" checked={track.submissionOpen} name={`${displayRound} · ${track.name}`}
+								action={t(track.submissionOpen ? "overview.trackSubmissions.closeAction" : "overview.trackSubmissions.openAction")}
+								pendingLabel={t("overview.updating")} pending={isTrackUpdating} disabled={updateTrack.isPending}
+								onChange={(next) => updateTrack.mutate({ id: track.id, submissionOpen: next })} />
 						</div>;
 					})}
 				</div>

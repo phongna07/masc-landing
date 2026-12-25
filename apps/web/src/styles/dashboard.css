@@ -76,6 +76,17 @@
   object-fit: cover;
 }
 
+@media (max-width: 480px) {
+  /* The name stays readable to screen readers. */
+  .user-menu-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 .user-menu-avatar-fallback {
   display: inline-grid;
   place-items: center;
@@ -1280,6 +1291,19 @@
   gap: 14px;
 }
 
+.upload-progress {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.upload-progress progress {
+  width: 100%;
+  height: 6px;
+  accent-color: #f2d584;
+}
+
 .registration-draft-notice {
   margin: 0;
   color: #f2d584;
@@ -1768,8 +1792,12 @@
   }
 
   .dashboard-navbar .brand-copy,
-  .dashboard-navbar .language-trigger span {
+  .dashboard-navbar .language-name {
     display: none;
+  }
+
+  .dashboard-navbar .language-code {
+    display: inline;
   }
 
   .dashboard-main {

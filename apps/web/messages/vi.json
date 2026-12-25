@@ -9,8 +9,11 @@
       "tickets": "Mua vé",
       "myTickets": "Vé của tôi",
       "order": "Đơn mua vé",
-      "admin": "Quản trị"
-    }
+      "admin": "Quản trị",
+      "rulebook": "Bộ luật dự thi"
+    },
+    "rulebookDescription": "Bộ luật dự thi chính thức của Marketing All-Star Challenge 2026: đối tượng, các vòng thi, quyền và trách nhiệm của đội thi.",
+    "rulebookLanguageNote": "Bộ luật chính thức được công bố bằng tiếng Việt."
   },
   "Email": {
     "footerNote": "Đây là email tự động, vui lòng không trả lời. Nếu cần hỗ trợ, bạn hãy liên hệ Ban tổ chức qua email masc26.work@gmail.com."
@@ -42,7 +45,10 @@
       "news": "Tin tức",
       "login": "Đăng nhập",
       "ticketsLabel": "Mua vé tham dự",
-      "tickets": "Mua vé"
+      "tickets": "Mua vé",
+      "openMenu": "Mở menu",
+      "rulebook": "Bộ luật dự thi",
+      "dashboard": "Dashboard"
     },
     "hero": {
       "eyebrow": "Kotler Klub - VinUni House of Marketers",
@@ -57,7 +63,8 @@
       "age": "Độ tuổi 18-22",
       "applications": "Vòng Sơ loại (20/7 - 10/8)",
       "scroll": "Cuộn để khám phá",
-      "buyTickets": "Mua vé"
+      "buyTickets": "Mua vé",
+      "highlights": "Xem khoảnh khắc nổi bật"
     },
     "countdown": {
       "aria": "{days} ngày, {hours} giờ, {minutes} phút, {seconds} giây",
@@ -143,6 +150,10 @@
           "summary": "Top 4 bảo vệ chiến dịch thực chiến trước Hội đồng Giám khảo, kết tinh hành trình thành một di sản vượt thời gian.",
           "detail": "Top 2 chiến dịch xuất sắc nhất tiếp tục giải Mini Case ngay trong đêm Chung kết để tìm ra Quán quân MASC'26 và truyền cảm hứng cho thế hệ Marketer tiếp theo."
         }
+      },
+      "phases": {
+        "past": "Đã kết thúc",
+        "current": "Đang diễn ra"
       }
     },
     "criteria": {
@@ -154,9 +165,12 @@
       "round2": "Vòng 2 - The Stellar Forge",
       "round2Title": "Sáng tạo thực tiễn\n& Tác động xã hội",
       "round2Description": "Giải quyết bài toán từ Nhà tài trợ Kim Cương, cân bằng giữa tính sáng tạo đột phá, tính thực tiễn cao và tác động tích cực cho cộng đồng.",
-      "finale": "Chung kết - The Infinite Glow",
+      "finale": "Chung kết - The Infinite Legacy",
       "finaleTitle": "Thực chiến &\nGiải Mini Case trực tiếp",
-      "finaleDescription": "Bảo vệ chiến dịch thực chiến đã triển khai trên thị trường, sau đó Top 2 giải quyết Mini Case dưới áp lực thời gian thực ngay trên sân khấu."
+      "finaleDescription": "Bảo vệ chiến dịch thực chiến đã triển khai trên thị trường, sau đó Top 2 giải quyết Mini Case dưới áp lực thời gian thực ngay trên sân khấu.",
+      "practical": "Vòng Thực Chiến - The Cosmic Blast",
+      "practicalTitle": "Triển khai thực tế\n& Đo lường hiệu quả",
+      "practicalDescription": "Đưa chiến dịch ra thị trường, thử nghiệm và đo lường hiệu quả thật với sự định hướng của mentor."
     },
     "mentors": {
       "index": "Mentor",
@@ -189,9 +203,13 @@
     "finalCta": {
       "index": "Sẵn sàng bứt phá",
       "title": "Bứt phá giới hạn,<break></break>trở thành <em>Hypernova</em>",
-      "description": "Đơn đăng ký mở từ ngày 20/7 đến 7/8 dành cho các tài năng Marketing tham vọng từ 18–22 tuổi trên toàn quốc.",
+      "description": "Đơn đăng ký mở từ ngày 20/7 đến 10/8 dành cho các tài năng Marketing tham vọng từ 18–22 tuổi trên toàn quốc.",
       "button": "Đăng ký ngay",
-      "portal": "Cổng thông tin"
+      "portal": "Cổng thông tin",
+      "inProgressDescription": "Cổng đăng ký đã đóng và cuộc thi đang diễn ra. Các đội theo dõi tiến độ của mình trên Dashboard.",
+      "endedIndex": "Lời cảm ơn",
+      "endedTitle": "MASC 2026<break></break>đã <em>khép lại</em>",
+      "endedDescription": "Cảm ơn các thí sinh, mentor, đối tác và khán giả đã đồng hành cùng hành trình Hypernova. Theo dõi Fanpage để xem lại những khoảnh khắc nổi bật và cập nhật tin mới."
     },
     "footer": {
       "brand": "Marketing All-Star<break></break>Challenge 2026",
@@ -211,7 +229,8 @@
       "partners": "Đối tác",
       "news": "Tin tức",
       "hosted": "Tổ chức bởi Kotler Klub, VinUniversity",
-      "backToTop": "Về đầu trang ↑"
+      "backToTop": "Về đầu trang ↑",
+      "rulebook": "Bộ luật dự thi"
     }
   },
   "Auth": {
@@ -221,18 +240,12 @@
     "secureSignIn": "Đăng nhập an toàn bằng tài khoản Google",
     "google": {
       "button": "Tiếp tục với Google",
-      "rulebook": {
-        "instruction": "Vui lòng cuộn xuống đọc hết thể lệ cuộc thi trước khi chọn đồng ý.",
-        "discard": "Hủy",
-        "accept": "Đồng ý với thể lệ"
-      },
       "cancelled": "Bạn đã hủy đăng nhập bằng Google. Vui lòng thử lại.",
       "allowPopups": "Vui lòng cho phép website mở cửa sổ bật lên để đăng nhập bằng Google.",
       "failed": "Không thể đăng nhập bằng Google. Vui lòng thử lại.",
       "completing": "Đang hoàn tất đăng nhập…",
       "opened": "Vui lòng hoàn tất đăng nhập trong cửa sổ Google vừa mở."
     },
-    "rulebookTitle": "Thể lệ cuộc thi MASC '26",
     "assurance": {
       "eyebrow": "Bảo mật thông tin",
       "title": "Thông tin của bạn được sử dụng như thế nào?",
@@ -433,7 +446,8 @@
       "loading": "Đang tải…",
       "retry": "Thử lại",
       "close": "Đóng",
-      "myTickets": "Vé của tôi"
+      "myTickets": "Vé của tôi",
+      "uploadProgress": "Đang tải tệp lên… {percent}%"
     },
     "validation": {
       "required": "Vui lòng nhập thông tin này.",
@@ -862,7 +876,9 @@
         "title": "Hạng mục nộp bài",
         "description": "Mỗi hạng mục cần được mở riêng để đội có thể nộp bài."
       },
-      "noApplicableRounds": "Chưa có vòng thi nào dùng cài đặt này."
+      "noApplicableRounds": "Chưa có vòng thi nào dùng cài đặt này.",
+      "confirmTitle": "{action}?",
+      "confirmDescription": "Thay đổi áp dụng cho {name} và có hiệu lực ngay với thí sinh."
     },
     "announcements": {
       "title": "Thông báo",
@@ -1025,7 +1041,10 @@
       "roundTitle": "Xét duyệt {roundLabel}",
       "roundPicker": "Chọn vòng thi cần xét duyệt",
       "noRoundsTitle": "Chưa có vòng thi cần xét duyệt",
-      "noRoundsDescription": "Các vòng nhận hồ sơ xét duyệt hoặc có chia track sẽ xuất hiện tại đây."
+      "noRoundsDescription": "Các vòng nhận hồ sơ xét duyệt hoặc có chia track sẽ xuất hiện tại đây.",
+      "search": "Tìm theo tên đội, thành viên hoặc email",
+      "noMatchesTitle": "Không tìm thấy đội phù hợp",
+      "noMatchesDescription": "Hãy thử từ khóa hoặc bộ lọc khác."
     },
     "teams": {
       "title": "Đội thi",
@@ -1683,6 +1702,10 @@
         "attempts": "Số lần nộp phải là số nguyên từ 1 đến 20.",
         "fileSize": "Nhập số MiB nguyên, hoặc để trống để dùng giới hạn chung.",
         "fileTypes": "Vui lòng chọn ít nhất một định dạng tệp."
+      },
+      "archiveConfirmation": {
+        "title": "Lưu trữ vòng thi này?",
+        "description": "Thí sinh sẽ không còn thấy {round}. Dữ liệu vẫn được giữ và bạn có thể khôi phục sau."
       }
     },
     "pagination": {
@@ -2333,7 +2356,21 @@
       "freeAmount": "Miễn phí ({amount})",
       "freeAmountHelp": "Nhập 0 VND để cấp vé miễn phí."
     },
-    "salesLog": "Bán vé trực tiếp"
+    "salesLog": "Bán vé trực tiếp",
+    "cancelCheckoutConfirm": {
+      "title": "Hủy thanh toán này?",
+      "description": "Vé đang giữ cho bạn sẽ được trả lại và liên kết thanh toán không còn hiệu lực. Nếu đã chuyển khoản, vui lòng không hủy.",
+      "keep": "Tiếp tục giữ vé"
+    },
+    "revokeConfirm": {
+      "title": "Thu hồi vé này?",
+      "description": "Người giữ vé sẽ không thể vào cửa bằng vé này nữa. Không thể hoàn tác thao tác này."
+    },
+    "replaceConfirm": {
+      "title": "Đổi mã vé?",
+      "description": "Mã hiện tại hết hiệu lực ngay lập tức. Bạn cần gửi ảnh vé mới cho người giữ vé."
+    },
+    "keepTicket": "Để sau"
   },
   "EntranceInfo": {
     "title": "Thông tin vào cửa",

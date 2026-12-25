@@ -6,11 +6,12 @@ import { Button } from "@masc-landing/ui/components/button";
 import { Input } from "@masc-landing/ui/components/input";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@masc-landing/ui/components/dialog";
 import { ConfirmationDialog } from "@masc-landing/ui/components/confirmation-dialog";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { TriangleAlertIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { z } from "zod";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { trpc } from "@/utils/trpc";
 import TicketCard, { TicketTime } from "./ticket-card";
 import AdminTicketControls from "./admin-ticket-controls";
@@ -121,7 +122,15 @@ export default function SalesLogs({ manage = false, isRoot = false, initialId }:
 	const [selected, setSelected] = useState<string | null>(z.uuid().safeParse(initialId).success ? initialId! : null);
 	const invalidDate = !!(filters.from && filters.to && filters.from > filters.to);
 	const invalidAmount = filters.minAmount !== undefined && filters.maxAmount !== undefined && filters.minAmount > filters.maxAmount;
-	const logs = useQuery({ ...trpc.salesLogs.list.queryOptions({ ...filters, page }), enabled: !invalidDate && !invalidAmount });
+	// Typed filters wait for a pause; the current rows stay on screen while the next ones load.
+	const typed = {
+		search: useDebouncedValue(filters.search), creator: useDebouncedValue(filters.creator),
+		minAmount: useDebouncedValue(filters.minAmount), maxAmount: useDebouncedValue(filters.maxAmount),
+	};
+	const logs = useQuery({
+		...trpc.salesLogs.list.queryOptions({ ...filters, ...typed, page }, { placeholderData: keepPreviousData }),
+		enabled: !invalidDate && !invalidAmount,
+	});
 	function update<K extends keyof Filters>(key: K, value: Filters[K]) { setFilters(current => ({ ...current, [key]: value })); setPage(0); }
 	return <>
 		<AdminTicketHeading title={t(manage ? "manageTitle" : "title")} description={manage ? t("manageIntro") : undefined} />
@@ -157,7 +166,7 @@ export default function SalesLogs({ manage = false, isRoot = false, initialId }:
 		</div>
 		<div className="ticket-toolbar"><Button type="button" variant="outline" onClick={() => { setFilters(defaults); setPage(0); }}>{ticketT("logs.reset")}</Button><Button type="button" variant="outline" disabled={logs.isFetching || invalidDate || invalidAmount} onClick={() => void logs.refetch()}>{ticketT("logs.refresh")}</Button><p>{ticketT("logs.timezone")}</p></div>
 		<TicketError error={invalidDate ? { message: "invalidDateRange" } : invalidAmount ? { message: "invalidAmountRange" } : logs.error} />
-		{!invalidDate && !invalidAmount && <>{logs.isPending && <TicketLoading />}{logs.data && <>{logs.data.total === 0 ? <TicketEmpty message={t("empty")} /> : <div className="ticket-scroll"><table className="admin-table ticket-table"><caption className="sr-only">{t("manageTitle")}</caption><thead><tr>{sortKeys.map(key => <th key={key} scope="col" aria-sort={filters.sort === key ? filters.direction === "asc" ? "ascending" : "descending" : "none"}><button type="button" className="sales-log-sort" onClick={() => { setFilters(current => ({ ...current, sort: key, direction: current.sort === key && current.direction === "asc" ? "desc" : "asc" })); setPage(0); }}>{t(`columns.${key}`)}{filters.sort === key ? filters.direction === "asc" ? " ↑" : " ↓" : " ↕"}</button></th>)}<th scope="col">{t("proof")}</th><th scope="col">{t("details")}</th></tr></thead><tbody>{logs.data.items.map(log => <tr key={log.id}>
+		{!invalidDate && !invalidAmount && <>{logs.isPending && <TicketLoading />}{logs.data && <>{logs.data.total === 0 ? <TicketEmpty message={t("empty")} /> : <div className="ticket-scroll" aria-busy={logs.isPlaceholderData}><table className="admin-table ticket-table"><caption className="sr-only">{t("manageTitle")}</caption><thead><tr>{sortKeys.map(key => <th key={key} scope="col" aria-sort={filters.sort === key ? filters.direction === "asc" ? "ascending" : "descending" : "none"}><button type="button" className="sales-log-sort" onClick={() => { setFilters(current => ({ ...current, sort: key, direction: current.sort === key && current.direction === "asc" ? "desc" : "asc" })); setPage(0); }}>{t(`columns.${key}`)}{filters.sort === key ? filters.direction === "asc" ? " ↑" : " ↓" : " ↕"}</button></th>)}<th scope="col">{t("proof")}</th><th scope="col">{t("details")}</th></tr></thead><tbody>{logs.data.items.map(log => <tr key={log.id}>
 			<td><TicketTime value={log.createdAt} /></td><td><strong>{log.buyerName}</strong><span>{log.buyerEmail}</span><span>{log.buyerPhone}</span></td><td><strong>{log.creatorName}</strong><span>{log.creatorEmail}</span></td><td>{ticketT(`categories.${log.category}`)}</td><td>{log.quantity}</td><td>{formatAmount(log.amountReceived)}</td><td>{ticketT(`emailStatus.${log.emailStatus}`)}</td><td>{t(log.hasProof ? "hasProof" : "noProof")}</td><td><Button type="button" variant="outline" size="sm" aria-label={t("detailsFor", { name: log.buyerName })} onClick={() => setSelected(log.id)}>{t("details")}</Button></td>
 		</tr>)}</tbody></table></div>}<Pagination page={page} total={logs.data.total} pageSize={logs.data.pageSize} setPage={setPage} /></>}</>}
 		<Dialog open={selected !== null} onOpenChange={open => { if (!open) setSelected(null); }}>

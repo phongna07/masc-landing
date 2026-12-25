@@ -4,6 +4,7 @@ import { ArrowDownIcon, CheckIcon, CreditCardIcon, LoaderCircleIcon, RefreshCwIc
 
 import { useTicketNotifications } from "@/components/tickets/use-ticket-notifications";
 import { Button } from "@masc-landing/ui/components/button";
+import { ConfirmationDialog } from "@masc-landing/ui/components/confirmation-dialog";
 import { useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -64,7 +65,11 @@ export default function OrderStatus({ id }: { id: string }) {
 			{value.issue && <p className="ticket-warning">{t.has(`issues.${value.issue}`) ? t(`issues.${value.issue}`) : t("issues.providerMismatch")}</p>}
 			<p>{t("expires")}: <TicketTime value={value.expiresAt} /></p>
 			<div className="ticket-actions">{value.checkoutUrl && !value.checkoutClosedAt && (["pending", "processing"].includes(value.paymentStatus) || value.issue === "underpaid") && new Date(value.expiresAt).getTime() > Date.now() && <Button className="ticket-button-primary" nativeButton={false} render={<a href={value.checkoutUrl} rel="noreferrer" />}><CreditCardIcon aria-hidden="true" />{t("continuePayment")}</Button>}
-			{!value.checkoutClosedAt && (["creating", "pending", "processing"].includes(value.paymentStatus) || value.issue === "underpaid") && <Button className="ticket-button-danger" type="button" variant="outline" disabled={cancel.isPending || verify.isPending} onClick={() => cancel.mutate({ id })}><XCircleIcon aria-hidden="true" />{t("cancelCheckout")}</Button>}
+			{!value.checkoutClosedAt && (["creating", "pending", "processing"].includes(value.paymentStatus) || value.issue === "underpaid") && <ConfirmationDialog
+				trigger={<Button className="ticket-button-danger" type="button" variant="outline" disabled={cancel.isPending || verify.isPending}><XCircleIcon aria-hidden="true" />{t("cancelCheckout")}</Button>}
+				title={t("cancelCheckoutConfirm.title")} description={t("cancelCheckoutConfirm.description")}
+				confirmLabel={t("cancelCheckout")} cancelLabel={t("cancelCheckoutConfirm.keep")} icon={<XCircleIcon />} tone="destructive"
+				onConfirm={() => cancel.mutate({ id })} />}
 			{value.fulfillmentStatus !== "issued" && <Button className="ticket-button-utility" type="button" disabled={verify.isPending} onClick={() => verify.mutate({ id }, { onSuccess: () => notify.info(t("notifications.statusChecked")), onError: notify.error })}><RefreshCwIcon aria-hidden="true" />{t("refreshStatus")}</Button>}</div><TicketError error={verify.error || cancel.error} />
 			<p>{t("backgroundFulfillment")}</p></section>}
 			{Boolean(order.data?.tickets.length) && <section id="order-tickets" className="ticket-order-tickets" aria-labelledby="order-tickets-heading"><h2 id="order-tickets-heading">{t("success.ticketsTitle")}</h2><div className="ticket-grid">{order.data?.tickets.map(ticket => <TicketCard key={ticket.id} ticket={ticket} />)}</div></section>}

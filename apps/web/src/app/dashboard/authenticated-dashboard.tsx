@@ -3,7 +3,9 @@ import { listPublicRounds } from "@masc-landing/api/round-store";
 import { getRoundSubmissionStatuses } from "@masc-landing/api/routers/round-submission";
 import { getUserAnnouncements } from "@masc-landing/api/routers/user-announcements";
 import { getUploadLimits } from "@masc-landing/api/upload-limits";
+import { env } from "@masc-landing/env/web";
 import { redirectToLogin } from "@/lib/login-redirect";
+import { seasonStatus } from "@/lib/season";
 import { getServerSession } from "@/lib/server-session";
 
 import Dashboard from "./dashboard";
@@ -29,5 +31,6 @@ export default async function AuthenticatedDashboard({ activeRound }: { activeRo
   return <Dashboard session={session} activeRound={activeRound}
     initialRounds={rounds} initialMemberships={memberships}
     initialSubmissionStatuses={submissionStatuses} initialUploadLimits={uploadLimits}
-    initialUserAnnouncements={userAnnouncements} />;
+    initialUserAnnouncements={userAnnouncements}
+    showTicketSale={env.NEXT_PUBLIC_IS_SELLING_TICKETS_OPENED && !seasonStatus(Date.now()).ended} />;
 }

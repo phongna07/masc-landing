@@ -63,25 +63,25 @@
 }
 
 .brand-copy {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: 0.14em;
+  line-height: 1.1;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .brand-copy small {
   color: rgba(255, 255, 255, 0.58);
-  font-size: 7px;
+  font-size: 10px;
   letter-spacing: 0.18em;
 }
 
 .site-header nav {
   display: flex;
-  gap: 36px;
-  font-size: 11px;
+  gap: 28px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -132,7 +132,7 @@
   border: 0;
   color: rgba(255, 255, 255, 0.7);
   background: transparent;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -175,11 +175,15 @@
 .header-login {
   padding: 11px 4px;
   color: rgba(255, 255, 255, 0.7);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   transition: color 220ms ease;
+}
+
+.header-login[data-pending] {
+  visibility: hidden;
 }
 
 .header-login:hover,
@@ -187,12 +191,41 @@
   color: #fff;
 }
 
+.language-code,
+.site-menu-button {
+  display: none;
+}
+
+.site-menu-button {
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--ink);
+  background: transparent;
+}
+
+.site-menu-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.site-menu {
+  min-width: 220px;
+}
+
+.site-menu [data-slot="dropdown-menu-item"] {
+  min-height: 44px;
+  font-size: 14px;
+}
+
 .header-cta {
   justify-self: end;
   padding: 11px 15px;
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 99px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1065,12 +1098,6 @@
   letter-spacing: 0.12em;
 }
 
-.timeline-date {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-}
-
 .timeline-copy {
   padding: 5px 0 70px;
 }
@@ -1099,10 +1126,33 @@
   color: #b5b0ba !important;
 }
 
+.timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.timeline-phase {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+[data-phase="current"] .timeline-phase {
+  color: #f2d584;
+}
+
+[data-phase="current"] .timeline-marker {
+  border-color: #f2d584;
+  color: #f2d584;
+}
+
 .timeline-date {
   display: inline-flex;
   width: fit-content;
-  margin: 0 0 24px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   padding: 7px 11px;
   border-left: 2px solid #d2a66c;
   color: #f0c98f;
@@ -1446,6 +1496,22 @@ footer {
   outline-offset: 4px;
 }
 
+/* The full navigation needs about 1,100px. Below that it moves into the menu button. */
+@media (max-width: 1100px) {
+  .site-header {
+    grid-template-columns: auto 1fr;
+    gap: 16px;
+  }
+
+  .site-header nav {
+    display: none;
+  }
+
+  .site-menu-button {
+    display: grid;
+  }
+}
+
 @media (max-width: 900px) {
 
   .auth-header,
@@ -1475,13 +1541,7 @@ footer {
   }
 
   .site-header {
-    grid-template-columns: auto 1fr;
-    gap: 16px;
     padding: 0 20px;
-  }
-
-  .site-header nav {
-    display: none;
   }
 
   .hero-content {
@@ -1577,46 +1637,6 @@ footer {
 
 @media (max-width: 680px) {
 
-  .rulebook-dialog {
-    width: calc(100vw - 20px);
-  }
-
-  .rulebook-dialog-content {
-    height: calc(100svh - 20px);
-  }
-
-  .rulebook-dialog-header {
-    padding: 20px 20px 16px;
-  }
-
-  .rulebook-dialog-header h2 {
-    font-size: 28px;
-  }
-
-  .rulebook-dialog-header p {
-    margin-top: 7px;
-  }
-
-  .rulebook-dialog-footer {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 14px;
-  }
-
-  .rulebook-dialog-warning {
-    text-align: center;
-  }
-
-  .rulebook-dialog-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .rulebook-dialog-actions button {
-    min-width: 0;
-    min-height: 46px;
-  }
-
   .competition-rulebook {
     width: min(100% - 36px, 760px);
     padding-block: 38px 54px;
@@ -1692,21 +1712,17 @@ footer {
     gap: 6px;
   }
 
-  .language-trigger {
-    padding-inline: 4px;
-    font-size: 9px;
-    letter-spacing: 0.04em;
+  .language-name,
+  .header-login {
+    display: none;
   }
 
-  .header-login {
-    padding-inline: 2px;
-    font-size: 9px;
-    letter-spacing: 0.07em;
+  .language-code {
+    display: inline;
   }
 
   .header-cta {
-    padding: 10px 9px;
-    font-size: 9px;
+    padding: 11px 12px;
     letter-spacing: 0.05em;
   }
 

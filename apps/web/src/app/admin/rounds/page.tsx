@@ -87,9 +87,13 @@ export default function RoundConfigPage() {
 							<td><div className="admin-status-actions">
 								<Button size="sm" variant="outline" nativeButton={false}
 									render={<Link href={`/admin/rounds/${encodeURIComponent(round.id)}` as Route} />}><PencilIcon />{t("edit")}</Button>
-								<Button size="sm" variant="outline" disabled={busy}
-									onClick={() => archive.mutate({ id: round.id, archived: !round.archivedAt })}>
-									{round.archivedAt ? <ArchiveRestoreIcon /> : <ArchiveIcon />}{t(round.archivedAt ? "unarchive" : "archive")}</Button>
+								{round.archivedAt ? <Button size="sm" variant="outline" disabled={busy}
+									onClick={() => archive.mutate({ id: round.id, archived: false })}><ArchiveRestoreIcon />{t("unarchive")}</Button>
+									: <ConfirmationDialog trigger={<Button size="sm" variant="outline" disabled={busy}><ArchiveIcon />{t("archive")}</Button>}
+										title={t("archiveConfirmation.title")}
+										description={t("archiveConfirmation.description", { round: localize(round.name, locale) })}
+										confirmLabel={t("archive")} cancelLabel={tAdmin("actions.cancel")} icon={<ArchiveIcon />}
+										onConfirm={() => archive.mutate({ id: round.id, archived: true })} />}
 								{round.entryCount === 0 && <ConfirmationDialog
 									trigger={<Button size="sm" variant="destructive" disabled={busy}><Trash2Icon />{t("delete")}</Button>}
 									title={t("deleteConfirmation.title")}

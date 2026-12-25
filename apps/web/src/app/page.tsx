@@ -16,7 +16,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
 	const [settings, locale] = await Promise.all([getCachedHomeCountdownSettings(), getLocale()]);
-	return <PageMessages namespaces={["Home"]}><HomePageClient countdown={{
+	return <PageMessages namespaces={["Home"]}><HomePageClient now={Date.now()} countdown={{
 		openAt: settings.openAt,
 		closeAt: settings.closeAt,
 		copy: locale === "en" ? settings.en : settings.vi,

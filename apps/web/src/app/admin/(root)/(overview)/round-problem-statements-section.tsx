@@ -16,6 +16,7 @@ import FileInput from "@/components/file-input";
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { trpc } from "@/utils/trpc";
 import type { AdminRound } from "../../use-round-options";
+import { LiveSwitch } from "./live-switch";
 
 export default function RoundProblemStatementsSection({ rounds, onPublicationChanged }: {
 	rounds: AdminRound[];
@@ -124,10 +125,10 @@ function RoundProblemStatementControls({ round, isPublished, onPublicationChange
 				<p>{t("overview.roundProblemStatements.publishDescription", { roundLabel })}</p></div>
 				<span className={isPublished ? "is-open" : "is-closed"}>{t(isPublished ? "overview.preferences.publication.published" : "overview.preferences.publication.unpublished")}</span>
 			</CardHeader>
-			<CardContent><Button type="button" role="switch" aria-checked={isPublished} disabled={disabled || publication.isPending}
-				onClick={() => publication.mutate({ round, flag: "problemStatementPublished", value: !isPublished })}>
-				{publication.isPending ? t("overview.updating") : t(isPublished ? "overview.roundProblemStatements.unpublish" : "overview.roundProblemStatements.publish", { roundLabel })}
-			</Button></CardContent>
+			<CardContent><LiveSwitch checked={isPublished} name={roundLabel}
+				action={t(isPublished ? "overview.roundProblemStatements.unpublish" : "overview.roundProblemStatements.publish", { roundLabel })}
+				pendingLabel={t("overview.updating")} pending={publication.isPending} disabled={disabled || publication.isPending}
+				onChange={(next) => publication.mutate({ round, flag: "problemStatementPublished", value: next })} /></CardContent>
 		</Card>
 	</>;
 }

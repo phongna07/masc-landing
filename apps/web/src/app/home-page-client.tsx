@@ -1,6 +1,7 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
@@ -16,6 +17,8 @@ import mentor4 from "@/assets/mentor-4.png";
 import { HeroBrandLogo } from "@/components/hero-brand-logo";
 import SessionAwareLink from "@/components/session-aware-link";
 import SiteHeader from "@/components/site-header";
+import { type RoundPhase, roundPhase, seasonRounds, seasonStatus } from "@/lib/season";
+import { facebookPageUrl } from "@/lib/site";
 import { env } from "@masc-landing/env/web";
 import type { HomeCountdownInput } from "@masc-landing/api/home-countdown-settings";
 
@@ -25,22 +28,19 @@ type CountdownConfig = {
   copy: HomeCountdownInput["en"];
 };
 
-export default function HomePageClient({ countdown }: { countdown: CountdownConfig }) {
+export default function HomePageClient({ countdown, now }: { countdown: CountdownConfig; now: number }) {
   const t = useTranslations("Home");
   const pageRef = useRef<HTMLDivElement>(null);
-  const rounds = [
-    { marker: "00", key: "round05" },
-    { marker: "01", key: "round1" },
-    { marker: "02", key: "round2" },
-    { marker: "03", key: "round3" },
-    { marker: "04", key: "round4", finale: true },
-  ].map((round) => ({
+  const { applicationsClosed, ended } = seasonStatus(now);
+  const showTickets = env.NEXT_PUBLIC_IS_SELLING_TICKETS_OPENED && !ended;
+  const rounds = seasonRounds.map((round) => ({
     marker: round.marker,
     date: t(`journey.rounds.${round.key}.date`),
     title: t(`journey.rounds.${round.key}.title`),
     summary: t(`journey.rounds.${round.key}.summary`),
     detail: t(`journey.rounds.${round.key}.detail`),
-    finale: round.finale,
+    phase: roundPhase(round, now),
+    finale: round.key === "round4",
   }));
   const mentors: Array<{
     name: string;
@@ -107,7 +107,7 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
         <span />
       </div>
 
-      <SiteHeader landingPage />
+      <SiteHeader landingPage showTickets={showTickets} />
 
       <main id="main-content">
         <section className="hero" aria-labelledby="hero-title">
@@ -136,8 +136,12 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
               </h1>
               <div className="hero-bottom reveal">
                 <p>{t("hero.description")}</p>
-                {env.NEXT_PUBLIC_IS_SELLING_TICKETS_OPENED && <div className="hero-brand-action">
-                  <SessionAwareLink className="primary-button hero-brand-button" destination="/tickets" signedInLabel={t("hero.buyTickets")} signedOutLabel={t("hero.buyTickets")} />
+                {(showTickets || ended) && <div className="hero-brand-action">
+                  {ended
+                    ? <a className="primary-button hero-brand-button" href={facebookPageUrl} target="_blank" rel="noopener">
+                      <span>{t("hero.highlights")}</span><span aria-hidden="true">↗</span>
+                    </a>
+                    : <SessionAwareLink className="primary-button hero-brand-button" destination="/tickets" signedInLabel={t("hero.buyTickets")} signedOutLabel={t("hero.buyTickets")} />}
                 </div>}
               </div>
             </div>
@@ -157,7 +161,7 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
             </div>
           </div>
 
-          {env.NEXT_PUBLIC_IS_REGISTRATION_OPENED && <DeadlineCountdown config={countdown} />}
+          {env.NEXT_PUBLIC_IS_REGISTRATION_OPENED && <DeadlineCountdown config={countdown} initialNow={now} />}
           <div className="hero-meta" role="group" aria-label={t("hero.participantDetails")}>
             <span>{t("hero.country")}</span>
             <span>{t("hero.age")}</span>
@@ -332,6 +336,11 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
                 <p>{t("criteria.round2Description")}</p>
               </article>
               <article className="criteria-card reveal">
+                <span>{t("criteria.practical")}</span>
+                <h3>{t("criteria.practicalTitle")}</h3>
+                <p>{t("criteria.practicalDescription")}</p>
+              </article>
+              <article className="criteria-card reveal">
                 <span>{t("criteria.finale")}</span>
                 <h3>{t("criteria.finaleTitle")}</h3>
                 <p>{t("criteria.finaleDescription")}</p>
@@ -376,23 +385,26 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
 
         <section className="final-cta" aria-labelledby="final-title">
           <div className="page-shell final-content reveal">
-            <p className="section-index">{t("finalCta.index")}</p>
+            <p className="section-index">{t(ended ? "finalCta.endedIndex" : "finalCta.index")}</p>
             <h2 id="final-title">
-              {t.rich("finalCta.title", {
+              {t.rich(ended ? "finalCta.endedTitle" : "finalCta.title", {
                 break: () => <br />,
                 em: (chunks) => <em>{chunks}</em>,
               })}
             </h2>
-            <p>{t("finalCta.description")}</p>
+            <p>{t(ended ? "finalCta.endedDescription" : applicationsClosed ? "finalCta.inProgressDescription" : "finalCta.description")}</p>
             <div className="final-ticket-actions">
-            {env.NEXT_PUBLIC_IS_SELLING_TICKETS_OPENED && (
+            {ended && <a className="primary-button light" href={facebookPageUrl} target="_blank" rel="noopener">
+              <span>{t("hero.highlights")}</span><span aria-hidden="true">↗</span>
+            </a>}
+            {showTickets && (
               <SessionAwareLink className="primary-button light" destination="/tickets" signedInLabel={t("hero.buyTickets")} signedOutLabel={t("hero.buyTickets")} />
             )}
             {env.NEXT_PUBLIC_IS_REGISTRATION_OPENED && (
               <SessionAwareLink
                 className="primary-button light ticket-registration-link"
                 signedInLabel={t("finalCta.portal")}
-                signedOutLabel={t("finalCta.button")}
+                signedOutLabel={t(applicationsClosed ? "finalCta.portal" : "finalCta.button")}
               />
             )}</div>
           </div>
@@ -442,6 +454,7 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
             <a href="#about">{t("footer.competition")}</a>
             <a href="#journey">{t("footer.timeline")}</a>
             <a href="#mentors-sponsors">{t("footer.partners")}</a>
+            <Link href="/rulebook">{t("footer.rulebook")}</Link>
             <a href="https://www.facebook.com/MarketingAllStarChallenge" target="_blank" rel="noopener">{t("footer.news")}</a>
           </div>
         </div>
@@ -454,9 +467,10 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
   );
 }
 
-function DeadlineCountdown({ config }: { config: CountdownConfig }) {
+/** Starts from the server's time, so the first page already shows the right state. */
+function DeadlineCountdown({ config, initialNow }: { config: CountdownConfig; initialNow: number }) {
   const t = useTranslations("Home.countdown");
-  const [now, setNow] = useState<number | null>(null);
+  const [now, setNow] = useState(initialNow);
 
   useEffect(() => {
     const update = () => setNow(Date.now());
@@ -467,10 +481,10 @@ function DeadlineCountdown({ config }: { config: CountdownConfig }) {
 
   const openAt = new Date(config.openAt).getTime();
   const closeAt = new Date(config.closeAt).getTime();
-  const isBeforeOpen = now !== null && now < openAt;
-  const isClosed = now !== null && now >= closeAt;
+  const isBeforeOpen = now < openAt;
+  const isClosed = now >= closeAt;
   const activeTarget = isBeforeOpen ? openAt : closeAt;
-  const remaining = now === null ? 0 : Math.max(0, activeTarget - now);
+  const remaining = Math.max(0, activeTarget - now);
   const days = Math.floor(remaining / 86_400_000);
   const hours = Math.floor((remaining / 3_600_000) % 24);
   const minutes = Math.floor((remaining / 60_000) % 60);
@@ -529,6 +543,7 @@ function TimelineItem({
   title,
   summary,
   detail,
+  phase,
   finale = false,
 }: {
   marker: string;
@@ -536,13 +551,19 @@ function TimelineItem({
   title: string;
   summary: string;
   detail: string;
+  phase: RoundPhase;
   finale?: boolean;
 }) {
+  const t = useTranslations("Home.journey.phases");
   return (
-    <article className={`timeline-item${finale ? " finale-item" : ""}`} role="listitem">
+    <article className={`timeline-item${finale ? " finale-item" : ""}`} role="listitem" data-phase={phase}
+      aria-current={phase === "current" ? "step" : undefined}>
       <div className="timeline-marker"><span>{marker}</span></div>
       <div className="timeline-copy">
-        <span className="timeline-date">{date}</span>
+        <p className="timeline-meta">
+          <span className="timeline-date">{date}</span>
+          {phase !== "upcoming" && <span className="timeline-phase">{t(phase)}</span>}
+        </p>
         <h3 className="timeline-title">{title}</h3>
         <span className="timeline-summary">{summary}</span>
         <p className="timeline-detail">{detail}</p>

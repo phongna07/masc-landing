@@ -16,8 +16,10 @@ import { toast } from "sonner";
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { trpc } from "@/utils/trpc";
 import { useAdminRoundOptions } from "../use-round-options";
+import { AdminPagination, AdminSearch, useListControls } from "../admin-list-controls";
 import { AdminEmpty, AdminError, AdminHeading, AdminLoading, AdminMetrics, formatBirthdate, formatDate } from "../admin-state";
 
+const pageSize = 25;
 type TeamFilter = "all" | "rejected" | "pending_applications" | `track:${string}`;
 
 export default function ScreeningPage() {
@@ -35,6 +37,7 @@ export default function ScreeningPage() {
 	const usesTracks = (config?.trackMode ?? "none") !== "none";
 	const activeTracks = config?.tracks.filter((track) => track.isActive) ?? [];
 	const [teamFilter, setTeamFilter] = useState<TeamFilter>("pending_applications");
+	const { text, setText, search, page, setPage } = useListControls();
 	const [selectedTracks, setSelectedTracks] = useState<Record<string, string>>({});
 	const [preview, setPreview] = useState<{ url: string; memberName: string; filename: string } | null>(null);
 	const [proofTeam, setProofTeam] = useState<{ id: string; name: string } | null>(null);
@@ -71,7 +74,10 @@ export default function ScreeningPage() {
 	};
 	const teamFilters: TeamFilter[] = ["all", "rejected", "pending_applications",
 		...(usesTracks ? activeTracks.map((track) => `track:${track.id}` as const) : [])];
-	const visible = teams.data?.filter((team) => {
+	const query = search.toLowerCase();
+	const matching = teams.data?.filter((team) => {
+		if (query && ![team.name, team.captainName, team.captainEmail, ...team.members.map((member) => member.fullName)]
+			.some((value) => value?.toLowerCase().includes(query))) return false;
 		if (teamFilter === "all") return true;
 		if (teamFilter === "rejected") return team.status === "rejected";
 		if (teamFilter === "pending_applications") {
@@ -79,6 +85,9 @@ export default function ScreeningPage() {
 		}
 		return team.assignedTrack?.id === teamFilter.slice("track:".length);
 	}) ?? [];
+	// Approving the last team on a page leaves that page empty, so step back to one that has teams.
+	const currentPage = Math.min(page, Math.max(0, Math.ceil(matching.length / pageSize) - 1));
+	const visible = matching.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
 	const trackChoices = (team: { preferences: { id: string; name: string }[] }) =>
 		config?.trackMode === "ranked_preferences" && team.preferences.length ? team.preferences : activeTracks;
 
@@ -93,6 +102,7 @@ export default function ScreeningPage() {
 			{screeningRounds.data.map((option) => <Button key={option.id} size="sm" variant="ghost" aria-pressed={option.id === round}
 				className="admin-status-filter-button" onClick={() => {
 					setTeamFilter("pending_applications");
+					setText("");
 					router.replace(`/admin/screening?round=${encodeURIComponent(option.id)}` as Route);
 				}}>{roundLabel(option.id)}</Button>)}
 		</div>}
@@ -108,11 +118,11 @@ export default function ScreeningPage() {
 		{usesTracks && (stats.isPending ? <TrackDistributionSkeleton /> : stats.data
 			? <TrackDistribution tracks={stats.data.trackAssignments} locale={locale} /> : null)}
 		<div className="admin-team-toolbar screening-toolbar" role="toolbar" aria-label={t("screening.teamFilter")}>
-			<span className="screening-displayed-count">{t("screening.displayedTeams", { count: visible.length })}</span>
+			<span className="screening-displayed-count">{t("screening.displayedTeams", { count: matching.length })}</span>
 			<span className="screening-filter-label">{t("screening.filterLabel")}</span>
 			{teamFilters.map((filter) => <Button key={filter}
 				aria-pressed={teamFilter === filter} className="admin-status-filter-button" data-status={filter}
-				size="sm" variant="ghost" onClick={() => setTeamFilter(filter)}>
+				size="sm" variant="ghost" onClick={() => { setTeamFilter(filter); setPage(0); }}>
 				{filter === "all" ? t("teams.filterAll")
 					: filter === "rejected" ? t("screening.filterRejectedTeams")
 						: filter === "pending_applications" ? t("screening.filterPendingApplications")
@@ -122,10 +132,12 @@ export default function ScreeningPage() {
 				<RefreshCwIcon />{t("actions.retry")}
 			</Button>
 		</div>
+		<AdminSearch label={t("screening.search")} value={text} onChange={setText} />
 		{teams.isPending ? <AdminLoading /> : teams.isLoadingError ? <AdminError title={t("errors.loadTitle")}
 			description={t("screening.loadError")} retry={() => teams.refetch()} retryLabel={t("actions.retry")} />
 			: teams.data.length === 0 ? <AdminEmpty title={t("screening.emptyTitle")} description={t("screening.emptyDescription")} />
-				: <Card className="admin-table-card"><CardContent className="admin-table-scroll">
+				: matching.length === 0 ? <AdminEmpty title={t("screening.noMatchesTitle")} description={t("screening.noMatchesDescription")} />
+				: <><Card className="admin-table-card"><CardContent className="admin-table-scroll">
 					<table className="admin-table screening-table"><thead><tr>
 						<th>{t("fields.team")}</th><th>{t("teams.admissionMethod")}</th>
 						<th>{t("fields.status")}</th>
@@ -196,7 +208,8 @@ export default function ScreeningPage() {
 							</div></td>
 						</tr>;
 					})}</tbody></table>
-			</CardContent></Card>}
+				</CardContent></Card>
+				{matching.length > pageSize && <AdminPagination page={currentPage} pageSize={pageSize} total={matching.length} onChange={setPage} />}</>}
 		<Dialog open={preview !== null} onOpenChange={(open) => { if (!open) setPreview(null); }}>
 			<DialogContent className="screening-cv-dialog">
 				<DialogHeader className="screening-cv-dialog-header">

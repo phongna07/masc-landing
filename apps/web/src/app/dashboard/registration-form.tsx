@@ -22,6 +22,8 @@ import { type FormEvent, useId, useState } from "react";
 import { toast } from "sonner";
 
 import FileInput from "@/components/file-input";
+import UploadProgress from "@/components/upload-progress";
+import { uploadFile as sendFile } from "@/lib/upload-file";
 import { useRegistrationDraft, useSaveRegistrationDraft } from "@/lib/registration-draft";
 import { trpc } from "@/utils/trpc";
 import { Field } from "./dashboard-parts";
@@ -118,6 +120,7 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
   const [cvFiles, setCvFiles] = useState<(File | null)[]>(() => Array.from({ length: teammates.length + 1 }, () => null));
   const [proofFiles, setProofFiles] = useState<File[][]>(() => Array.from({ length: teammates.length + 1 }, () => []));
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [preferenceIds, setPreferenceIds] = useState(() => Array.from({ length: round.preferenceCount }, (_, index) => {
     const saved = restored?.preferenceIds?.[index];
     return round.tracks.some((track) => track.id === saved) ? saved! : "";
@@ -325,14 +328,13 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
     return isValid;
   };
 
-  const uploadFile = async (memberIndex: number, kind: RegistrationUploadKind, file: File) => {
+  const uploadFile = async (memberIndex: number, kind: RegistrationUploadKind, file: File, onSent: (file: File, bytes: number) => void) => {
     const mimeType = kind === "cv" ? "application/pdf" : roundOneCvProofFileInfo(file.name, file.type)?.mimeType;
     if (!mimeType) throw new Error("UNSUPPORTED_FILE");
     const metadata = { filename: file.name, mimeType, fileSize: file.size };
     const signed = await withRegistrationFileContext(createUploadUrl.mutateAsync({ round: round.id, kind, ...metadata }),
       { kind, memberIndex, filename: file.name });
-    const response = await fetch(signed.uploadUrl, { method: "PUT", body: file, headers: { "Content-Type": mimeType } });
-    if (!response.ok) throw new Error("UPLOAD_FAILED");
+    await sendFile(signed.uploadUrl, file, mimeType, (bytes) => onSent(file, bytes));
     return { memberIndex, kind, uploadId: signed.uploadId, ...metadata };
   };
 
@@ -352,16 +354,25 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
     }
     setUploading(true);
     let uploadStage: RegistrationUploadKind | "finalize" = "cv";
+    const allFiles = [...(form.cv ? cvFiles.flatMap((file) => file ?? []) : []), ...(form.proofs.enabled ? proofFiles.flat() : [])];
+    const totalBytes = allFiles.reduce((sum, file) => sum + file.size, 0);
+    const sentBytes = new Map<File, number>();
+    const onSent = (file: File, bytes: number) => {
+      sentBytes.set(file, bytes);
+      setUploadProgress(Math.min(1, [...sentBytes.values()].reduce((sum, sent) => sum + sent, 0) / totalBytes));
+    };
+    if (allFiles.length) setUploadProgress(0);
     try {
       const cvUploads = form.cv
-        ? await Promise.all(cvFiles.map((file, index) => uploadFile(index, "cv", file!)))
+        ? await Promise.all(cvFiles.map((file, index) => uploadFile(index, "cv", file!, onSent)))
         : [];
       uploadStage = "proof";
       const selectedProofs = form.proofs.enabled
         ? proofFiles.flatMap((files, memberIndex) => files.map((file) => ({ memberIndex, file })))
         : [];
-      const proofUploads = await mapWithConcurrency(selectedProofs, 4, ({ memberIndex, file }) => uploadFile(memberIndex, "proof", file));
+      const proofUploads = await mapWithConcurrency(selectedProofs, 4, ({ memberIndex, file }) => uploadFile(memberIndex, "proof", file, onSent));
       uploadStage = "finalize";
+      setUploadProgress(null);
       await register.mutateAsync({
         round: round.id,
         teamName,
@@ -428,7 +439,7 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
           form: t(uploadStage === "proof" ? "registration.cvProofs.uploadError" : "registration.cv.uploadError"),
         }));
       }
-    } finally { setUploading(false); }
+    } finally { setUploading(false); setUploadProgress(null); }
   };
 
   const mutationError = register.error
@@ -640,6 +651,7 @@ export function RegistrationForm({ session, round, path, maxCvFileSize }: {
       </Card>}
 
       {(errors.form || mutationError) && <p className="form-error" role="alert">{errors.form || mutationError}</p>}
+      {uploadProgress !== null && <UploadProgress value={uploadProgress} />}
       <div className="registration-submit">
         <p>{t("registration.submitNote")}</p>
         <div className="registration-submit-action">

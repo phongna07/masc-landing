@@ -9,8 +9,11 @@
       "tickets": "Buy tickets",
       "myTickets": "My tickets",
       "order": "Ticket order",
-      "admin": "Admin"
-    }
+      "admin": "Admin",
+      "rulebook": "Competition rulebook"
+    },
+    "rulebookDescription": "The official rules of Marketing All-Star Challenge 2026: eligibility, rounds, team rights and responsibilities.",
+    "rulebookLanguageNote": "The official rulebook is published in Vietnamese."
   },
   "Email": {
     "footerNote": "This email was sent automatically and cannot receive replies. If you need help, please email masc26.work@gmail.com."
@@ -42,7 +45,10 @@
       "news": "News",
       "login": "Log in",
       "ticketsLabel": "Buy admission tickets",
-      "tickets": "Buy tickets"
+      "tickets": "Buy tickets",
+      "openMenu": "Open menu",
+      "rulebook": "Rulebook",
+      "dashboard": "Dashboard"
     },
     "hero": {
       "eyebrow": "Kotler Klub - VinUni House of Marketers",
@@ -57,7 +63,8 @@
       "age": "Ages 18-22",
       "applications": "Preliminary round (20/7 - 10/8)",
       "scroll": "Scroll to discover",
-      "buyTickets": "Buy tickets"
+      "buyTickets": "Buy tickets",
+      "highlights": "See the highlights"
     },
     "countdown": {
       "aria": "{days} days, {hours} hours, {minutes} minutes, {seconds} seconds",
@@ -122,8 +129,8 @@
         "round1": {
           "date": "01/09 - 20/09",
           "title": "Round 1: The Star Gathering (Mentoring Round)",
-          "summary": "The top 20% from the Qualifying Round and All-Star applicants gather for a head-to-head challenge.",
-          "detail": "Each team chooses 1 of 3 mentor-led tracks to sharpen an initial idea into a compelling proposal. The top 2 teams from each track join the top 2 Qualifying Round teams in Round 2."
+          "summary": "The top 20% from the Preliminary Round and All-Star applicants gather for a head-to-head challenge.",
+          "detail": "Each team chooses 1 of 3 mentor-led tracks to sharpen an initial idea into a compelling proposal. The top 2 teams from each track join the top 2 Preliminary Round teams in Round 2."
         },
         "round2": {
           "date": "03/10 - 11/10",
@@ -143,6 +150,10 @@
           "summary": "The top 4 defend their live campaigns before the Jury, turning their journey into a legacy that lasts beyond the competition.",
           "detail": "The 2 teams with the strongest campaigns face a live Mini Case at the Grand Finale to crown the MASC'26 Champion and inspire the next generation of Marketers."
         }
+      },
+      "phases": {
+        "past": "Completed",
+        "current": "Happening now"
       }
     },
     "criteria": {
@@ -154,9 +165,12 @@
       "round2": "Round 2 - The Stellar Forge",
       "round2Title": "Practical creativity & social impact",
       "round2Description": "Solve the Diamond Sponsor's challenge by balancing breakthrough creativity, practical application, and meaningful positive community impact.",
-      "finale": "Finale - The Infinite Glow",
+      "finale": "Finale - The Infinite Legacy",
       "finaleTitle": "Live execution & Mini Case challenge",
-      "finaleDescription": "Defend live executed campaign results before the judges, then Top 2 solve an unseen Mini Case live on stage under real-time pressure."
+      "finaleDescription": "Defend live executed campaign results before the judges, then Top 2 solve an unseen Mini Case live on stage under real-time pressure.",
+      "practical": "Practical Round - The Cosmic Blast",
+      "practicalTitle": "Real execution & measured results",
+      "practicalDescription": "Launch the campaign in the market, test it, and measure genuine results with guidance from mentors."
     },
     "mentors": {
       "index": "Mentors",
@@ -189,9 +203,13 @@
     "finalCta": {
       "index": "Ready to rise",
       "title": "Push your boundaries,<break></break>become a <em>Hypernova</em>",
-      "description": "Applications are open July 20 – Aug 7 for ambitious marketing talent aged 18–22 nationwide.",
+      "description": "Applications are open July 20 – August 10 for ambitious marketing talent aged 18–22 nationwide.",
       "button": "Apply now",
-      "portal": "Open Dashboard"
+      "portal": "Open Dashboard",
+      "inProgressDescription": "Applications have closed and the competition is under way. Teams can follow their progress on the Dashboard.",
+      "endedIndex": "Thank you",
+      "endedTitle": "The 2026 season<break></break>has <em>come to a close</em>",
+      "endedDescription": "Thank you to every participant, mentor, partner and guest who shared the Hypernova journey. Follow our Facebook page for highlights and news."
     },
     "footer": {
       "brand": "Marketing All-Star<break></break>Challenge 2026",
@@ -211,7 +229,8 @@
       "partners": "Partners",
       "news": "News",
       "hosted": "Hosted by Kotler Klub, VinUniversity",
-      "backToTop": "Back to top ↑"
+      "backToTop": "Back to top ↑",
+      "rulebook": "Rulebook"
     }
   },
   "Auth": {
@@ -221,18 +240,12 @@
     "secureSignIn": "Secure authentication powered by Google",
     "google": {
       "button": "Continue with Google",
-      "rulebook": {
-        "instruction": "Please scroll through the entire rulebook to enable acceptance.",
-        "discard": "Discard",
-        "accept": "Accept terms"
-      },
       "cancelled": "Google sign-in was cancelled. Please try again.",
       "allowPopups": "Allow popups to continue with Google.",
       "failed": "Unable to start Google sign-in. Please retry.",
       "completing": "Completing Google sign-in…",
       "opened": "Complete Google sign-in in the popup window."
     },
-    "rulebookTitle": "MASC '26 competition rulebook",
     "assurance": {
       "eyebrow": "Privacy & access",
       "title": "Your account, handled responsibly",
@@ -433,7 +446,8 @@
       "loading": "Loading…",
       "retry": "Try again",
       "close": "Close",
-      "myTickets": "My tickets"
+      "myTickets": "My tickets",
+      "uploadProgress": "Uploading files… {percent}%"
     },
     "validation": {
       "required": "This field is required.",
@@ -862,7 +876,9 @@
         "title": "Deliverables",
         "description": "Each deliverable also needs its own switch to be open."
       },
-      "noApplicableRounds": "No rounds use this setting."
+      "noApplicableRounds": "No rounds use this setting.",
+      "confirmTitle": "{action}?",
+      "confirmDescription": "This applies to {name} and takes effect for participants immediately."
     },
     "announcements": {
       "title": "Announcements",
@@ -1025,7 +1041,10 @@
       "roundTitle": "{roundLabel} screening",
       "roundPicker": "Choose a round to screen",
       "noRoundsTitle": "No rounds need screening",
-      "noRoundsDescription": "Rounds with a reviewed application or track division appear here."
+      "noRoundsDescription": "Rounds with a reviewed application or track division appear here.",
+      "search": "Search by team, member or email",
+      "noMatchesTitle": "No matching teams",
+      "noMatchesDescription": "Try another search or filter."
     },
     "teams": {
       "title": "Teams",
@@ -1683,6 +1702,10 @@
         "attempts": "Attempts must be a whole number between 1 and 20.",
         "fileSize": "Enter a whole number of MiB, or leave it empty to use the default limit.",
         "fileTypes": "Select at least one file type."
+      },
+      "archiveConfirmation": {
+        "title": "Archive this round?",
+        "description": "{round} will no longer be shown to participants. Its data is kept and you can restore it later."
       }
     },
     "pagination": {
@@ -2333,7 +2356,21 @@
       "freeAmount": "Free ({amount})",
       "freeAmountHelp": "Enter 0 VND to issue free tickets."
     },
-    "salesLog": "Sales logs"
+    "salesLog": "Sales logs",
+    "cancelCheckoutConfirm": {
+      "title": "Cancel this payment?",
+      "description": "Your reserved tickets will be released and the payment link will stop working. Do not cancel if you have already transferred the money.",
+      "keep": "Keep payment"
+    },
+    "revokeConfirm": {
+      "title": "Revoke this ticket?",
+      "description": "The holder will no longer be admitted with this ticket. This cannot be undone."
+    },
+    "replaceConfirm": {
+      "title": "Replace the ticket code?",
+      "description": "The current code stops working immediately. You will need to send the holder the new ticket image."
+    },
+    "keepTicket": "Cancel"
   },
   "EntranceInfo": {
     "title": "Entrance information",
