@@ -1,43 +1,30 @@
 # Repository Guidelines
 
-## Non-negotiable command rules
+## Command rules
 
-- Run project commands from the repository root: **/home/phong/masc-landing**.
-- This is a pnpm workspace. Use pnpm; do not substitute npm, yarn, bun, or npx. The repository does not require a fixed pnpm version.
-- In WSL, use Linux installations of Node.js and pnpm. Do not invoke pnpm.cmd, pnpm.exe, Windows Node.js, PowerShell, or wsl.exe from an already-running WSL shell.
+- Run project commands from the repository root (`git rev-parse --show-toplevel`). The checkout path differs between machines, so do not hardcode it.
+- This is a pnpm workspace. Use pnpm; do not substitute npm, yarn, bun, or npx. The version is pinned by `packageManager` in the root package.json.
 - Do not guess package scripts. Read the root and owning package's package.json, then use one of the commands documented below.
-- Do not apply database changes merely to validate code. db:migrate and db:push alter the configured database and require confirmation of the target first.
+- Database changes are pre-authorized; see [Database access](#database-access).
 
-## WSL runtime preflight
+## Runtime setup
 
-Before installing dependencies or running pnpm in a fresh agent session, run:
+Node.js 22 or newer and the pinned pnpm are required. Check with `node --version` and `pnpm --version`.
 
-~~~bash
-pwd
-command -v node
-command -v pnpm
-node --version
-pnpm --version
-~~~
-
-Expected results:
-
-- pwd is **/home/phong/masc-landing**.
-- node and pnpm resolve to Linux paths, normally under /usr, ~/.local, or a WSL-side version manager directory.
-- Neither executable resolves under /mnt/c/.
-- pnpm --version completes successfully.
-
-If node is missing or pnpm resolves to a Windows npm shim such as /mnt/c/Users/.../AppData/Roaming/npm/pnpm, stop and report the runtime problem. Do not work around it with a different package manager or install global tooling with sudo. The user must activate/install Node.js and pnpm inside WSL using their chosen version manager or Corepack.
+- If pnpm is missing, activate the pinned version with `corepack enable pnpm`. If Corepack would write to a system directory, add `--install-directory` with the directory containing the active `node`.
+- If Node.js itself is missing, report it instead of installing it system-wide.
+- On WSL, node and pnpm must be Linux installations. If either resolves under /mnt/c/, report it; do not use Windows executables from WSL.
 
 ## Workspace map
 
 The workspace includes each immediate subdirectory of apps/ and packages/.
 
 - **apps/web** (package name **web**): Next.js 16 App Router application. Routes and route handlers are in src/app, app-only components in src/components, translations in messages, and images/fonts in src/assets.
+- **apps/pdf-exporter** (**pdf-exporter**): Node.js background worker that claims export jobs from the database and streams submission ZIP archives to R2. Deployed through render.yaml.
 - **packages/ui** (**@masc-landing/ui**): shared shadcn/Tailwind components, hooks, utilities, and global styles. It exports source files directly; there is no separate UI build output.
-- **packages/api** (**@masc-landing/api**): tRPC context, routers, registration/round business rules, email delivery, and R2 file operations.
+- **packages/api** (**@masc-landing/api**): tRPC context, routers, registration/round business rules, ticketing and payments, email delivery, and R2 file operations.
 - **packages/auth** (**@masc-landing/auth**): Better Auth setup backed by the database package.
-- **packages/db** (**@masc-landing/db**): Drizzle/Neon database client, schema files in src/schema, and generated migrations in src/migrations.
+- **packages/db** (**@masc-landing/db**): Drizzle/Neon database client, schema files in src/schema, and migrations in src/migrations.
 - **packages/env** (**@masc-landing/env**): validated server and browser environment variables through the ./server and ./web exports.
 - **packages/config** (**@masc-landing/config**): shared strict TypeScript configuration.
 
@@ -45,72 +32,49 @@ Import app code through **@/** and shared code through public workspace exports 
 
 ## Install and development commands
 
-Run all commands below from the repository root.
-
 ~~~bash
-pnpm install
-pnpm dev:web
-pnpm dev
+pnpm install --frozen-lockfile   # install without changing the lockfile
+pnpm install                     # install after changing dependencies; keep pnpm-lock.yaml in sync
+pnpm dev:web                     # web app on http://localhost:3000 (long-running)
 ~~~
 
-- pnpm install installs and links the entire workspace. Keep pnpm-lock.yaml in sync when dependencies change. Use pnpm install --frozen-lockfile for a clean verification that must not update the lockfile.
-- pnpm dev:web starts only the web package and is the normal local-development command.
-- pnpm dev recursively starts every package script named dev; it is a long-running convenience command, not a validation command.
-- Use pnpm --filter PACKAGE_NAME, not a directory-name guess, for package-scoped work. Relevant names are web, @masc-landing/ui, @masc-landing/api, @masc-landing/auth, @masc-landing/db, and @masc-landing/env.
+Run long-running commands in the background. For package-scoped work use `pnpm --filter PACKAGE_NAME` with a package name from the workspace map, not a directory name.
 
-## TypeScript checks
+### Environment variables
 
-The root pnpm check-types runs only package scripts that actually exist. At present, only @masc-landing/ui defines check-types, so this command does **not** check the web app or every shared package.
+Local values belong in the gitignored apps/web/.env; apps/web/.env.example documents every variable. If required values are missing, report that clearly. Do not create fake secrets, commit an .env file, print secret values, or bypass validation with SKIP_ENV_VALIDATION unless the user explicitly asks.
 
-Use these commands deliberately:
+### PDF exporter
 
-~~~bash
-# Existing recursive package-script check (currently UI only)
-pnpm check-types
-
-# Required check for the Next.js app
-pnpm --filter web exec tsc --noEmit
-
-# Check a touched shared package that has no check-types script
-pnpm --filter @masc-landing/api exec tsc --noEmit
-pnpm --filter @masc-landing/auth exec tsc --noEmit
-pnpm --filter @masc-landing/db exec tsc --noEmit
-pnpm --filter @masc-landing/env exec tsc --noEmit
-~~~
-
-Do not use pnpm exec tsc --noEmit at the workspace root as a substitute for the web check: it reads the root tsconfig.json, not apps/web/tsconfig.json. For a small change, run the web check plus checks for the packages touched. For cross-package changes, run every applicable command above.
-
-## Next.js production build
-
-The authoritative production-build validation is:
+The exporter does not load an .env file itself, so pass one when running it locally:
 
 ~~~bash
-CI=1 NEXT_TELEMETRY_DISABLED=1 pnpm --filter web exec next build --webpack
+pnpm --filter pdf-exporter build
+node --env-file=apps/web/.env apps/pdf-exporter/dist/index.cjs
+curl localhost:3001/health
 ~~~
 
-Always preserve CI=1, NEXT_TELEMETRY_DISABLED=1, and --webpack unless the user explicitly requests different build settings. Run it from the repository root. Do not replace it with next build, pnpm --filter web build, or a Turbopack build when reporting final validation.
+It listens on port 3001, matching PDF_EXPORTER_URL. Rebuild and restart it after changing its source or DATABASE_URL. While running, it polls the active database every 5 seconds, processes pending exports, and deletes expired ZIP archives from R2. Agents may start it when a task needs it.
 
-pnpm build is only the root recursive convenience script; currently it reaches the web package's plain next build script and does not enforce the required environment flags or --webpack. It is therefore not a substitute for the authoritative command above.
+## Database access
 
-The web build validates environment variables imported through @masc-landing/env. Local values belong in the gitignored apps/web/.env. If required values are missing, report that clearly; do not create fake secrets, commit an .env file, or bypass validation with SKIP_ENV_VALIDATION unless the user explicitly asks.
+**The user has granted agents full permission to apply changes to both the development and production databases** configured by DATABASE_URL in apps/web/.env. This covers `pnpm db:migrate`, `pnpm db:push`, and direct SQL. No separate confirmation of the target is needed. The user is testing this project and it is not active in production.
 
-## Drizzle database workflow
+apps/web/.env can hold two connection strings, one active and one commented out. Commands use the active one. Its comments may not say correctly which is which, so in your report, name the database host you changed (never the full URL).
 
-Use the root scripts. They select @masc-landing/db and execute with packages/db as the package working directory, which is important because drizzle.config.ts loads ../../apps/web/.env and writes migrations under packages/db/src/migrations.
+Use the root scripts. They run with packages/db as the working directory, which matters because drizzle.config.ts loads ../../apps/web/.env. Do not run raw drizzle-kit from the repository root.
 
 ~~~bash
-pnpm db:generate
-pnpm db:migrate
-pnpm db:push
-pnpm db:studio
+pnpm db:check      # read-only connection test
+pnpm db:generate   # generate a migration from schema changes
+pnpm db:migrate    # apply pending migrations to the active database
+pnpm db:push       # reconcile the schema directly, without a migration
+pnpm db:studio     # interactive browser; not part of validation
 ~~~
 
-- pnpm db:generate: generate SQL migration files and Drizzle metadata from schema changes. Use this after editing packages/db/src/schema/*; inspect all generated files before keeping them.
-- pnpm db:migrate: apply pending migration files to the database selected by DATABASE_URL. This changes external state; confirm the target database first.
-- pnpm db:push: directly reconcile the schema with the selected database without the normal generated-migration workflow. Treat this as potentially destructive and run it only when the user explicitly wants a push and the target database is confirmed.
-- pnpm db:studio: start Drizzle Studio against the selected database. It is interactive and is not part of routine validation.
-
-Do not run raw drizzle-kit from the repository root, do not manually edit generated migration metadata, and do not assume an .env points at a disposable database. Commit schema changes and their generated migration/metadata files together. For schema-only validation, pnpm db:generate is the normal non-application step; do not follow it with migrate/push automatically.
+- After editing packages/db/src/schema/*, run db:generate, inspect the generated SQL, then apply it with db:migrate when the task needs it.
+- Prefer db:migrate over db:push so that the migration history stays accurate.
+- Do not manually edit generated migration metadata. Commit schema changes and their migration/metadata files together.
 
 ## Coding and ownership conventions
 
@@ -133,15 +97,60 @@ No formatter or linter is configured, so avoid unrelated formatting churn and do
 
 ## Validation and testing
 
-There is no automated test runner or coverage threshold currently configured. Do not claim tests passed when only type checks or a build ran. Validate in proportion to the change:
+Validate in proportion to the change, and report which commands ran. If one cannot run, report the exact blocker.
 
-- Shared TypeScript or UI change: owning-package tsc check plus the web tsc check.
-- Next.js route/component/config change: web tsc, then the authoritative webpack production build when environment variables are available.
-- Cross-package change: all touched package checks, web tsc, and the authoritative production build.
-- Database schema change: owning-package tsc, pnpm db:generate, and inspection of generated SQL/metadata; migrate/push only with target confirmation.
-- Visible UI change: do not automatically open or use a browser session for manual validation in T3 Code, because those sessions are not expected to be logged in. Only check desktop/mobile layouts, keyboard interaction, and both English and Vietnamese locales when the user explicitly requests browser validation and provides or confirms a suitably authenticated session. Otherwise, report that manual browser validation was not performed.
+| Change | Run |
+| --- | --- |
+| Shared TypeScript or UI | Type check for the owning package and web |
+| packages/api logic | API type check, API tests, and web type check |
+| Next.js route, component, or config | Web type check, then the production build |
+| Cross-package | Type checks for all touched packages and web, API tests, and the production build |
+| Database schema | DB type check, db:generate, and inspection of the generated SQL |
+| PDF exporter | Exporter type check, test, and build |
 
-If a required command cannot run because Node/pnpm, dependencies, environment variables, network access, or database access are unavailable, report the exact blocker and the validations that did run.
+Independent checks can run in parallel. Do not run the web type check and the production build at the same time, because both use apps/web/.next/types.
+
+### Type checks
+
+~~~bash
+pnpm --filter web exec next typegen   # fresh checkout only: creates next-env.d.ts and route types
+pnpm --filter web exec tsc --noEmit
+pnpm --filter PACKAGE_NAME exec tsc --noEmit
+~~~
+
+Without the generated next-env.d.ts, the web check fails with "Cannot find module" errors for images. The root `pnpm check-types` covers only @masc-landing/ui and pdf-exporter, and a root-level `pnpm exec tsc --noEmit` does not check the web app; neither replaces the commands above.
+
+### Tests
+
+Tests use the Node.js test runner. The API suite mocks its database and email access.
+
+~~~bash
+# Full API suite
+pnpm --filter @masc-landing/api test
+
+# One API test file
+pnpm --filter @masc-landing/api exec tsx --test --experimental-test-module-mocks src/configurable-rounds.test.ts
+
+# PDF exporter (uses tsx from the API package; the path is relative to packages/api)
+pnpm --filter @masc-landing/api exec tsx --test ../../apps/pdf-exporter/src/archive-files.test.ts
+
+# Web entrance-info data
+node --test apps/web/src/app/admin/entrance-info/entrance-info-data.test.mjs
+~~~
+
+The API test script lists its files explicitly, so add each new API test file to the script in packages/api/package.json.
+
+### Production build
+
+~~~bash
+CI=1 NEXT_TELEMETRY_DISABLED=1 pnpm --filter web exec next build --webpack
+~~~
+
+Always preserve CI=1, NEXT_TELEMETRY_DISABLED=1, and --webpack unless the user explicitly requests different build settings. The root `pnpm build` uses different settings and does not replace this command. The build requires the environment variables in apps/web/.env.
+
+### Browser validation
+
+Do not automatically open a browser session to validate visible UI changes; sessions are not expected to be logged in. Check desktop/mobile layouts, keyboard interaction, and both locales only when the user requests browser validation and provides or confirms a suitably authenticated session. Otherwise, report that it was not performed.
 
 ## Git and pull requests
 
