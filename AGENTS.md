@@ -86,6 +86,8 @@ Keep pages and layouts as Server Components unless hooks, browser APIs, or clien
 
 Before creating or changing UI, inspect existing components and comparable screens. Match the project's established visual style, including typography, spacing, colors, borders, and interaction patterns. Reuse existing components and their variants from packages/ui and apps/web wherever suitable instead of introducing duplicate components or a separate design style.
 
+Colours and breakpoints are listed at the top of apps/web/src/styles/base.css; use those names instead of new values. CSS is loaded per group of pages from apps/web/src/styles/pages, and only base.css and shared.css load everywhere. The landing pages in src/app/(site) are static and get their language from the address, so they must not read cookies or headers. Everything else is in src/app/(app). Send client components their translations through `PageMessages`; `pnpm --filter web test` reports missing ones.
+
 Use the existing Sonner integration and shared toast components for toast notifications and transient alerts. Display them at the bottom right of the screen (`position="bottom-right"`) and follow existing toast usage patterns.
 
 User-facing text must be added to both apps/web/messages/en.json and apps/web/messages/vi.json. Follow these translation guidelines:

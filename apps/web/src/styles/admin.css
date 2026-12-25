@@ -32,7 +32,7 @@
 .admin-heading>p,
 .admin-detail-heading p {
   margin: 0 0 8px;
-  color: #d2a66c;
+  color: var(--gold);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -51,9 +51,9 @@
   width: fit-content;
   margin-top: 12px;
   padding: 4px 8px;
-  color: #d8d0ff;
-  border: 1px solid rgba(123, 102, 255, .32);
-  background: rgba(123, 102, 255, .1);
+  color: var(--lavender);
+  border: 1px solid var(--violet-line);
+  background: var(--violet-tint);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .1em;
@@ -72,7 +72,7 @@
   gap: 11px;
   padding: 13px 14px;
   border: 1px solid transparent;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: .08em;
@@ -86,8 +86,8 @@
 .admin-sidebar nav a:hover,
 .admin-sidebar nav a.is-active {
   color: var(--ink);
-  border-color: rgba(123, 102, 255, .32);
-  background: rgba(123, 102, 255, .1);
+  border-color: var(--violet-line);
+  background: var(--violet-tint);
 }
 
 .admin-main {
@@ -126,9 +126,9 @@
   display: inline-flex;
   width: fit-content;
   padding: 6px 10px;
-  color: #d8d0ff;
-  border: 1px solid rgba(123, 102, 255, .4);
-  background: rgba(123, 102, 255, .12);
+  color: var(--lavender);
+  border: 1px solid var(--violet-line);
+  background: var(--violet-tint);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .08em;
@@ -137,15 +137,15 @@
 }
 
 .admin-heading span {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 15px;
   line-height: 1.65;
 }
 
 .admin-pdf-export-card {
   margin-bottom: 18px;
-  border-color: rgba(123, 102, 255, .28);
-  background: rgba(123, 102, 255, .07);
+  border-color: var(--violet-line);
+  background: var(--violet-tint);
 }
 
 .admin-pdf-export-card [data-slot="card-content"] {
@@ -178,12 +178,12 @@
 
 .admin-pdf-export-copy p {
   margin: 4px 0 7px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 14px;
 }
 
 .admin-pdf-export-copy span {
-  color: rgba(255, 255, 255, .76);
+  color: var(--text-soft);
   font-size: 13px;
 }
 
@@ -192,9 +192,9 @@
   width: fit-content;
   margin: 0 0 8px;
   padding: 6px 10px;
-  color: #e1dbff;
-  border: 1px solid rgba(123, 102, 255, .45);
-  background: rgba(123, 102, 255, .16);
+  color: var(--lavender);
+  border: 1px solid var(--violet-line);
+  background: var(--violet-tint-strong);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .06em;
@@ -222,8 +222,8 @@
 
 .admin-metric-card,
 .admin-metrics-error {
-  border-color: rgba(255, 255, 255, .16);
-  background: rgba(17, 16, 20, .76);
+  border-color: var(--line);
+  background: var(--panel);
 }
 
 .admin-metric-card [data-slot="card-content"] {
@@ -231,7 +231,7 @@
 }
 
 .admin-metric-card dt {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -258,7 +258,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px 18px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -305,7 +305,7 @@
 }
 
 .admin-upload-limit-form [data-slot="label"] {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -324,9 +324,9 @@
   display: grid;
   min-width: 58px;
   place-items: center;
-  color: var(--muted);
+  color: var(--text-muted);
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, .04);
+  background: var(--tint-2);
   font-size: 13px;
   font-weight: 700;
 }
@@ -352,7 +352,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .admin-upload-limit-form {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -369,8 +369,8 @@
 
 .admin-settings-group {
   min-width: 0;
-  border: 1px solid rgba(255, 255, 255, .19);
-  background: rgba(17, 16, 20, .88);
+  border: 1px solid var(--line);
+  background: var(--panel-solid);
 }
 
 .admin-settings-group-heading {
@@ -391,11 +391,11 @@
 
 .admin-settings-group-trigger:hover,
 .admin-settings-group-trigger[data-panel-open] {
-  background: rgba(123, 102, 255, .08);
+  background: var(--violet-tint);
 }
 
 .admin-settings-group-trigger:focus-visible {
-  outline: 2px solid #f2d584;
+  outline: 2px solid var(--highlight);
   outline-offset: -3px;
 }
 
@@ -413,7 +413,7 @@
 }
 
 .admin-settings-group-description {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 14px;
   font-weight: 400;
   line-height: 1.65;
@@ -423,7 +423,7 @@
   flex-shrink: 0;
   width: 20px;
   height: 20px;
-  color: #f2d584;
+  color: var(--highlight);
 }
 
 .admin-settings-group-trigger[data-panel-open]>svg {
@@ -479,7 +479,7 @@
 
 .admin-countdown-field [data-slot="label"],
 .admin-countdown-timezone {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -491,7 +491,7 @@
   justify-self: start;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .admin-countdown-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -514,8 +514,8 @@
   display: grid;
   gap: 14px;
   padding: 14px;
-  border: 1px solid rgba(255, 255, 255, .16);
-  background: rgba(17, 16, 20, .88);
+  border: 1px solid var(--line);
+  background: var(--panel-solid);
 }
 
 .admin-preference-setting-main {
@@ -536,7 +536,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, .1);
+  border-top: 1px solid var(--line-soft);
 }
 
 .admin-track-description-control>div {
@@ -549,7 +549,7 @@
 	max-width: 680px;
 	max-height: 72px;
 	overflow: hidden;
-	color: var(--muted);
+	color: var(--text-muted);
 	font-size: 12px;
 	line-height: 1.5;
 	overflow-wrap: anywhere;
@@ -591,7 +591,7 @@
 }
 
 .admin-track-description-preview a {
-	color: #bde7ad;
+	color: var(--success);
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
@@ -616,7 +616,7 @@
   display: grid;
   gap: 10px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, .1);
+  border-top: 1px solid var(--line-soft);
 }
 
 .admin-problem-statement-heading {
@@ -642,7 +642,7 @@
 
 .admin-problem-statement-current>svg {
   flex: 0 0 auto;
-  color: #d2a66c;
+  color: var(--gold);
 }
 
 .admin-problem-statement-current>div {
@@ -664,7 +664,7 @@
 
 .admin-problem-statement-current span {
   margin-top: 3px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
 }
 

@@ -343,7 +343,7 @@ export default function HomePage({ countdown, locale, now }: { countdown: Countd
                     src={mentor.image}
                     alt={t("mentors.portraitAlt", { name: mentor.name })}
                     fill
-                    sizes="(max-width: 720px) 72vw, (max-width: 1100px) 36vw, 260px"
+                    sizes="(max-width: 680px) 72vw, (max-width: 1100px) 36vw, 260px"
                     placeholder="blur"
                   />
                 </div>

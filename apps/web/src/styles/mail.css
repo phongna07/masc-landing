@@ -25,18 +25,18 @@
 }
 
 .mail-status-pending {
-  color: #f2d584;
-  border-color: rgba(242, 213, 132, .32);
+  color: var(--highlight);
+  border-color: var(--highlight-line);
 }
 
 .mail-status-sent {
-  color: #bde7ad;
-  border-color: rgba(137, 210, 110, .3);
+  color: var(--success);
+  border-color: var(--success-line);
 }
 
 .mail-status-failed {
-  color: #ff9189;
-  border-color: rgba(255, 107, 98, .35);
+  color: var(--danger);
+  border-color: var(--danger-line);
 }
 
 .admin-heading-actions,
@@ -77,8 +77,8 @@
 
 .mail-campaign-form-card,
 .mail-campaign-preview-card {
-  border-color: rgba(255, 255, 255, .14);
-  background: rgba(17, 16, 20, .76);
+  border-color: var(--line-soft);
+  background: var(--panel);
 }
 
 .mail-campaign-form-card [data-slot="card-title"],
@@ -115,7 +115,7 @@
   min-height: 34px;
   border: 1px solid var(--line);
   border-radius: 0;
-  background: rgba(255, 255, 255, .04);
+  background: var(--tint-2);
   color: var(--foreground);
   padding: 6px 9px;
 }
@@ -123,7 +123,7 @@
 .admin-management-form select option,
 .mail-form-field>select option,
 .mail-campaign-preview-card select option {
-  background: #17161b;
+  background: var(--raised);
 }
 
 .mail-audience-grid,
@@ -154,7 +154,7 @@
   margin: 0 0 18px;
   border-left: 3px solid var(--gold);
   padding: 10px 12px;
-  background: rgba(210, 166, 108, .08);
+  background: var(--gold-tint);
   font-size: 13px;
 }
 
@@ -170,7 +170,7 @@
   gap: 14px;
   border: 1px solid var(--line);
   padding: 16px;
-  background: rgba(255, 255, 255, .02);
+  background: var(--tint-1);
 }
 
 .admin-round-builder-list {
@@ -206,7 +206,7 @@
 
 .mail-filter-checks legend {
   padding: 0 6px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -224,20 +224,20 @@
   gap: 8px;
   border-left: 3px solid var(--gold);
   padding: 10px 12px;
-  background: rgba(210, 166, 108, .08);
+  background: var(--gold-tint);
   font-size: 13px;
 }
 
 .mail-match-count span,
 .mail-editor-actions span,
 .mail-preview-empty {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .mail-rich-text-editor {
 	overflow: hidden;
-	border: 1px solid rgba(255, 255, 255, .28);
-	background: #f7f5f1;
+	border: 1px solid var(--line-strong);
+	background: var(--ink);
 	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 8px 24px rgba(0, 0, 0, .2);
 }
 
@@ -256,7 +256,7 @@
 	gap: 3px;
 	padding: 6px;
 	border-bottom: 1px solid rgba(28, 25, 32, .2);
-	background: #e9e5de;
+	background: var(--ink);
 	color: #242127;
 }
 
@@ -272,7 +272,7 @@
 
 .mail-rich-text-toolbar [data-slot="button"][aria-pressed="true"] {
 	border-color: #795221;
-	background: #d4af78;
+	background: var(--gold);
 	color: #21170b;
 }
 
@@ -350,19 +350,19 @@
 
 .mail-link-field p {
 	margin: 0;
-	color: #ff9189;
+	color: var(--danger);
 	font-size: 12px;
 }
 
 .mail-placeholder-help {
   padding: 14px;
-  border: 1px dashed rgba(210, 166, 108, .36);
-  background: rgba(210, 166, 108, .05);
+  border: 1px dashed var(--gold-line);
+  background: var(--gold-tint);
 }
 
 .mail-placeholder-help p {
   margin: 6px 0 10px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -376,8 +376,8 @@
 .mail-placeholder-help code {
   padding: 4px 6px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, .05);
-  color: #f2d584;
+  background: var(--tint-2);
+  color: var(--highlight);
   font-size: 12px;
 }
 
@@ -410,7 +410,7 @@
 }
 
 .mail-preview-content dt {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .mail-preview-content dd {
@@ -458,7 +458,7 @@
 
 .mail-team-heading p {
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -481,8 +481,8 @@
 
 .mail-status-not_sent,
 .mail-status-sending {
-  color: #f2d584;
-  border-color: rgba(242, 213, 132, .32);
+  color: var(--highlight);
+  border-color: var(--highlight-line);
 }
 
 .mail-status-sending {
@@ -498,7 +498,7 @@
   display: block;
   max-width: 260px;
   margin-top: 5px;
-  color: #ff9189;
+  color: var(--danger);
   font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -506,7 +506,7 @@
 }
 
 .mail-ineligible {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 @media (max-width: 1100px) {
@@ -519,7 +519,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 680px) {
   .admin-heading-actions,
   .mail-team-heading,
   .mail-team-toolbar {
@@ -560,8 +560,8 @@
   gap: 12px;
   margin-bottom: 16px;
   padding: 12px 16px;
-  border: 1px solid rgba(210, 166, 108, .35);
-  background: rgba(210, 166, 108, .08);
+  border: 1px solid var(--gold-line);
+  background: var(--gold-tint);
 }
 
 .mail-queue-progress p {

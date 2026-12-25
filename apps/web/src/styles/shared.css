@@ -34,14 +34,14 @@
   display: inline-grid;
   place-items: center;
   color: var(--night);
-  background: #f5d078;
+  background: var(--highlight);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
 }
 
 .dashboard-eyebrow {
-  color: #d2a66c;
+  color: var(--gold);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -72,11 +72,11 @@
 .status-page p {
   max-width: 52ch;
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .status-page small {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .status-page-actions {
@@ -96,8 +96,8 @@ img {
 }
 
 ::selection {
-  color: #08080b;
-  background: #f3df8d;
+  color: var(--night);
+  background: var(--highlight);
 }
 
 .brand {
@@ -122,7 +122,7 @@ img {
 }
 
 .brand-copy small {
-  color: rgba(255, 255, 255, 0.58);
+  color: var(--text-dim);
   font-size: 10px;
   letter-spacing: 0.18em;
 }
@@ -134,7 +134,7 @@ img {
   gap: 5px;
   padding: 9px 7px;
   border: 0;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-soft);
   background: transparent;
   font-size: 12px;
   font-weight: 700;
@@ -166,7 +166,7 @@ img {
 
 .language-menu {
   min-width: 132px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--line-soft);
   background: rgba(12, 12, 17, 0.96);
   color: #fff;
   backdrop-filter: blur(18px);
@@ -188,7 +188,7 @@ img {
   gap: 10px;
   padding: 17px 6px 17px 19px;
   border-radius: 99px;
-  color: #09090c;
+  color: var(--night);
   background: var(--ink);
   font-size: 12px;
   font-weight: 700;
@@ -206,7 +206,7 @@ img {
 }
 
 :focus-visible {
-  outline: 2px solid #f2d584;
+  outline: 2px solid var(--highlight);
   outline-offset: 4px;
 }
 
