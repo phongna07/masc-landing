@@ -1,11 +1,10 @@
 "use client";
 
-import { Button } from "@masc-landing/ui/components/button";
 import { Input } from "@masc-landing/ui/components/input";
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import Pager from "@/components/pager";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 /** Search text and page number for a server-side list. Searching always starts again at the first page. */
@@ -26,9 +25,6 @@ export function AdminPagination({ page, pageSize, total, onChange }: {
 }) {
 	const t = useTranslations("Admin.pagination");
 	const pages = Math.max(1, Math.ceil(total / pageSize));
-	return <nav className="admin-activity-pagination" aria-label={t("label")}>
-		<Button type="button" variant="outline" disabled={page === 0} onClick={() => onChange(page - 1)}><ArrowLeftIcon aria-hidden="true" />{t("previous")}</Button>
-		<span aria-live="polite">{t("page", { page: page + 1, pages, total })}</span>
-		<Button type="button" variant="outline" disabled={page + 1 >= pages} onClick={() => onChange(page + 1)}>{t("next")}<ArrowRightIcon aria-hidden="true" /></Button>
-	</nav>;
+	return <Pager label={t("label")} position={t("page", { page: page + 1, pages, total })} previousLabel={t("previous")} nextLabel={t("next")}
+		onPrevious={page > 0 && (() => onChange(page - 1))} onNext={page + 1 < pages && (() => onChange(page + 1))} />;
 }

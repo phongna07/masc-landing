@@ -28,13 +28,11 @@
     "empty": "Chưa chọn tệp."
   },
   "RoundLabels": {
-    "preliminary": "Vòng Sơ loại",
     "round1": "Vòng 1",
     "round2": "Vòng 2",
     "round3": "Vòng thực chiến",
     "numbered": "Vòng {round}",
-    "round4": "Mini Case",
-    "round5": "Final Slide Presentation"
+    "round4": "Mini Case"
   },
   "Home": {
     "header": {
@@ -44,7 +42,6 @@
       "competitionTimeline": "Timeline cuộc thi",
       "news": "Tin tức",
       "login": "Đăng nhập",
-      "ticketsLabel": "Mua vé tham dự",
       "tickets": "Mua vé",
       "openMenu": "Mở menu",
       "rulebook": "Bộ luật dự thi",
@@ -118,7 +115,6 @@
       "description": "Khám phá lộ trình chi tiết các vòng thi của Marketing All-Star Challenge 2026.",
       "timelineLabel": "Lộ trình cuộc thi",
       "status": "Điểm đến cuối cùng",
-      "impact": "TÁC ĐỘNG THỰC TẾ",
       "rounds": {
         "round05": {
           "date": "20/7 - 10/08",
@@ -241,7 +237,6 @@
     "google": {
       "button": "Tiếp tục với Google",
       "cancelled": "Bạn đã hủy đăng nhập bằng Google. Vui lòng thử lại.",
-      "allowPopups": "Vui lòng cho phép website mở cửa sổ bật lên để đăng nhập bằng Google.",
       "failed": "Không thể đăng nhập bằng Google. Vui lòng thử lại.",
       "completing": "Đang hoàn tất đăng nhập…",
       "opened": "Vui lòng hoàn tất đăng nhập trong cửa sổ Google vừa mở."
@@ -487,13 +482,11 @@
       "round1": "Vòng 1",
       "round2": "Vòng 2",
       "round3": "Vòng thực chiến",
-      "round4": "Mini Case",
-      "round5": "Final Slide Presentation"
+      "round4": "Mini Case"
     },
     "round": {
       "title": "Bài nộp {roundLabel}",
       "description": "Bất kỳ thành viên nào cũng có thể nộp bài cho đội. Bạn có thể gửi kèm câu hỏi cho Ban tổ chức nếu cần.",
-      "formTitle": "Nộp bài dự thi",
       "replaceTitle": "Nộp lại bài",
       "replaceDescription": "Tải lên tệp mới để thay thế bài đã nộp. Bạn cũng có thể sửa câu hỏi gửi Ban tổ chức nếu cần.",
       "openTitle": "Nộp bài {roundLabel}",
@@ -657,11 +650,7 @@
       "approvedTeams": "Đội đã duyệt",
       "rejectedTeams": "Đội không được duyệt",
       "eliminatedTeams": "Đội bị loại",
-      "totalUsers": "Tổng số người dùng",
-      "totalMails": "Tổng số email",
-      "pendingMails": "Email chờ gửi",
-      "sentMails": "Email đã gửi",
-      "failedMails": "Email gửi thất bại"
+      "totalUsers": "Tổng số người dùng"
     },
     "overview": {
       "title": "Tổng quan",
@@ -709,9 +698,6 @@
       "hidden": "Đang ẩn",
       "showAction": "Hiển thị thẻ",
       "hideAction": "Ẩn thẻ",
-      "visibilitySuccess": "Đã cập nhật hiển thị vòng thi trên Dashboard.",
-      "visibilityError": "Không thể thay đổi hiển thị vòng thi. Vui lòng thử lại.",
-      "visibilityLoadError": "Không thể tải cài đặt hiển thị vòng thi.",
       "roundEndSectionTitle": "Trạng thái kết thúc vòng thi",
       "roundEndSectionDescription": "Đánh dấu vòng thi đã kết thúc trên Dashboard thí sinh. Trạng thái mở đăng ký và nhận bài vẫn được quản lý riêng.",
       "roundEndRoundDescription": "Hiển thị {roundLabel} là đã kết thúc trên Dashboard thí sinh.",
@@ -719,17 +705,11 @@
       "notEnded": "Chưa kết thúc",
       "markEnded": "Đánh dấu đã kết thúc",
       "markNotEnded": "Đánh dấu chưa kết thúc",
-      "roundEndSuccess": "Đã cập nhật trạng thái kết thúc của vòng thi.",
-      "roundEndError": "Không thể cập nhật trạng thái kết thúc của vòng thi.",
-      "roundEndLoadError": "Không thể tải trạng thái kết thúc của các vòng thi.",
       "admissionSectionTitle": "Mở / Đóng đăng ký",
       "admissionSectionDescription": "Cho phép hoặc ngừng nhận hồ sơ đăng ký trực tiếp theo từng vòng. Cài đặt này độc lập với hiển thị vòng thi và việc nhận bài.",
       "admissionRoundDescription": "Cho phép thí sinh nộp hồ sơ đăng ký trực tiếp vào {roundLabel}.",
       "openAdmission": "Mở đăng ký",
       "closeAdmission": "Đóng đăng ký",
-      "admissionSuccess": "Đã cập nhật trạng thái nhận đăng ký.",
-      "admissionError": "Không thể thay đổi trạng thái nhận đăng ký. Vui lòng thử lại.",
-      "admissionLoadError": "Không thể tải trạng thái nhận đăng ký.",
       "submissionSectionTitle": "Mở / Đóng nhận bài",
       "submissionSectionDescription": "Cho phép thành viên nộp bài hoặc nộp lại bài cho đội theo từng vòng thi.",
       "open": "Đang mở",
@@ -775,8 +755,8 @@
         "loadError": "Không thể tải giới hạn dung lượng tệp của thí sinh.",
         "validation": {
           "required": "Vui lòng nhập dung lượng tối đa mỗi tệp.",
-          "integer": "Vui lòng nhập số nguyên, tính theo MiB.",
-          "range": "Vui lòng nhập giá trị từ 1 đến 1000 MiB."
+          "integer": "Vui lòng nhập số nguyên, tính theo MB.",
+          "range": "Vui lòng nhập giá trị từ 1 đến 1000 MB."
         }
       },
       "preferences": {
@@ -834,7 +814,7 @@
         },
         "problemStatement": {
           "label": "Tệp PDF đề bài",
-          "hint": "Có thể bổ sung đề bài dạng PDF, dung lượng tối đa 200 MiB.",
+          "hint": "Có thể bổ sung đề bài dạng PDF, dung lượng tối đa 200 MB.",
           "upload": "Tải PDF lên",
           "replace": "Thay tệp PDF",
           "uploading": "Đang tải lên…",
@@ -849,7 +829,7 @@
             "required": "Hãy chọn một tệp PDF.",
             "type": "Hãy chọn tệp có phần mở rộng .pdf.",
             "empty": "Tệp PDF không có nội dung. Vui lòng chọn tệp khác.",
-            "size": "Vui lòng chọn tệp PDF có dung lượng không quá 200 MiB."
+            "size": "Vui lòng chọn tệp PDF có dung lượng không quá 200 MB."
           },
           "deleteConfirmation": {
             "title": "Xóa đề bài?",
@@ -1099,13 +1079,10 @@
       "cvError": "Không thể mở CV.",
       "emptyTitle": "Chưa có đội thi",
       "emptyDescription": "Các đội đã đăng ký sẽ xuất hiện tại đây.",
-      "statusUpdating": "Đang cập nhật…",
       "statusUpdateSuccess": "Đã cập nhật trạng thái đăng ký của đội.",
       "statusUpdateError": "Không thể cập nhật trạng thái đội. Vui lòng thử lại.",
       "approve": "Duyệt hồ sơ",
       "reject": "Không duyệt",
-      "changeToApprove": "Chuyển sang đã duyệt",
-      "changeToReject": "Chuyển sang không duyệt",
       "confirmation": {
         "approved": {
           "title": "Duyệt hồ sơ đội này?",
@@ -1507,7 +1484,6 @@
     },
     "actions": {
       "view": "Xem",
-      "viewTeam": "Xem {name}",
       "viewSubmission": "Xem bài nộp của {team}",
       "backToTeams": "Quay lại danh sách đội",
       "backToRound": "Quay lại {roundLabel}",
@@ -1527,7 +1503,6 @@
       "roundDetail": "Không thể tải bài nộp này. Hãy kiểm tra kết nối và thử lại.",
       "announcements": "Không thể tải thông báo. Hãy kiểm tra kết nối và thử lại.",
       "mail": "Không thể tải chiến dịch email. Hãy kiểm tra kết nối và thử lại.",
-      "mailDetail": "Không thể tải chiến dịch email này. Hãy kiểm tra kết nối và thử lại.",
       "preview": "Không thể tạo bản xem trước. Vui lòng thử lại.",
       "download": "Không thể tạo liên kết tải xuống. Vui lòng thử lại."
     },
@@ -1646,7 +1621,7 @@
         "deliverableName": "Tên hạng mục",
         "filenameLabel": "Nhãn tên tệp",
         "maxAttempts": "Số lần nộp",
-        "maxFileSize": "Dung lượng tối đa (MiB)",
+        "maxFileSize": "Dung lượng tối đa (MB)",
         "maxFileSizeDefault": "Theo giới hạn chung",
         "acceptedFileTypes": "Định dạng tệp được nhận",
         "deliverableOptions": "Trạng thái",
@@ -1700,7 +1675,7 @@
         "proofMembers": "Số thành viên cần nộp minh chứng không được vượt quá số thành viên tối đa.",
         "pathInUse": "Đã có đội tham gia qua hình thức này nên không thể đổi hoặc gỡ bỏ.",
         "attempts": "Số lần nộp phải là số nguyên từ 1 đến 20.",
-        "fileSize": "Nhập số MiB nguyên, hoặc để trống để dùng giới hạn chung.",
+        "fileSize": "Nhập số MB nguyên, hoặc để trống để dùng giới hạn chung.",
         "fileTypes": "Vui lòng chọn ít nhất một định dạng tệp."
       },
       "archiveConfirmation": {
@@ -1911,10 +1886,6 @@
     "resolveLate": "Duyệt cấp vé cho đơn thanh toán muộn",
     "resolveLateHelp": "Đối soát lại với PayOS và ghi rõ lý do trước khi duyệt. Chỉ cấp vé khi đã xác minh nhận đúng số tiền; vé VIP cần còn số lượng để cấp. Nếu số tiền không khớp, Ban tổ chức phải xử lý riêng với người mua.",
     "individualTickets": "Danh sách vé trong đơn",
-    "refundManagement": "Ghi nhận hoàn tiền",
-    "refundHelp": "Mục này chỉ lưu thông tin khoản hoàn tiền được xử lý qua ngân hàng hoặc kênh khác. Lưu bản ghi không thực hiện hoàn tiền, thu hồi vé hay tăng số vé VIP có thể bán. Nếu cần thu hồi, hãy thao tác trên từng vé. Giữ lại các bản ghi đang chờ hoặc thất bại và thêm bản ghi hoàn tất khi xác nhận đã hoàn tiền.",
-    "refundStatus": "Trạng thái hoàn tiền",
-    "amountVnd": "Số tiền hoàn (VND, nhập số nguyên)",
     "reference": "Mã giao dịch hoàn tiền (tùy chọn)",
     "recordRefund": "Lưu thông tin hoàn tiền",
     "attempts": "Số lần gửi: {count}",
@@ -1930,7 +1901,6 @@
     "internalNote": "Ghi chú nội bộ",
     "recipientSearch": "Tìm theo tên hoặc email người nhận",
     "checkInHelp": "Quét mã QR hoặc nhập mã vé để tra cứu. Nếu vé hợp lệ, bấm “Xác nhận check-in” và chờ thông báo thành công trước khi mời khách vào.",
-    "onlineRequired": "Cần kết nối Internet để tra cứu vé và xác nhận check-in.",
     "offline": "Thiết bị đang mất kết nối Internet. Vui lòng kết nối lại trước khi tra cứu hoặc xác nhận check-in.",
     "cameraScanner": "Quét mã QR trên vé",
     "cameraCompatibility": "Dùng Safari hoặc Chrome phiên bản mới, truy cập website qua HTTPS và cho phép sử dụng camera. Ưu tiên camera sau. Mã QR vào cửa chỉ chứa mã vé; nếu không quét được, hãy nhập mã vé để tra cứu.",
@@ -2097,7 +2067,7 @@
       "promoDuplicate": "Mã ưu đãi này đã tồn tại.",
       "promoCheckRequired": "Vui lòng kiểm tra mã ưu đãi trước khi đặt vé, hoặc xóa mã để tiếp tục.",
       "referralCodeFormat": "Mã giới thiệu có tối đa 64 ký tự, gồm chữ cái không dấu, chữ số, dấu gạch ngang hoặc gạch dưới.",
-      "invalidProof": "Vui lòng chọn ảnh JPEG, PNG hoặc WebP hợp lệ, tối đa 5 MiB.",
+      "invalidProof": "Vui lòng chọn ảnh JPEG, PNG hoặc WebP hợp lệ, tối đa 5 MB.",
       "proofUploadFailed": "Chưa tải được ảnh chuyển khoản. Vui lòng thử lại.",
       "invalidAmountRange": "Số tiền tối thiểu không được lớn hơn số tiền tối đa.",
       "emailSending": "Email vé đang được gửi. Vui lòng cập nhật tình trạng trước khi thử lại.",
@@ -2296,7 +2266,7 @@
       "quantity": "Số lượng vé",
       "amount": "Tổng tiền đã nhận (VND)",
       "proofOptional": "Ảnh chuyển khoản (không bắt buộc)",
-      "proofHelp": "Chọn một ảnh JPEG, PNG hoặc WebP, tối đa 5 MiB.",
+      "proofHelp": "Chọn một ảnh JPEG, PNG hoặc WebP, tối đa 5 MB.",
       "proof": "Ảnh chuyển khoản",
       "viewProof": "Xem ảnh chuyển khoản",
       "proofAlt": "Ảnh xác nhận giao dịch chuyển khoản",

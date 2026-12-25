@@ -15,6 +15,7 @@ import { toast } from "sonner";
 
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { trpc } from "@/utils/trpc";
+import { formatFileSize } from "@/lib/format-file-size";
 import { useAdminRoundOptions } from "../use-round-options";
 import { AdminPagination, AdminSearch, useListControls } from "../admin-list-controls";
 import { AdminEmpty, AdminError, AdminHeading, AdminLoading, AdminMetrics, formatBirthdate, formatDate } from "../admin-state";
@@ -368,7 +369,7 @@ function ProofsDialog({ round, team, onClose }: { round: string; team: { id: str
 							<h3>{member.fullName}</h3>
 							{member.proofs.length ? <ul>{member.proofs.map((proof) => <li key={proof.id}>
 								<FileTextIcon aria-hidden="true" />
-								<span><strong>{proof.filename}</strong><small>{formatProofBytes(proof.fileSize, locale)}</small></span>
+								<span><strong>{proof.filename}</strong><small>{formatFileSize(proof.fileSize, locale)}</small></span>
 								<div className="admin-status-actions">
 									{canPreview(proof.mimeType) && <Button size="sm" variant="outline" disabled={proofUrl.isPending}
 										onClick={() => openPreview(member.fullName, proof)}>
@@ -401,13 +402,6 @@ function ProofsDialog({ round, team, onClose }: { round: string; team: { id: str
 /** Browsers can show images and PDFs. Office files can only be downloaded. */
 function canPreview(mimeType: string) {
 	return mimeType.startsWith("image/") || mimeType === "application/pdf";
-}
-
-function formatProofBytes(bytes: number, locale: string) {
-	if (bytes < 1024) return `${bytes} B`;
-	const units = ["KB", "MB", "GB"];
-	const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length);
-	return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1024 ** exponent)} ${units[exponent - 1]}`;
 }
 
 function PreferenceStatus({ status }: { status: "not_submitted" | "submitted" | "assigned" }) {

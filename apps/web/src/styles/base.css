@@ -1,10 +1,50 @@
 :root {
-  --ink: #f4f0e8;
-  --muted: #c2bec6;
+  /*
+   * The site's colours. Use these instead of new values; Tailwind's own names are in globals.css.
+   * "tint" is a background, "line" is a border. Screens change layout at 1100, 900, 680 and 480px.
+   */
   --night: #07070a;
+  --raised: #17161b;
+  --panel: rgba(17, 16, 20, 0.78);
+  --panel-solid: rgba(17, 16, 20, 0.9);
+
+  --ink: #f4f0e8;
+  --text-soft: rgba(255, 255, 255, 0.7);
+  --text-muted: #c2bec6;
+  --text-dim: rgba(255, 255, 255, 0.58);
+  --subtle: #96929c;
+
+  --tint-1: rgba(255, 255, 255, 0.025);
+  --tint-2: rgba(255, 255, 255, 0.045);
+  --tint-3: rgba(255, 255, 255, 0.09);
+  --line-soft: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.19);
+  --line-strong: rgba(255, 255, 255, 0.38);
+
   --violet: #7b66ff;
+  --violet-tint: rgba(123, 102, 255, 0.1);
+  --violet-tint-strong: rgba(123, 102, 255, 0.16);
+  --violet-line: rgba(123, 102, 255, 0.34);
+  --lavender: #d8d0ff;
   --ember: #ff9a52;
-  --line: rgba(255, 255, 255, 0.2);
+
+  --gold: #d2a66c;
+  --gold-tint: rgba(210, 166, 108, 0.09);
+  --gold-tint-strong: rgba(210, 166, 108, 0.14);
+  --gold-line: rgba(210, 166, 108, 0.33);
+  --gold-line-strong: rgba(210, 166, 108, 0.5);
+  --highlight: #f2d584;
+  --highlight-tint: rgba(242, 213, 132, 0.1);
+  --highlight-tint-strong: rgba(242, 213, 132, 0.18);
+  --highlight-line: rgba(242, 213, 132, 0.33);
+
+  --success: #bde7ad;
+  --success-tint: rgba(137, 210, 110, 0.1);
+  --success-line: rgba(137, 210, 110, 0.36);
+  --danger: #ff9189;
+  --danger-tint: rgba(255, 107, 98, 0.09);
+  --danger-line: rgba(255, 107, 98, 0.35);
+
   color: var(--ink);
   background: var(--night);
   font-synthesis: none;

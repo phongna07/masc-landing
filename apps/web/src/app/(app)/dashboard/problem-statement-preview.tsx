@@ -3,13 +3,15 @@
 import { Button } from "@masc-landing/ui/components/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@masc-landing/ui/components/dialog";
 import { FileTextIcon, MaximizeIcon, MinimizeIcon, XIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { formatFileSize } from "@/lib/format-file-size";
 
 type Statement = { originalFilename: string; fileSize: number; previewUrl: string; description?: string | null };
 
 export function ProblemStatementPreview({ statement }: { statement: Statement }) {
 	const t = useTranslations("Dashboard");
+	const locale = useLocale();
 	const previewRef = useRef<HTMLDivElement>(null);
 	const [isFullscreen, setIsFullscreen] = useState(false);
 	const [dialogOpen, setDialogOpen] = useState(false);
@@ -37,8 +39,7 @@ export function ProblemStatementPreview({ statement }: { statement: Statement })
 		{/* biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by the API before it is stored. */}
 		{statement.description && <div className="problem-statement-description" dangerouslySetInnerHTML={{ __html: statement.description }} />}
 		<div className="submission-file problem-statement-file"><FileTextIcon aria-hidden="true" />
-			<div><strong>{statement.originalFilename}</strong><span>{statement.fileSize < 1024 * 1024
-				? `${Math.ceil(statement.fileSize / 1024)} KiB` : `${(statement.fileSize / (1024 * 1024)).toFixed(1)} MiB`}</span></div>
+			<div><strong>{statement.originalFilename}</strong><span>{formatFileSize(statement.fileSize, locale)}</span></div>
 		</div>
 		<div ref={previewRef} className="submission-preview problem-statement-preview">
 			<div className="problem-statement-preview-heading"><span>{t("preferences.problemStatement.label")}</span>

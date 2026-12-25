@@ -1,14 +1,13 @@
 "use client";
 
 import type { AppRouter } from "@masc-landing/api/routers/index";
-import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent } from "@masc-landing/ui/components/card";
 import { useQuery } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import Pager from "@/components/pager";
 import { trpc } from "@/utils/trpc";
 import { AdminEmpty, AdminError, AdminHeading, AdminLoading, formatDate } from "../../admin-state";
 
@@ -58,15 +57,10 @@ export default function AdminActivityLogPage() {
           </tr>)}</tbody>
         </table>
       </CardContent></Card>
-      <nav className="admin-activity-pagination" aria-label={t("pagination.label")}>
-        <Button variant="outline" disabled={cursorHistory.length === 0 || logs.isFetching} onClick={previousPage}>
-          <ChevronLeftIcon aria-hidden="true" />{t("pagination.previous")}
-        </Button>
-        <span>{t("pagination.page", { page: cursorHistory.length + 1 })}</span>
-        <Button variant="outline" disabled={!logs.data.nextCursor || logs.isFetching} onClick={nextPage}>
-          {t("pagination.next")}<ChevronRightIcon aria-hidden="true" />
-        </Button>
-      </nav>
+      <Pager label={t("pagination.label")} position={t("pagination.page", { page: cursorHistory.length + 1 })}
+        previousLabel={t("pagination.previous")} nextLabel={t("pagination.next")}
+        onPrevious={cursorHistory.length > 0 && !logs.isFetching && previousPage}
+        onNext={Boolean(logs.data.nextCursor) && !logs.isFetching && nextPage} />
     </>}
   </>;
 }

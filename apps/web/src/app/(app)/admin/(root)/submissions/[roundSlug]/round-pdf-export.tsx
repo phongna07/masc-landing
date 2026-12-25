@@ -5,10 +5,11 @@ import { Card, CardContent } from "@masc-landing/ui/components/card";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArchiveIcon, DownloadIcon, RefreshCwIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { trpc } from "@/utils/trpc";
 import { formatDate } from "@/app/(app)/admin/admin-state";
+import { formatFileSize } from "@/lib/format-file-size";
 
 export function RoundPdfExport({ deliverableId, disabled }: { deliverableId: string; disabled: boolean }) {
 	const queryClient = useQueryClient();
@@ -43,10 +44,14 @@ export function RoundPdfExport({ deliverableId, disabled }: { deliverableId: str
 	}));
 
 	const data = job.data;
+	const wakePending = useEffectEvent((id: string, wakeUrl: string | null) => {
+		if (lastWakeAttempt.current !== id) void wakeExporter(id, wakeUrl);
+	});
+	const pendingId = data?.status === "pending" ? data.id : null;
+	const pendingWakeUrl = data?.wakeUrl ?? null;
 	useEffect(() => {
-		if (data?.status !== "pending" || lastWakeAttempt.current === data.id) return;
-		void wakeExporter(data.id, data.wakeUrl);
-	}, [data?.id, data?.status, data?.wakeUrl]);
+		if (pendingId) wakePending(pendingId, pendingWakeUrl);
+	}, [pendingId, pendingWakeUrl]);
 
 	async function wakeExporter(jobId: string, wakeUrl: string | null) {
 		lastWakeAttempt.current = jobId;
@@ -84,7 +89,7 @@ export function RoundPdfExport({ deliverableId, disabled }: { deliverableId: str
 						? t(data.status)
 						: isReady
 							? t("ready", {
-								size: formatBytes(data.archiveBytes ?? data.totalSourceBytes ?? 0, locale),
+								size: formatFileSize(data.archiveBytes ?? data.totalSourceBytes ?? 0, locale),
 								expires: formatDate(data.expiresAt!, locale),
 							})
 							: data.status === "failed"
@@ -109,11 +114,4 @@ export function RoundPdfExport({ deliverableId, disabled }: { deliverableId: str
 		</div>
 		{actionError && <p className="admin-file-error" role="alert">{actionError}</p>}
 	</CardContent></Card>;
-}
-
-function formatBytes(bytes: number, locale: string) {
-	if (bytes < 1024) return `${bytes} B`;
-	const units = ["KB", "MB", "GB"];
-	const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length);
-	return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1024 ** exponent)} ${units[exponent - 1]}`;
 }

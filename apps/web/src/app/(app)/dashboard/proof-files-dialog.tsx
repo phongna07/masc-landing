@@ -13,11 +13,12 @@ import {
 } from "@masc-landing/ui/components/dialog";
 import { Label } from "@masc-landing/ui/components/label";
 import { FilePlus2Icon, FileTextIcon, Trash2Icon, XIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 import FileInput from "@/components/file-input";
-import { formatBytes, formatUploadLimit, proofFileIdentity } from "./registration-files";
+import { formatFileSize } from "@/lib/format-file-size";
+import { proofFileIdentity } from "./registration-files";
 
 export function ProofFilesDialog({ memberName, files, maxFileSize, maxPerMember, minMembers, disabled, error, proofMemberCount, proofMemberTotal,
   coverageError, coverageErrorId, showCoverageError = false, onChange }: {
@@ -36,6 +37,7 @@ export function ProofFilesDialog({ memberName, files, maxFileSize, maxPerMember,
   onChange: (files: File[]) => void;
 }) {
   const t = useTranslations("Dashboard");
+  const locale = useLocale();
   const inputId = useId();
   const coverageProgressId = useId();
   const [open, setOpen] = useState(false);
@@ -60,7 +62,7 @@ export function ProofFilesDialog({ memberName, files, maxFileSize, maxPerMember,
       if (file.size > maxFileSize) {
         nextError ??= t("registration.cvProofs.fileSizeNamed", {
           filename: file.name,
-          maxSize: formatUploadLimit(maxFileSize),
+          maxSize: formatFileSize(maxFileSize, locale),
         });
         continue;
       }
@@ -102,7 +104,7 @@ export function ProofFilesDialog({ memberName, files, maxFileSize, maxPerMember,
           <DialogTitle>{t("registration.cvProofs.dialogTitle", { name: memberName })}</DialogTitle>
           <DialogDescription>{t("registration.cvProofs.dialogDescription", {
             count: maxPerMember,
-            maxSize: formatUploadLimit(maxFileSize),
+            maxSize: formatFileSize(maxFileSize, locale),
           })}</DialogDescription>
         </DialogHeader>
         <DialogClose className="cv-proof-dialog-close"
@@ -122,7 +124,7 @@ export function ProofFilesDialog({ memberName, files, maxFileSize, maxPerMember,
         {files.length ? <ul className="cv-proof-file-list">
           {files.map((file) => <li key={proofFileIdentity(file)}>
             <FileTextIcon aria-hidden="true" />
-            <span><strong>{file.name}</strong><small>{formatBytes(file.size)}</small></span>
+            <span><strong>{file.name}</strong><small>{formatFileSize(file.size, locale)}</small></span>
             <Button type="button" variant="ghost" size="icon" disabled={disabled}
               aria-label={t("registration.cvProofs.removeFile", { filename: file.name })}
               onClick={() => {

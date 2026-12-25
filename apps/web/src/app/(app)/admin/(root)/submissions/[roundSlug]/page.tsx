@@ -17,6 +17,7 @@ import { useRoundBySlug, useRoundLabel } from "@/hooks/use-round-label";
 import { useAdminRoundOptions } from "@/app/(app)/admin/use-round-options";
 import { trpc } from "@/utils/trpc";
 import { AdminEmpty, AdminError, AdminHeading, AdminLoading, formatDate } from "@/app/(app)/admin/admin-state";
+import { formatFileSize } from "@/lib/format-file-size";
 import { RoundPdfExport } from "./round-pdf-export";
 import { exportRoundSubmissionsToExcel } from "./round-submission-excel-export";
 
@@ -98,10 +99,9 @@ export default function AdminRoundPage() {
       <thead><tr><th>{t("fields.team")}</th><th>{t("fields.captain")}</th><th>{t("fields.file")}</th><th>{t("fields.size")}</th><th>{t("fields.submitted")}</th><th><span className="sr-only">{t("actions.view")}</span></th></tr></thead>
       <tbody>{submissions.data.map((submission) => <tr key={submission.id}><td><Link className="admin-row-link" href={`/admin/submissions/${roundSlug}/${submission.id}` as Route}><strong>{submission.team.name}</strong><span>{t(`values.status.${submission.team.status}`)}</span></Link></td>
         <td><strong>{submission.team.captainName}</strong><span>{submission.team.captainEmail}</span></td><td><strong>{submission.originalFilename}</strong><span>{submission.mimeType}</span></td>
-        <td>{formatBytes(submission.fileSize, locale)}</td><td>{formatDate(submission.updatedAt, locale)}</td><td><Link className="admin-view-link" href={`/admin/submissions/${roundSlug}/${submission.id}` as Route} aria-label={t("actions.viewSubmission", { team: submission.team.name })}><ChevronRightIcon /></Link></td></tr>)}</tbody>
+        <td>{formatFileSize(submission.fileSize, locale)}</td><td>{formatDate(submission.updatedAt, locale)}</td><td><Link className="admin-view-link" href={`/admin/submissions/${roundSlug}/${submission.id}` as Route} aria-label={t("actions.viewSubmission", { team: submission.team.name })}><ChevronRightIcon /></Link></td></tr>)}</tbody>
     </table></CardContent></Card>}
     </>}
     <Button className="admin-mobile-back" variant="outline" nativeButton={false} render={<Link href="/admin/submissions" />}>
       <ArrowLeftIcon />{t("submissions.backToRounds")}</Button></>;
 }
-function formatBytes(bytes: number, locale: string) { if (bytes < 1024) return `${bytes} B`; const units = ["KB", "MB", "GB"]; const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length); return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1024 ** exponent)} ${units[exponent - 1]}`; }

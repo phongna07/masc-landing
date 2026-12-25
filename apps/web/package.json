@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "check-types": "next typegen && tsc --noEmit",
-    "test": "node --test src/i18n/page-messages.test.mjs src/lib/login-destination.test.mjs src/utils/trpc.test.mjs src/lib/season.test.mjs 'src/app/(app)/admin/entrance-info/entrance-info-data.test.mjs'"
+    "test": "node --test src/i18n/page-messages.test.mjs src/lib/login-destination.test.mjs src/utils/trpc.test.mjs src/lib/season.test.mjs src/lib/format-file-size.test.mjs 'src/app/(app)/admin/entrance-info/entrance-info-data.test.mjs'"
   },
   "dependencies": {
     "@masc-landing/api": "workspace:*",

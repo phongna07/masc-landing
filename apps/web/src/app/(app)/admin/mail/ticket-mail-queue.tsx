@@ -3,11 +3,12 @@
 import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent } from "@masc-landing/ui/components/card";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftIcon, ArrowRightIcon, RefreshCwIcon, SendIcon } from "lucide-react";
+import { RefreshCwIcon, SendIcon } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import Pager from "@/components/pager";
 import { useTicketNotifications } from "@/components/tickets/use-ticket-notifications";
 import { trpc } from "@/utils/trpc";
 import { AdminEmpty, AdminError, AdminLoading, AdminMetrics, formatDate } from "../admin-state";
@@ -62,11 +63,8 @@ export default function TicketMailQueue() {
 						<td>{job.sentAt ? formatDate(job.sentAt, locale) : "—"}</td>
 					</tr>)}</tbody>
 				</table></CardContent></Card>}
-			<nav className="admin-activity-pagination" aria-label={t("pagination")}>
-				<Button type="button" variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}><ArrowLeftIcon aria-hidden="true" />{t("previous")}</Button>
-				<span>{t("page", { page: page + 1, total: jobs.data.total })}</span>
-				<Button type="button" variant="outline" disabled={(page + 1) * jobs.data.pageSize >= jobs.data.total} onClick={() => setPage(page + 1)}>{t("next")}<ArrowRightIcon aria-hidden="true" /></Button>
-			</nav>
+			<Pager label={t("pagination")} position={t("page", { page: page + 1, total: jobs.data.total })} previousLabel={t("previous")} nextLabel={t("next")}
+				onPrevious={page > 0 && (() => setPage(page - 1))} onNext={(page + 1) * jobs.data.pageSize < jobs.data.total && (() => setPage(page + 1))} />
 		</>}
 	</section>;
 }
