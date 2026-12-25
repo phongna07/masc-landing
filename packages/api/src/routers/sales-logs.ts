@@ -1,7 +1,7 @@
-import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { adminAreaProcedure, router } from "../index";
 import { canAccessAdminArea } from "../admin-roles";
+import { withSafeErrors } from "../log";
 import { getTicketConfig, rateLimit, ticketError } from "../tickets/core";
 import { accessibleSalesLog, createSalesLog, createSalesLogInput, listSalesLogs, salesLogDetail, salesLogPageInput, type SalesActor } from "../tickets/sales-logs";
 import { createProofUpload, proofFileInput, proofPreviewUrl } from "../tickets/sales-log-files";
@@ -9,12 +9,7 @@ import { sendSalesLogEmail } from "../tickets/sales-log-email";
 
 const sales = adminAreaProcedure("salesLog");
 const idInput = z.object({ id: z.uuid() });
-const safe = async <T>(work: () => Promise<T>): Promise<T> => {
-	try { return await work(); } catch (error) {
-		if (error instanceof TRPCError) throw error;
-		throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "operationFailed" });
-	}
-};
+const safe = <T>(work: () => Promise<T>) => withSafeErrors("sales_log_request_failed", work);
 const scoped = sales.use(({ ctx, next }) => next({ ctx: { ...ctx, salesActor: { ...ctx.session.user, isRoot: canAccessAdminArea(ctx.admin.role, "tickets") } satisfies SalesActor } }));
 export const salesLogsRouter = router({
 	config: scoped.query(() => safe(async () => {

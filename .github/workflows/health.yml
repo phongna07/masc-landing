@@ -1,0 +1,21 @@
+name: Health check
+
+# Fails, and so emails whoever last edited the schedule, when the site's database or background worker is down.
+# Runs only when the repository variable HEALTH_CHECK_URL is set, for example https://example.com/api/health.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    if: vars.HEALTH_CHECK_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request the health endpoint
+        env:
+          URL: ${{ vars.HEALTH_CHECK_URL }}
+        run: curl --fail-with-body --silent --show-error --max-time 30 --retry 2 --retry-delay 20 "$URL"

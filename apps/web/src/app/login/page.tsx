@@ -1,9 +1,13 @@
 import { redirect } from "next/navigation";
 
+import PageMessages from "@/i18n/page-messages";
+import { privatePage } from "@/lib/page-metadata";
 import { getServerSession } from "@/lib/server-session";
 import { loginDestination } from "@/lib/login-destination";
 
 import LoginPageClient from "./login-page-client";
+
+export const generateMetadata = () => privatePage("login");
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = loginDestination((await searchParams).next);
@@ -13,5 +17,5 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     redirect(next);
   }
 
-  return <LoginPageClient next={next} />;
+  return <PageMessages namespaces={["Auth", "Home"]}><LoginPageClient next={next} /></PageMessages>;
 }

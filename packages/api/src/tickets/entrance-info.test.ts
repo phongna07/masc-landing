@@ -44,17 +44,17 @@ function caller(email: string | null = "root@example.com") {
 }
 
 test("entrance information requires a fresh session and its own area permission", async () => {
-	await assert.rejects(caller(null).entranceInfo(), { code: "UNAUTHORIZED" });
+	await assert.rejects(caller(null).entranceInfo({}), { code: "UNAUTHORIZED" });
 	for (const email of ["buyer@example.com", "professional@example.com", "sales@example.com"]) {
-		await assert.rejects(caller(email).entranceInfo(), { code: "FORBIDDEN" });
+		await assert.rejects(caller(email).entranceInfo({}), { code: "FORBIDDEN" });
 	}
 	for (const email of ["developer@example.com", "root@example.com", "staff@example.com"]) {
-		assert.equal((await caller(email).entranceInfo()).length, 6);
+		assert.equal((await caller(email).entranceInfo({})).total, 6);
 	}
 });
 
 test("returns every source and separate recipient/buyer details without credentials", async () => {
-	const rows = await caller().entranceInfo();
+	const { items: rows } = await caller().entranceInfo({});
 	assert.deepEqual(rows.map(row => row.id), ["01", "02", "03", "04", "05", "06"]);
 	assert.equal(rows[0]!.buyerName, "Alice Buyer");
 	assert.equal(rows[0]!.recipientName, null);
@@ -77,15 +77,40 @@ test("returns every source and separate recipient/buyer details without credenti
 	for (const row of rows) assert.equal("code" in row || "credentialVersion" in row || "snapshot" in row, false);
 });
 
-test("loads beyond existing page sizes without duplicates, newest first", async () => {
+test("entrance staff get what check-in needs, without contact, sales or internal details", async () => {
+	const hidden = ["alice@example.com", "recipient@example.com", "sales-buyer@example.com", "issuer@example.com", "PROMO", "REF", "Sponsor note", "200000", "100000"];
+	const staff = caller("staff@example.com");
+	const [listed, exported] = await Promise.all([staff.entranceInfo({}), staff.entranceInfoExport()]);
+	assert.deepEqual([listed.items.length, exported.length], [6, 6]);
+	for (const value of hidden) {
+		assert.equal(JSON.stringify([listed, exported]).includes(value), false, value);
+		assert.equal((await staff.entranceInfo({ search: value })).matching, 0, `search ${value}`);
+	}
+	assert.equal(listed.items[0]!.buyerName, "Alice Buyer");
+	assert.equal((await staff.entranceInfo({ search: "0901234567" })).matching, 2);
+	assert.equal((await caller().entranceInfo({ search: "alice@example.com" })).matching, 2);
+});
+
+test("search ignores accents and case, needs every word and treats symbols literally", async () => {
+	await client.exec("UPDATE admission_tickets SET recipient_name = 'Đặng Thị ÁNH' WHERE id = '04'");
+	try {
+		const ids = async (search: string) => (await caller().entranceInfo({ search })).items.map(row => row.id);
+		for (const search of ["dang thi anh", "ĐẶNG ánh", "anh sponsor"]) assert.deepEqual(await ids(search), ["04"], search);
+		for (const search of ["dang missing", "%", "_", "\\"]) assert.deepEqual(await ids(search), [], search);
+		assert.deepEqual((await caller().entranceInfo({ source: "sales-log" })).items.map(row => row.id), ["05", "06"]);
+	} finally { await client.exec("UPDATE admission_tickets SET recipient_name = NULL WHERE id = '04'"); }
+});
+
+test("pages list every ticket once, newest first, and the export has them all", async () => {
 	await client.exec(`INSERT INTO admission_tickets (id,source,category,batch_id,ordinal,created_at)
 		SELECT 'bulk-' || lpad(n::text, 3, '0'), 'gifted','normal','batch',n+2,'2026-11-03T00:00:00Z' FROM generate_series(1, 150) n`);
 	try {
-		const rows = await caller().entranceInfo();
-		assert.equal(rows.length, 156);
-		assert.equal(new Set(rows.map(row => row.id)).size, 156);
-		assert.equal(rows[0]!.id, "bulk-001");
-		assert.equal(rows[149]!.id, "bulk-150");
-		assert.equal(rows[150]!.id, "01");
+		const pages = await Promise.all([0, 1, 2, 3, 4].map(page => caller().entranceInfo({ page })));
+		assert.deepEqual(pages.map(page => page.items.length), [50, 50, 50, 6, 0]);
+		assert.deepEqual([pages[0]!.total, pages[0]!.matching], [156, 156]);
+		const ids = pages.flatMap(page => page.items.map(row => row.id));
+		assert.equal(new Set(ids).size, 156);
+		assert.deepEqual([ids[0], ids[149], ids[150]], ["bulk-001", "bulk-150", "01"]);
+		assert.deepEqual((await caller().entranceInfoExport()).map(row => row.id), ids);
 	} finally { await client.exec("DELETE FROM admission_tickets WHERE id LIKE 'bulk-%'"); }
 });

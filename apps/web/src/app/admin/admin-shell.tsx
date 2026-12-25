@@ -11,6 +11,7 @@ import { useState } from "react";
 import { BrandLogo } from "@/components/hero-brand-logo";
 import LanguageSwitcher from "@/components/language-switcher";
 import UserMenu from "@/components/user-menu";
+import WorkerStatusBanner from "./worker-status-banner";
 
 const items = [
   { href: "/admin", key: "overview", area: "overview", icon: LayoutDashboardIcon },
@@ -83,7 +84,7 @@ export default function AdminShell({ children, role }: { children: React.ReactNo
           </nav>
         </aside>
         {open && <button className="admin-sidebar-backdrop" type="button" aria-label={t("nav.close")} onClick={() => setOpen(false)} />}
-        <main className="admin-main">{children}</main>
+        <main className="admin-main">{canAccessAdminArea(role, "tickets") && <WorkerStatusBanner />}{children}</main>
       </div>
     </div>
   );

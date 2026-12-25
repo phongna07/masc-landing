@@ -10,17 +10,32 @@ allowBuilds:
 
 catalog:
   dotenv: ^17.4.2
-  zod: ^4.4.3
+  zod: ^4.6.7
   typescript: ^6
   lucide-react: ^1.23.0
-  next: ^16.2.0
-  react: ^19.2.7
-  react-dom: ^19.2.7
+  next: ^16.5.3
+  react: ^19.3.1
+  react-dom: ^19.3.1
   sonner: ^2.0.7
   "@trpc/server": ^11.18.0
   "@trpc/client": ^11.18.0
-  better-auth: 1.6.23
+  better-auth: 1.7.32
   "@tailwindcss/postcss": ^4.3.2
   "@types/react": ^19.2.17
   "@types/react-dom": ^19.2.3
   tailwindcss: ^4.3.2
+
+overrides:
+  # next asks for an older sharp whose bundled image libraries have known vulnerabilities.
+  sharp: ^0.35.6
+  # Patched versions of packages that others still pin or resolve to vulnerable releases.
+  postcss: ^8.5.23
+  nanoid@3: ^3.3.18
+  browserslist: ^4.28.7
+  baseline-browser-mapping: ^2.11.0
+  source-map-js: ^1.2.2
+  brace-expansion@2: ^2.1.7
+  cross-spawn: ^7.1.1
+  semver@6: ^6.3.2
+  # htmlparser2 asks for domutils 3, which has no patched release.
+  domutils: ^4.0.3

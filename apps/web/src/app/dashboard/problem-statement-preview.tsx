@@ -34,6 +34,7 @@ export function ProblemStatementPreview({ statement }: { statement: Statement })
 	};
 	const title = t("preferences.problemStatement.iframeTitle", { filename: statement.originalFilename });
 	return <section className="assigned-problem-statement" aria-label={t("preferences.problemStatement.label")}>
+		{/* biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by the API before it is stored. */}
 		{statement.description && <div className="problem-statement-description" dangerouslySetInnerHTML={{ __html: statement.description }} />}
 		<div className="submission-file problem-statement-file"><FileTextIcon aria-hidden="true" />
 			<div><strong>{statement.originalFilename}</strong><span>{statement.fileSize < 1024 * 1024

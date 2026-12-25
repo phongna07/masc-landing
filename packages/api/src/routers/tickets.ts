@@ -2,13 +2,13 @@ import { db } from "@masc-landing/db";
 import { admissionTickets, ticketAudit, ticketCheckIns, ticketPaymentEvents } from "@masc-landing/db/schema/tickets";
 import { ticketTransaction } from "@masc-landing/db/ticket-transaction";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { canAccessAdminArea } from "../admin-roles";
 import { adminAreaProcedure, freshProtectedProcedure, router } from "../index";
+import { withSafeErrors } from "../log";
 import { accessibleTicket, audit, buyerOrder, getTicketConfig, ownedOrder, rateLimit } from "../tickets/core";
 import { confirmCheckIn, lookupTicket } from "../tickets/check-in";
-import { listEntranceInfo } from "../tickets/entrance-info";
+import { entranceInfoInput, exportEntranceInfo, listEntranceInfo } from "../tickets/entrance-info";
 import { checkInLogsInput, listCheckInLogs, listRecentCheckIns, recentCheckInsInput } from "../tickets/check-in-logs";
 import { batchDetail, batchInput, changeTicket, createGiftBatch, enqueueDelivery, listBatches, listOrders, listReferralUsage, orderDetail, orderPageInput, pageInput, recipientInput, recordRefund, recordResolution, refundInput, setEntranceStaff, settingsInput, ticketHistory, updateRecipient, updateSettings } from "../tickets/management";
 import { cancelCheckout, checkoutInput, reconcileOrder, resolveLatePayment, runReconciliation, startCheckout } from "../tickets/payments";
@@ -17,15 +17,11 @@ import { runTicketEmailJobs } from "../tickets/email";
 import { emailJobsInput, listTicketEmailJobs } from "../tickets/email-jobs";
 import { env } from "@masc-landing/env/server";
 
+import { getWorkerHealth } from "../worker";
 import { checkPromo, checkPromoInput, listPromos, promoInput, savePromo, updatePromoInput } from "../tickets/promos";
 
 // Do not surface SQL/provider errors that could contain admission credentials.
-const safeErrors = async <T>(work: () => Promise<T>): Promise<T> => {
-	try { return await work(); } catch (error) {
-		if (error instanceof TRPCError) throw error;
-		throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "operationFailed" });
-	}
-};
+const safeErrors = <T>(work: () => Promise<T>) => withSafeErrors("ticket_request_failed", work);
 const buyer = freshProtectedProcedure;
 const root = adminAreaProcedure("tickets");
 const staff = adminAreaProcedure("checkIn");
@@ -59,7 +55,9 @@ export const ticketsRouter = router({
 		const history = await ticketHistory(input.id, input.page);
 		return { checkIns: history.checkIns.map(({ outcome, createdAt, isOverride }) => ({ outcome, createdAt, isOverride })), total: history.checkInTotal, pageSize: history.pageSize };
 	})),
-	entranceInfo: adminAreaProcedure("entranceInfo").query(() => safeErrors(listEntranceInfo)),
+	entranceInfo: adminAreaProcedure("entranceInfo").input(entranceInfoInput).query(({ ctx, input }) => safeErrors(() => listEntranceInfo(input, ctx.admin.role))),
+	entranceInfoExport: adminAreaProcedure("entranceInfo").query(({ ctx }) => safeErrors(() => exportEntranceInfo(ctx.admin.role))),
+	workerHealth: root.query(() => safeErrors(getWorkerHealth)),
 	adminConfig: root.query(() => safeErrors(getTicketConfig)),
 	emailJobs: root.input(emailJobsInput).query(({ input }) => safeErrors(() => listTicketEmailJobs(input))),
 	checkInLogs: root.input(checkInLogsInput).query(({ input }) => safeErrors(() => listCheckInLogs(input))),
@@ -88,7 +86,7 @@ export const ticketsRouter = router({
 	})),
 	triggerEmailSending: root.mutation(({ ctx }) => safeErrors(async () => {
 		await rateLimit(ctx.session.user.id, "admin-ticket-email", 6);
-		const result = await runTicketEmailJobs(2);
+		const result = await runTicketEmailJobs(4);
 		await ticketTransaction(tx => audit(tx, ctx.session.user.id, "emailSendingTriggered", null));
 		return result;
 	})),

@@ -1,7 +1,15 @@
 {
   "Metadata": {
     "title": "Marketing All-Star Challenge 2026 - Hypernova",
-    "description": "Marketing All-Star Challenge 2026: Hypernova - Vietnam’s arena for the next generation of marketing talent."
+    "description": "Marketing All-Star Challenge 2026: Hypernova - Vietnam’s arena for the next generation of marketing talent.",
+    "pages": {
+      "login": "Sign in",
+      "dashboard": "Dashboard",
+      "tickets": "Buy tickets",
+      "myTickets": "My tickets",
+      "order": "Ticket order",
+      "admin": "Admin"
+    }
   },
   "Email": {
     "footerNote": "This email was sent automatically and cannot receive replies. If you need help, please email masc26.work@gmail.com."
@@ -546,12 +554,23 @@
         "open_registration": "Direct registration",
         "application": "Application review",
         "promotion": "Promoted by the organizers"
-      }
+      },
+      "incompleteTeam": "Your team has {count} of the {required} members this round requires. Contact the organizers to add someone."
     },
     "problemStatement": {
       "title": "{roundLabel} problem statement",
       "fullscreen": "View fullscreen",
       "exitFullscreen": "Exit fullscreen"
+    },
+    "leaveTeam": {
+      "button": "Leave team",
+      "description": "Added to this team by mistake or without agreeing? You can leave, then join another team.",
+      "confirmTitle": "Leave {team}?",
+      "confirmDescription": "Your details, CV and supporting files for this round will be deleted. Only the organizers can add you back.",
+      "cancel": "Stay",
+      "success": "You have left the team.",
+      "hasSubmissions": "You submitted work for this team, so you can't leave it yourself. Please contact the organizers.",
+      "error": "You could not leave the team. Please try again."
     }
   },
   "Admin": {
@@ -894,7 +913,10 @@
       "title": "Users",
       "description": "Review every account registered with MASC.",
       "emptyTitle": "No users found",
-      "emptyDescription": "User accounts will appear here after registration."
+      "emptyDescription": "User accounts will appear here after registration.",
+      "search": "Search by name or email",
+      "noMatches": "No matching users",
+      "noMatchesDescription": "Try another name or email."
     },
     "activityLog": {
       "title": "Activity log",
@@ -959,7 +981,6 @@
         "selectPreview": "Select a proof file to preview it.",
         "imageAlt": "Preview of {filename}",
         "previewFrameTitle": "Preview of {filename}",
-        "officePreviewNote": "Office previews are provided by Microsoft Office Online. Use Download if the external preview is unavailable.",
         "previewError": "This file could not be previewed. Download it to review the original.",
         "loadError": "The proof list could not be loaded.",
         "urlError": "The proof file could not be opened. Please try again."
@@ -1079,7 +1100,36 @@
         }
       },
       "files": "Files",
-      "openScreening": "Review on the screening page"
+      "openScreening": "Review on the screening page",
+      "search": "Search by team, member, email or phone",
+      "noMatches": "No matching teams",
+      "noMatchesDescription": "Try another search or status.",
+      "roster": {
+        "actions": "Actions",
+        "rename": "Rename team",
+        "edit": "Edit",
+        "editMember": "Edit {name}",
+        "editTitle": "Edit member details",
+        "add": "Add member",
+        "addTitle": "Add a member",
+        "remove": "Remove",
+        "removeMember": "Remove {name}",
+        "removeTitle": "Remove {name} from this team?",
+        "removeDescription": "Their CV and supporting files for this round will be deleted permanently. You can add someone else afterwards.",
+        "formDescription": "Changes apply to this round only. The activity log records which details changed, but not their values.",
+        "optional": "optional",
+        "emailHint": "The member signs in with this email to see the team.",
+        "captainEmailHint": "This is the Google account that registered the team, so it can't be changed.",
+        "save": "Save",
+        "saving": "Saving…",
+        "saved": "Team updated.",
+        "errors": {
+          "EMAIL_ALREADY_REGISTERED": "This email is already used by a team in this round.",
+          "MEMBER_HAS_SUBMISSIONS": "This member submitted work for the team, so they can't be removed.",
+          "TEAM_FULL": "This team already has the maximum number of members.",
+          "failed": "The change could not be saved. Check the details and try again."
+        }
+      }
     },
     "mail": {
       "eyebrow": "Admin mail",
@@ -1210,10 +1260,6 @@
       "saveError": "The campaign could not be saved. Check the fields and placeholders.",
       "send": "Send",
       "retrySend": "Retry",
-      "sending": "Sending…",
-      "sendSuccess": "Email sent successfully.",
-      "sendError": "The email could not be sent. Failure details were saved.",
-      "batchComplete": "Selected sending finished: {succeeded} sent, {failed} failed.",
       "queue": {
         "title": "Ticket email queue",
         "description": "Review ticket emails waiting to be sent and their delivery history. Each click processes up to two emails that are due, following the automatic retry schedule.",
@@ -1263,22 +1309,27 @@
           "not_sent": "Not sent",
           "sending": "Sending",
           "failed": "Failed",
-          "sent": "Sent"
+          "sent": "Sent",
+          "queued": "Waiting"
         },
         "search": "Search team or email",
-        "selectAll": "Select up to 50 sendable teams",
+        "selectAll": "Select all sendable teams (up to 500)",
         "selectTeam": "Select {team}",
         "sendSelected": "Send selected ({count})",
-        "progress": "Sending {completed}/{total}",
         "batchConfirmTitle": "Send this campaign to {count} selected teams?",
-        "batchConfirmDescription": "Up to three emails will be delivered concurrently. Individual failures will not stop the remaining sends.",
+        "batchConfirmDescription": "The server sends the emails, so you can close this page. One failed email does not stop the others.",
         "sendConfirmTitle": "Send campaign to {team}?",
         "sendConfirmDescription": "The email will be sent to {recipient} and the displayed CC recipients.",
         "noLongerEligible": "No longer matches audience",
         "empty": "No teams found",
         "emptyDescription": "No teams match this delivery filter and search.",
-        "loadError": "The campaign team delivery list could not be loaded."
-      }
+        "loadError": "The campaign team delivery list could not be loaded.",
+        "queued": "{count, plural, one {# email is} other {# emails are}} waiting to be sent. You can close this page.",
+        "cancelQueue": "Cancel waiting emails"
+      },
+      "queueSuccess": "{count, plural, one {# email} other {# emails}} added to the sending queue.",
+      "queueError": "The request could not be completed. Reload the list and try again.",
+      "cancelQueueSuccess": "{count, plural, one {# waiting email} other {# waiting emails}} cancelled."
     },
     "submissions": {
       "title": "Submissions",
@@ -1633,6 +1684,25 @@
         "fileSize": "Enter a whole number of MiB, or leave it empty to use the default limit.",
         "fileTypes": "Select at least one file type."
       }
+    },
+    "pagination": {
+      "label": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages} ({total} total)"
+    },
+    "worker": {
+      "overdue": {
+        "title": "Background processing has stopped",
+        "description": "Payments, ticket emails and queued campaign emails are waiting. Check the scheduler that calls the ticket worker."
+      },
+      "failing": {
+        "title": "Background processing is failing",
+        "description": "The ticket worker runs but can't finish its work. Check the server logs."
+      },
+      "lastSuccess": "Last successful run: {time}.",
+      "neverSucceeded": "No successful run has been recorded yet.",
+      "waiting": "Waiting: {orders} orders and {emails} emails."
     }
   },
   "UserMenu": {
@@ -2267,12 +2337,11 @@
   "EntranceInfo": {
     "title": "Entrance information",
     "description": "All issued tickets across every source. Contact details fall back to the buyer when recipient details are missing. Times are shown in Vietnam time (UTC+07:00).",
-    "search": "Search all ticket information",
-    "searchPlaceholder": "Name, email, phone number, order, or any other detail",
+    "searchPlaceholder": "Name, email, phone number or order code",
     "refresh": "Refresh",
     "exportExcel": "Export Excel",
     "exporting": "Exporting…",
-    "exportHelp": "Excel always includes all loaded tickets, even when a search is active.",
+    "exportHelp": "Excel always includes every ticket, even when a search is active.",
     "exportSuccess": "Exported {count} tickets to Excel.",
     "exportError": "Could not export tickets. Please try again.",
     "counts": "{matching} matching / {total} total tickets",
@@ -2354,6 +2423,23 @@
     },
     "benefits": {
       "networkingLunch": "Includes Networking Lunch"
+    },
+    "searchPlaceholderStaff": "Name, phone number or order code",
+    "sourceFilter": "Filter by ticket source",
+    "allSources": "All sources"
+  },
+  "Errors": {
+    "home": "Back to the homepage",
+    "dashboard": "Go to Dashboard",
+    "retry": "Try again",
+    "reference": "Error code: {code}",
+    "notFound": {
+      "title": "Page not found",
+      "description": "The link may be wrong, or the page may have moved."
+    },
+    "failed": {
+      "title": "Something went wrong",
+      "description": "We couldn't show this page. Try again. If it keeps happening, send the error code to the organizers."
     }
   }
 }

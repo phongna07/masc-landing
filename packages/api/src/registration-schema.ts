@@ -7,11 +7,11 @@ const emojiPattern = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[#*0-9
 
 export const containsEmoji = (value: string) => emojiPattern.test(value);
 
-const requiredText = (maximum: number) =>
+export const requiredText = (maximum: number) =>
   z.string().trim().min(1).max(maximum).refine((value) => !containsEmoji(value), {
     message: "EMOJI_NOT_ALLOWED",
   });
-const normalizedEmail = z.string().trim().toLowerCase().email().max(254);
+export const normalizedEmail = z.string().trim().toLowerCase().email().max(254);
 const birthdate = z
   .string()
   .trim()

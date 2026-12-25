@@ -50,6 +50,7 @@ export function ticketTextPath(text: string, x: number, y: number, size: number,
 				case "Q": return `Q${coordinate(command.x1)} ${coordinate(command.y1)} ${coordinate(command.x)} ${coordinate(command.y)}`;
 				case "C": return `C${coordinate(command.x1)} ${coordinate(command.y1)} ${coordinate(command.x2)} ${coordinate(command.y2)} ${coordinate(command.x)} ${coordinate(command.y)}`;
 				case "Z": return "Z";
+				default: return "";
 			}
 		}).join("");
 		left += advances[index]!;

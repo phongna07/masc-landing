@@ -13,9 +13,7 @@ import {
 } from "../round-problem-statements";
 import { requireRoundRow } from "../round-store";
 import { roundIdSchema } from "../rounds";
-import { createDownloadUrl, createUploadUrl, deleteObject, s3, URL_EXPIRY_SECONDS } from "../storage";
-import { HeadObjectCommand } from "@aws-sdk/client-s3";
-import { env } from "@masc-landing/env/server";
+import { acceptUpload, bestEffortDelete, createDownloadUrl, createUploadUrl, deleteObject, stagingKey, URL_EXPIRY_SECONDS } from "../storage";
 
 const overviewProcedure = adminAreaProcedure("overview");
 const trackIdSchema = z.string().trim().min(1).max(128).nullable().default(null);
@@ -79,28 +77,31 @@ export const roundProblemStatementRouter = router({
 			})),
 		};
 	}),
-	createUploadUrl: overviewProcedure.input(problemStatementFileSchema).mutation(async ({ input }) => {
+	createUploadUrl: overviewProcedure.input(problemStatementFileSchema).mutation(async ({ ctx, input }) => {
 		await requireRoundRow(input.round);
 		await requireTrackInRound(input.round, input.trackId);
 		const uploadId = crypto.randomUUID();
-		const uploadUrl = await createUploadUrl(objectKey(input.round, input.trackId, uploadId), input.mimeType, input.fileSize);
+		const uploadUrl = await createUploadUrl(stagingKey(ctx.session.user.id, uploadId), input.mimeType, input.fileSize);
 		return { uploadId, uploadUrl, expiresIn: URL_EXPIRY_SECONDS };
 	}),
-	replace: overviewProcedure.input(problemStatementFileSchema.extend({ uploadId: z.uuid() })).mutation(async ({ input }) => {
+	replace: overviewProcedure.input(problemStatementFileSchema.extend({ uploadId: z.uuid() })).mutation(async ({ ctx, input }) => {
 		await requireTrackInRound(input.round, input.trackId);
 		const key = objectKey(input.round, input.trackId, input.uploadId);
 		const existing = await documentFor(input.round, input.trackId);
+		if (existing?.objectKey === key) return { success: true };
+		const staged = stagingKey(ctx.session.user.id, input.uploadId);
+		await acceptUpload({ staged, key, fileSize: input.fileSize, mimeType: input.mimeType });
 		const values = {
 			objectKey: key, originalFilename: input.filename, mimeType: input.mimeType,
 			fileSize: input.fileSize, updatedAt: new Date(),
 		};
-		await completeProblemStatementUpload({ objectKey: key, previousObjectKey: existing?.objectKey ?? null, fileSize: input.fileSize }, {
-			head: () => s3.send(new HeadObjectCommand({ Bucket: env.R2_BUCKET, Key: key })),
+		await completeProblemStatementUpload({ objectKey: key, previousObjectKey: existing?.objectKey ?? null }, {
 			persist: () => existing
 				? db.update(roundDocuments).set(values).where(eq(roundDocuments.id, existing.id))
 				: db.insert(roundDocuments).values({ ...values, roundId: input.round, trackId: input.trackId }),
 			delete: deleteObject,
 		});
+		await bestEffortDelete(staged);
 		return { success: true };
 	}),
 	remove: overviewProcedure.input(documentInput).mutation(async ({ input }) => {

@@ -5,6 +5,7 @@ import { ticketTransaction } from "@masc-landing/db/ticket-transaction";
 import { env } from "@masc-landing/env/server";
 import { and, eq, sql } from "drizzle-orm";
 import { sendMail } from "../email/send-mail";
+import { logError } from "../log";
 import { audit, ticketError } from "./core";
 import { ticketPng } from "./artwork";
 import { renderTicketEmail } from "./email-template";
@@ -41,7 +42,10 @@ export async function sendSalesLogEmail(id: string, actor: SalesActor, requestKe
 		if (current.emailAttemptId !== claim.attemptId || !current.emailLeaseUntil || current.emailLeaseUntil.getTime() <= Date.now()) throw new Error("Delivery lease expired");
 		await sendMail({ id: claim.attemptId, from: `Ban Tổ chức MASC <${env.MAIL_USERNAME}>`, to: claim.log.buyerEmail, cc: [], ...message, attachments, confidential: true });
 		sent = true;
-	} catch { /* Return persisted delivery status, never roll back issuance or expose provider errors. */ }
+	} catch (error) {
+		// Return the saved delivery status; never undo the issued tickets or expose provider errors.
+		logError("sales_log_email_failed", error, { salesLogId: id });
+	}
 	await ticketTransaction(async tx => {
 		const [updated] = await tx.update(salesLogs).set({ emailStatus: sent ? "sent" : "failed", emailLeaseUntil: null, ...(sent ? { emailSentAt: sql`now()` } : {}) }).where(and(eq(salesLogs.id, id), eq(salesLogs.emailAttemptId, claim.attemptId))).returning({ id: salesLogs.id });
 		if (!updated) return;

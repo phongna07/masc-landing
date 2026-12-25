@@ -15,7 +15,8 @@ import { trpc } from "@/utils/trpc";
 import TicketCard, { TicketTime } from "./ticket-card";
 import AdminTicketControls from "./admin-ticket-controls";
 import SalesLogForm from "./sales-log-form";
-import { Pagination, TicketEmpty, TicketError, TicketHeading, TicketLoading } from "./ticket-ui";
+import AdminTicketHeading from "./admin-ticket-heading";
+import { Pagination, TicketEmpty, TicketError, TicketLoading } from "./ticket-ui";
 import { useTicketNotifications } from "./use-ticket-notifications";
 
 type Filters = Omit<inferRouterInputs<AppRouter>["salesLogs"]["list"], "page">;
@@ -123,7 +124,7 @@ export default function SalesLogs({ manage = false, isRoot = false, initialId }:
 	const logs = useQuery({ ...trpc.salesLogs.list.queryOptions({ ...filters, page }), enabled: !invalidDate && !invalidAmount });
 	function update<K extends keyof Filters>(key: K, value: Filters[K]) { setFilters(current => ({ ...current, [key]: value })); setPage(0); }
 	return <>
-		<TicketHeading admin title={t(manage ? "manageTitle" : "title")} description={manage ? t("manageIntro") : undefined} />
+		<AdminTicketHeading title={t(manage ? "manageTitle" : "title")} description={manage ? t("manageIntro") : undefined} />
 		{!manage && <section className="sales-log-guidance" aria-labelledby="sales-log-guidance-title">
 			<TriangleAlertIcon aria-hidden="true" />
 			<div>

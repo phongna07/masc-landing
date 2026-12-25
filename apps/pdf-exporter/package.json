@@ -6,10 +6,11 @@
 	"scripts": {
 		"build": "esbuild src/index.ts --bundle --platform=node --format=cjs --target=node22 --outfile=dist/index.cjs",
 		"check-types": "tsc --noEmit",
-		"start": "node dist/index.cjs"
+		"start": "node dist/index.cjs",
+		"test": "pnpm --filter @masc-landing/api exec tsx --test ../../apps/pdf-exporter/src/archive-files.test.ts ../../apps/pdf-exporter/src/archive-upload.test.ts"
 	},
 	"dependencies": {
-		"@aws-sdk/client-s3": "^3.1085.0",
+		"@aws-sdk/client-s3": "^3.1106.0",
 		"@aws-sdk/lib-storage": "^3.1085.0",
 		"@masc-landing/db": "workspace:*",
 		"archiver": "^7.0.1",

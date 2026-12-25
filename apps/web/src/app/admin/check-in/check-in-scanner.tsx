@@ -10,7 +10,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import type { IScannerControls } from "@zxing/browser";
 import { trpc } from "@/utils/trpc";
-import { TicketHeading, TicketError } from "@/components/tickets/ticket-ui";
+import AdminTicketHeading from "@/components/tickets/admin-ticket-heading";
+import { TicketError } from "@/components/tickets/ticket-ui";
 import { TicketTime } from "@/components/tickets/ticket-card";
 import { CheckCircle2Icon, XCircleIcon, ScanLineIcon, PauseIcon, SearchIcon, ShieldAlertIcon, Loader2Icon } from "lucide-react";
 
@@ -110,7 +111,7 @@ export default function CheckInScanner({ isRoot }: { isRoot: boolean }) {
 				<details><summary>{t("rejectedAttempts")}</summary>{lookup.data.history.filter(event => event.outcome === "rejected").map(event => <p key={event.id}>{t("outcomes.rejected")} · <TicketTime value={event.createdAt} /></p>)}</details>
 			</>}<TicketError error={admission.error} />
 	</>;
-	return <><TicketHeading admin title={t("checkIn")} description={t("checkInHelp")} />{!online && <p role="alert" className="ticket-danger">{t("offline")}</p>}
+	return <><AdminTicketHeading title={t("checkIn")} description={t("checkInHelp")} />{!online && <p role="alert" className="ticket-danger">{t("offline")}</p>}
 		<div className="ticket-scanner-grid"><section className="ticket-panel"><h2>{t("cameraScanner")}</h2><p>{t("cameraCompatibility")}</p><video ref={videoRef} className="ticket-video" muted playsInline aria-label={t("cameraPreview")} />
 			{devices.length > 1 && <label>{t("selectCamera")}<select value={deviceId} onChange={e => { stopCamera(); setCameraState("idle"); setDeviceId(e.target.value); notify.info(t("notifications.cameraSelected")); }}><option value="">{t("rearCamera")}</option>{devices.map((device, index) => <option key={device.deviceId} value={device.deviceId}>{device.label || t("cameraNumber", { number: index + 1 })}</option>)}</select></label>}
 			<p role="status">{t(`camera.${cameraState}`)}</p><div className="ticket-actions"><Button className="ticket-button-utility" type="button" disabled={!online || busy || cameraState === "starting" || cameraState === "scanning"} onClick={() => void startCamera()}><ScanLineIcon aria-hidden="true" />{t("startScanner")}</Button><Button type="button" variant="outline" disabled={cameraState !== "scanning"} onClick={() => { stopCamera(); setCameraState("paused"); notify.info(t("notifications.cameraPaused")); }}><PauseIcon aria-hidden="true" />{t("pauseScanner")}</Button></div>

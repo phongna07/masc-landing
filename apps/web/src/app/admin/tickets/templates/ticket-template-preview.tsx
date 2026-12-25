@@ -6,7 +6,8 @@ import { Textarea } from "@masc-landing/ui/components/textarea";
 import { CheckIcon, DownloadIcon, EyeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { TicketError, TicketHeading } from "@/components/tickets/ticket-ui";
+import AdminTicketHeading from "@/components/tickets/admin-ticket-heading";
+import { TicketError } from "@/components/tickets/ticket-ui";
 
 type Preview = Awaited<ReturnType<typeof previewTicketTemplates>>;
 
@@ -52,7 +53,7 @@ export default function TicketTemplatePreview() {
 	};
 
 	return <>
-		<TicketHeading admin title={t("title")} description={t("description")} />
+		<AdminTicketHeading title={t("title")} description={t("description")} />
 		<section className="ticket-panel ticket-template-preview" aria-label={t("preview")} tabIndex={0}>
 			<h2><EyeIcon aria-hidden="true" />{t("preview")}</h2><p>{t("sampleHelp")}</p>
 			<div className="ticket-actions ticket-template-choice" role="group" aria-label={t("templateChoice")}>

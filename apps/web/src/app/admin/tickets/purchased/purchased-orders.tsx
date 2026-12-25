@@ -9,7 +9,8 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { trpc } from "@/utils/trpc";
 import AdminFilters, { emptyTicketFilters } from "@/components/tickets/admin-filters";
-import { Pagination, TicketHeading, TicketLoading, TicketEmpty, TicketError } from "@/components/tickets/ticket-ui";
+import AdminTicketHeading from "@/components/tickets/admin-ticket-heading";
+import { Pagination, TicketLoading, TicketEmpty, TicketError } from "@/components/tickets/ticket-ui";
 import { useTicketDownload } from "@/components/tickets/use-ticket-download";
 
 export default function PurchasedOrders() {
@@ -22,7 +23,7 @@ export default function PurchasedOrders() {
 	const [promoCode, setPromoCode] = useState("");
 	const referrals = useQuery(trpc.tickets.referrals.queryOptions(filters));
 	const orders = useQuery(trpc.tickets.orders.queryOptions({ ...filters, referralCode, promoCode, page }));
-	return <><TicketHeading admin title={t("purchased")} description={t("purchasedIntro")} /><AdminFilters promoCode={promoCode} onPromoCodeChange={value => { setPromoCode(value); setPage(0); }} value={filters} onChange={value => { setFilters(value); setPage(0); }} /><section className="ticket-panel" aria-labelledby="referral-usage-heading"><h2 id="referral-usage-heading">{t("referral.usage")}</h2><p>{t("referral.usageHelp")}</p>
+	return <><AdminTicketHeading title={t("purchased")} description={t("purchasedIntro")} /><AdminFilters promoCode={promoCode} onPromoCodeChange={value => { setPromoCode(value); setPage(0); }} value={filters} onChange={value => { setFilters(value); setPage(0); }} /><section className="ticket-panel" aria-labelledby="referral-usage-heading"><h2 id="referral-usage-heading">{t("referral.usage")}</h2><p>{t("referral.usageHelp")}</p>
 			<label>{t("referral.filter")}<select value={referralCode} onChange={event => { setReferralCode(event.target.value); setPage(0); }}><option value="">{t("all")}</option>{referralCode && !referrals.data?.some(referral => referral.code === referralCode) && <option value={referralCode}>{referralCode}</option>}{referrals.data?.map(referral => <option key={referral.code} value={referral.code!}>{referral.code}</option>)}</select></label>
 			<TicketError error={referrals.error} />{referrals.isPending && <TicketLoading />}{referrals.data?.length === 0 && <TicketEmpty message={t("referral.empty")} />}
 			{Boolean(referrals.data?.length) && <div className="ticket-scroll"><table className="admin-table ticket-table"><thead><tr>{["code", "orders", "paidOrders", "issuedTickets"].map(key => <th scope="col" key={key}>{t(`referral.${key}`)}</th>)}</tr></thead><tbody>{referrals.data?.map(referral => <tr key={referral.code}><td>{referral.code}</td><td>{referral.orders}</td><td>{referral.paidOrders}</td><td>{referral.issuedTickets}</td></tr>)}</tbody></table></div>}

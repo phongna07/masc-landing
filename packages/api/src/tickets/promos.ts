@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { db } from "@masc-landing/db";
 import { ticketTransaction, type TicketTransaction } from "@masc-landing/db/ticket-transaction";
 import { ticketOrders, ticketPromos } from "@masc-landing/db/schema/tickets";
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
-import { audit, lockSales, rateLimit, releaseExpiredReservations, ticketError } from "./core";
+import { audit, isActiveHold, lockSales, rateLimit, releaseExpiredReservations, ticketError } from "./core";
 import { bundleQuantityInput } from "./quantity";
 
 export const promoCodeInput = z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{1,64}$/, "promoCodeFormat");
@@ -37,7 +38,7 @@ export async function assertPromoCapacity(tx: TicketTransaction, promo: Promo, b
 
 export async function eligiblePromo(tx: TicketTransaction, code: string, buyerId: string, revision?: string, bundleQuantity = 1) {
 	const [promo] = await tx.select().from(ticketPromos).where(eq(ticketPromos.code, code));
-	if (!promo || !promo.enabled) ticketError("promoUnavailable", "PRECONDITION_FAILED");
+	if (!promo?.enabled) ticketError("promoUnavailable", "PRECONDITION_FAILED");
 	if (revision && promo.revision !== revision) ticketError("promoChanged", "CONFLICT");
 	await assertPromoCapacity(tx, promo, buyerId, bundleQuantity);
 	return promo;
@@ -55,13 +56,19 @@ export async function checkPromo(code: string, buyerId: string, bundleQuantity =
 	});
 }
 
+// Read only, for display. Saving and checkout count usage again under the sales lock.
 export async function listPromos() {
-	return ticketTransaction(async tx => {
-		await lockSales(tx);
-		await releaseExpiredReservations(tx);
-		const promos = await tx.select().from(ticketPromos).orderBy(desc(ticketPromos.createdAt), ticketPromos.id);
-		return Promise.all(promos.map(async promo => ({ ...promo, ...await promoUsage(tx, promo.id) })));
-	});
+	const uses = sql`coalesce(sum(coalesce((${ticketOrders.snapshot}->>'bundleQuantity')::int, 1))`;
+	const [promos, usage] = await Promise.all([
+		db.select().from(ticketPromos).orderBy(desc(ticketPromos.createdAt), ticketPromos.id),
+		db.select({
+			promoId: ticketOrders.promoId,
+			held: sql<number>`${uses} filter (where ${isActiveHold(ticketOrders.promoReservation)}), 0)::int`,
+			consumed: sql<number>`${uses} filter (where ${ticketOrders.promoReservation} = 'consumed'), 0)::int`,
+		}).from(ticketOrders).where(isNotNull(ticketOrders.promoId)).groupBy(ticketOrders.promoId),
+	]);
+	const usageByPromo = new Map(usage.map(({ promoId, ...counts }) => [promoId, counts]));
+	return promos.map(promo => ({ ...promo, ...(usageByPromo.get(promo.id) ?? { held: 0, consumed: 0 }) }));
 }
 
 export async function savePromo(raw: z.input<typeof promoInput> | z.input<typeof updatePromoInput>, actorId: string, update = false) {

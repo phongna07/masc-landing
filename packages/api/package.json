@@ -10,11 +10,12 @@
     }
   },
   "scripts": {
-		"test": "tsx --test --experimental-test-module-mocks src/admin-activity-input.test.ts src/admin-management.test.ts src/email/mail-campaign-template.test.ts src/email/send-mail.test.ts src/home-countdown-input.test.ts src/mail-campaign-audience.test.ts src/configurable-rounds.test.ts src/registration-schema.test.ts src/round-one-track-description.test.ts src/round-problem-statements.test.ts src/submission-availability-policy.test.ts src/tickets/admin-email.test.ts src/tickets/check-in-logs.test.ts src/tickets/entrance-info.test.ts src/tickets/payments.test.ts src/tickets/reconciliation.test.ts src/tickets/sales-logs.test.ts src/tickets/sales-log-files.test.ts src/tickets/templates.test.ts src/tickets/template-settings.test.ts src/upload-limit-validation.test.ts"
+    "test": "tsx --test --experimental-test-module-mocks src/admin-activity-input.test.ts src/admin-management.test.ts src/email/mail-campaign-template.test.ts src/email/send-mail.test.ts src/home-countdown-input.test.ts src/mail-campaign-audience.test.ts src/configurable-rounds.test.ts src/registration-schema.test.ts src/round-one-track-description.test.ts src/round-problem-statements.test.ts src/submission-availability-policy.test.ts src/tickets/admin-email.test.ts src/tickets/check-in-logs.test.ts src/tickets/entrance-info.test.ts src/tickets/payments.test.ts src/tickets/reconciliation.test.ts src/tickets/sales-logs.test.ts src/tickets/sales-log-files.test.ts src/tickets/templates.test.ts src/tickets/template-settings.test.ts src/upload-limit-validation.test.ts src/upload-safety.test.ts src/worker.test.ts src/mail-campaign-queue.test.ts src/log.test.ts src/roster.test.ts",
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1085.0",
-    "@aws-sdk/s3-request-presigner": "^3.1085.0",
+    "@aws-sdk/client-s3": "^3.1106.0",
+    "@aws-sdk/s3-request-presigner": "^3.1106.0",
     "@masc-landing/auth": "workspace:*",
     "@masc-landing/db": "workspace:*",
     "@masc-landing/env": "workspace:*",
@@ -27,8 +28,8 @@
     "next": "catalog:",
     "opentype.js": "^2.0.0",
     "qrcode": "^1.5.4",
-    "sanitize-html": "^2.17.7",
-    "sharp": "^0.35.5",
+    "sanitize-html": "^2.19.0",
+    "sharp": "^0.35.6",
     "zod": "catalog:"
   },
   "devDependencies": {

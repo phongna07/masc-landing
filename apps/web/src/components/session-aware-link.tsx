@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 
-import { authClient } from "@/lib/auth-client";
+import { useSignedIn } from "@/lib/session-status";
 
 type SessionAwareLinkProps = {
   className: string;
@@ -18,8 +18,7 @@ export default function SessionAwareLink({
   signedOutLabel,
   destination,
 }: SessionAwareLinkProps) {
-  const { data: session } = authClient.useSession();
-  const isSignedIn = Boolean(session?.user);
+  const isSignedIn = useSignedIn() ?? false;
 
   return (
     <Link className={className} href={(destination ? (isSignedIn ? destination : `/login?next=${encodeURIComponent(destination)}`) : (isSignedIn ? "/dashboard" : "/login")) as Route}>

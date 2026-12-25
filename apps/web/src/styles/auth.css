@@ -1,0 +1,445 @@
+a {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  width: 100%;
+}
+
+::selection {
+  color: #08080b;
+  background: #f3df8d;
+}
+
+.landing-page {
+  color: var(--ink);
+  background: var(--night);
+}
+
+.auth-page {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  overflow: hidden;
+  color: var(--ink);
+  background: #07070a;
+}
+
+.auth-background {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+}
+
+.auth-background img {
+  object-fit: cover;
+  object-position: center;
+  filter: brightness(0.50) contrast(1.08) saturate(0.88);
+}
+
+
+.auth-header,
+.auth-layout {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 64px, 1280px);
+  margin-inline: auto;
+}
+
+.auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88px;
+}
+
+.auth-header-status,
+.auth-panel-index {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.auth-header-status {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.auth-layout {
+  display: grid;
+  min-height: 100svh;
+  align-content: center;
+  place-items: center;
+  padding-block: 120px 48px;
+}
+
+.auth-panel-index {
+  color: #d7b671;
+}
+
+.auth-panel {
+  position: relative;
+  display: grid;
+  width: min(100%, 1120px);
+  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(8, 8, 12, 0.84);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.48), 0 0 55px rgba(41, 55, 122, 0.09);
+  backdrop-filter: blur(20px) saturate(1.1);
+}
+
+.auth-panel-heading {
+  padding-bottom: 0;
+}
+
+.auth-panel-primary {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(44px, 5vw, 72px) clamp(38px, 5.5vw, 76px);
+}
+
+.auth-eyebrow {
+  display: block;
+  color: #d7b671;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+#auth-title {
+  max-width: 650px;
+  margin: 26px 0 0;
+  font-family: var(--font-castela), Georgia, serif;
+  font-size: clamp(50px, 4vw, 60px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.auth-panel-heading p {
+  max-width: 48ch;
+  margin: 28px 0 0;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.auth-social {
+  display: grid;
+  gap: 14px;
+  margin-top: 54px;
+}
+
+.google-sign-in-button {
+  width: 100%;
+  height: 58px;
+  gap: 12px;
+  border-color: rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.google-sign-in-button:hover:not(:disabled) {
+  border-color: #fff;
+  color: #09090c;
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+.google-sign-in-logo {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.auth-signin-note {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.rulebook-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(920px, calc(100vw - 48px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(10, 10, 14, 0.98);
+  box-shadow: 0 36px 120px rgba(0, 0, 0, 0.78), 0 0 70px rgba(91, 71, 190, 0.12);
+}
+
+.rulebook-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.rulebook-dialog-content {
+  display: grid;
+  height: min(860px, calc(100svh - 48px));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.rulebook-dialog-header {
+  padding: 28px 34px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+  background:
+    linear-gradient(120deg, rgba(123, 102, 255, 0.12), transparent 55%),
+    rgba(255, 255, 255, 0.025);
+}
+
+.rulebook-dialog-header h2 {
+  margin: 9px 0 0;
+  font-family: var(--font-castela), Georgia, serif;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.rulebook-dialog-header p {
+  margin: 10px 0 0;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.rulebook-dialog-viewport {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  background: #111116;
+  scroll-behavior: smooth;
+}
+
+.rulebook-dialog-viewport:focus-visible {
+  outline-offset: -3px;
+}
+
+.rulebook-dialog-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0d0d11;
+}
+
+.rulebook-dialog-warning {
+  min-height: 1.5em;
+  margin: 0;
+  color: #d7b671;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.rulebook-dialog-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.rulebook-dialog-actions button {
+  min-width: 132px;
+  min-height: 42px;
+  padding-inline: 18px;
+}
+
+.competition-rulebook {
+  width: min(100% - 72px, 760px);
+  margin-inline: auto;
+  padding-block: 54px 72px;
+  color: rgba(255, 255, 255, 0.76);
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.72;
+}
+
+.competition-rulebook-cover {
+  margin-bottom: 54px;
+  text-align: center;
+}
+
+.competition-rulebook-cover h1 {
+  margin: 0;
+  color: #fff;
+  font-family: "Times New Roman", Times, serif;
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.competition-rulebook-cover p {
+  margin: 7px 0 0;
+}
+
+.competition-rulebook-cover p:last-child {
+  margin-top: 18px;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.competition-rulebook section+section {
+  margin-top: 40px;
+}
+
+.competition-rulebook h2,
+.competition-rulebook h3 {
+  color: #f2d584;
+  font-family: Arial, sans-serif;
+}
+
+.competition-rulebook h2 {
+  margin: 0 0 18px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.competition-rulebook h3 {
+  margin: 28px 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.competition-rulebook p {
+  margin: 0 0 14px;
+}
+
+.competition-rulebook strong {
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.competition-rulebook blockquote {
+  margin: 24px 0;
+  padding: 18px 22px;
+  color: rgba(255, 255, 255, 0.88);
+  border-left: 2px solid #d7b671;
+  background: rgba(215, 182, 113, 0.06);
+  font-family: "Times New Roman", Times, serif;
+  font-size: 17px;
+  font-style: italic;
+}
+
+.competition-rulebook ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.competition-rulebook li {
+  padding-left: 5px;
+}
+
+.competition-rulebook li::marker {
+  color: #d7b671;
+}
+
+.competition-rulebook a {
+  color: #f2d584;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.competition-rulebook-contacts {
+  margin-top: 16px;
+}
+
+.competition-rulebook-contacts p {
+  white-space: pre-wrap;
+}
+
+.auth-assurance {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: clamp(40px, 4.5vw, 64px) clamp(34px, 4vw, 56px);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(145deg, rgba(123, 102, 255, 0.1), transparent 45%),
+    rgba(255, 255, 255, 0.025);
+}
+
+.auth-assurance-heading {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  padding-bottom: 28px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.auth-assurance h2 {
+  margin: 10px 0 0;
+  font-family: var(--font-castela), Georgia, serif;
+  font-size: clamp(27px, 2.6vw, 36px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.auth-assurance-list {
+  display: grid;
+}
+
+.auth-assurance-item {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 14px;
+  padding-block: 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.auth-assurance-item>span {
+  padding-top: 3px;
+  color: #d7b671;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.auth-assurance-item h3 {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.4;
+}
+
+.auth-assurance-item p {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.auth-disclaimer {
+  margin: auto 0 0;
+  padding-top: 24px;
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 10px;
+  line-height: 1.65;
+}

@@ -1,4 +1,4 @@
-import { protectedProcedure, publicProcedure, router } from "../index";
+import { protectedProcedure, router } from "../index";
 import { getUploadLimits } from "../upload-limits";
 import { announcementsRouter } from "./announcements";
 import { adminRouter } from "./admin";
@@ -20,14 +20,5 @@ export const appRouter = router({
   tickets: ticketsRouter,
   salesLogs: salesLogsRouter,
   uploadLimits: protectedProcedure.query(getUploadLimits),
-  healthCheck: publicProcedure.query(() => {
-    return "OK";
-  }),
-  privateData: protectedProcedure.query(({ ctx }) => {
-    return {
-      message: "This is private",
-      user: ctx.session.user,
-    };
-  }),
 });
 export type AppRouter = typeof appRouter;

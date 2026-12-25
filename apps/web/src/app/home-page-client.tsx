@@ -1,7 +1,5 @@
 "use client";
 
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image, { type StaticImageData } from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -85,156 +83,22 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
     ];
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    const header = document.querySelector<HTMLElement>(".site-header");
+    const updateHeader = () => header?.classList.toggle("is-scrolled", window.scrollY > 80);
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    return () => window.removeEventListener("scroll", updateHeader);
+  }, []);
 
-    const context = gsap.context(() => {
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-
-      if (!prefersReducedMotion) {
-        gsap.set(".reveal", { y: 34, opacity: 0 });
-
-        ScrollTrigger.batch(".reveal", {
-          start: "top 88%",
-          once: true,
-          onEnter: (elements) =>
-            gsap.to(elements, {
-              y: 0,
-              opacity: 1,
-              duration: 1,
-              stagger: 0.12,
-              ease: "power3.out",
-              overwrite: true,
-            }),
-        });
-
-        gsap.to(".hero-content", {
-          yPercent: 16,
-          opacity: 0.25,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".hero",
-            start: "35% top",
-            end: "bottom top",
-            scrub: 0.8,
-          },
-        });
-
-        gsap.fromTo(
-          ".organizer-image",
-          { yPercent: -10, scale: 1.12 },
-          {
-            yPercent: 10,
-            scale: 1.03,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".portal-wrap",
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.1,
-            },
-          },
-        );
-
-        gsap.fromTo(
-          ".why-media img",
-          {
-            yPercent: -8,
-            scale: 1.13,
-            filter: "brightness(0.7) saturate(0.96)",
-          },
-          {
-            yPercent: 9,
-            scale: 1.04,
-            filter: "brightness(0.56) saturate(0.82)",
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".why",
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.25,
-            },
-          },
-        );
-
-        gsap.fromTo(
-          ".criteria-media img",
-          {
-            yPercent: -8,
-            scale: 1.13,
-            filter: "brightness(0.68) saturate(0.92)",
-          },
-          {
-            yPercent: 9,
-            scale: 1.04,
-            filter: "brightness(0.54) saturate(0.8)",
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".criteria",
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.25,
-            },
-          },
-        );
-
-        gsap.utils.toArray<HTMLElement>(".timeline-item").forEach((item) => {
-          gsap.fromTo(
-            item,
-            { opacity: 0.28 },
-            {
-              opacity: 1,
-              scrollTrigger: {
-                trigger: item,
-                start: "top 68%",
-                end: "bottom 42%",
-                scrub: true,
-              },
-            },
-          );
-        });
-
-        gsap.fromTo(
-          ".journey-image img",
-          { yPercent: -7, scale: 1.1 },
-          {
-            yPercent: 7,
-            scale: 1.02,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".journey-layout",
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.2,
-            },
-          },
-        );
-
-
-        gsap.to(".scroll-progress span", {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: { start: 0, end: "max", scrub: 0.15 },
-        });
-      }
-
-      const header = document.querySelector<HTMLElement>(".site-header");
-      ScrollTrigger.create({
-        start: 80,
-        onUpdate: ({ scroll }) =>
-          header?.classList.toggle("is-scrolled", scroll() > 80),
-      });
-    }, pageRef);
-
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener("load", refresh);
-    requestAnimationFrame(refresh);
-
-    return () => {
-      window.removeEventListener("load", refresh);
-      context.revert();
-    };
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let stop: (() => void) | undefined;
+    let active = true;
+    // The page is complete without its effects, so it does not wait for them, or depend on them loading.
+    import("./home-animations").then(({ startHomeAnimations }) => {
+      if (active && pageRef.current) stop = startHomeAnimations(pageRef.current);
+    }).catch(() => undefined);
+    return () => { active = false; stop?.(); };
   }, []);
 
   return (
@@ -294,7 +158,7 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
           </div>
 
           {env.NEXT_PUBLIC_IS_REGISTRATION_OPENED && <DeadlineCountdown config={countdown} />}
-          <div className="hero-meta" aria-label={t("hero.participantDetails")}>
+          <div className="hero-meta" role="group" aria-label={t("hero.participantDetails")}>
             <span>{t("hero.country")}</span>
             <span>{t("hero.age")}</span>
             <span>{t("hero.applications")}</span>
@@ -484,7 +348,7 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
             </div>
             <p>{t("mentors.description")}</p>
           </div>
-          <div className="page-shell mentor-grid" aria-label={t("mentors.featuredLabel")}>
+          <div className="page-shell mentor-grid" role="group" aria-label={t("mentors.featuredLabel")}>
             {mentors.map((mentor, index) => (
               <article className="mentor-card reveal" key={mentor.name}>
                 <span className="mentor-index">0{index + 1}</span>
@@ -578,7 +442,7 @@ export default function HomePageClient({ countdown }: { countdown: CountdownConf
             <a href="#about">{t("footer.competition")}</a>
             <a href="#journey">{t("footer.timeline")}</a>
             <a href="#mentors-sponsors">{t("footer.partners")}</a>
-            <a href="https://www.facebook.com/MarketingAllStarChallenge" target="_blank">{t("footer.news")}</a>
+            <a href="https://www.facebook.com/MarketingAllStarChallenge" target="_blank" rel="noopener">{t("footer.news")}</a>
           </div>
         </div>
         <div className="page-shell footer-bottom">
@@ -613,12 +477,13 @@ function DeadlineCountdown({ config }: { config: CountdownConfig }) {
   const seconds = Math.floor((remaining / 1000) % 60);
 
   return (
-    <div className="deadline-panel" aria-live="polite">
-      <p>{isClosed ? config.copy.applications : isBeforeOpen ? config.copy.opensIn : config.copy.closesIn}</p>
+    <div className="deadline-panel">
+      {/* Announced when the deadline changes state, not every second. */}
+      <p aria-live="polite">{isClosed ? config.copy.applications : isBeforeOpen ? config.copy.opensIn : config.copy.closesIn}</p>
       {isClosed ? (
         <strong className="deadline-status">{config.copy.closed}</strong>
       ) : (
-        <div className="countdown" aria-label={t("aria", { days, hours, minutes, seconds })}>
+        <div className="countdown" role="timer" aria-live="off" aria-label={t("aria", { days, hours, minutes, seconds })}>
           <TimeUnit value={days} label={t("days")} />
           <TimeUnit value={hours} label={t("hours")} />
           <TimeUnit value={minutes} label={t("minutes")} />

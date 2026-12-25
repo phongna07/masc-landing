@@ -4,18 +4,21 @@ import { Button } from "@masc-landing/ui/components/button";
 import { Card, CardContent } from "@masc-landing/ui/components/card";
 import { ConfirmationDialog } from "@masc-landing/ui/components/confirmation-dialog";
 import { Input } from "@masc-landing/ui/components/input";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArchiveIcon, ArrowLeftIcon, RefreshCwIcon, RotateCcwIcon, SendIcon } from "lucide-react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArchiveIcon, ArrowLeftIcon, RefreshCwIcon, RotateCcwIcon, SendIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { trpc } from "@/utils/trpc";
 import { AdminEmpty, AdminError, AdminHeading, AdminLoading, formatDate } from "../../admin-state";
 import CampaignEditor from "../campaign-editor";
 
 const deliveryFilters = ["all", "not_sent", "failed", "sent"] as const;
+/** The server accepts up to 500 teams at once. */
+const maxBatch = 500;
 type DeliveryFilter = (typeof deliveryFilters)[number];
 
 export default function CampaignDetail({ campaignId }: { campaignId: string }) {
@@ -62,90 +65,63 @@ function CampaignTeams({ campaignId, archived, dirty }: { campaignId: string; ar
 	const [filter, setFilter] = useState<DeliveryFilter>("all");
 	const [search, setSearch] = useState("");
 	const [selected, setSelected] = useState<string[]>([]);
-	const [sendingIds, setSendingIds] = useState<string[]>([]);
-	const [progress, setProgress] = useState<{ completed: number; total: number } | null>(null);
-	const input = { campaignId, status: filter, search: search || undefined };
-	const teams = useQuery(trpc.admin.listMailCampaignTeams.queryOptions(input));
-	const send = useMutation(trpc.admin.sendMailCampaignTeam.mutationOptions());
-	const refresh = useCallback(async () => {
-		await Promise.all([
-			...deliveryFilters.map((status) => queryClient.invalidateQueries({
-				queryKey: trpc.admin.listMailCampaignTeams.queryKey({ campaignId, status, search: search || undefined }),
-			})),
-			queryClient.invalidateQueries({ queryKey: trpc.admin.listMailCampaigns.queryKey({ archived: false }) }),
-			queryClient.invalidateQueries({ queryKey: trpc.admin.listMailCampaigns.queryKey({ archived: true }) }),
-		]);
-	}, [campaignId, queryClient, search]);
-	const sendOne = async (teamId: string, showToast = true) => {
-		setSendingIds((current) => [...current, teamId]);
-		try {
-			await send.mutateAsync({ campaignId, teamId });
-			if (showToast) toast.success(t("sendSuccess"));
-			return true;
-		} catch {
-			if (showToast) toast.error(t("sendError"));
-			return false;
-		} finally {
-			setSendingIds((current) => current.filter((id) => id !== teamId));
-		}
-	};
-	const runBatch = async () => {
-		const queue = selected.slice(0, 50);
-		let cursor = 0;
-		let succeeded = 0;
-		let failed = 0;
-		setProgress({ completed: 0, total: queue.length });
-		const worker = async () => {
-			while (cursor < queue.length) {
-				const teamId = queue[cursor++]!;
-				if (await sendOne(teamId, false)) succeeded += 1;
-				else failed += 1;
-				setProgress({ completed: succeeded + failed, total: queue.length });
-			}
-		};
-		await Promise.all(Array.from({ length: Math.min(3, queue.length) }, worker));
-		setProgress(null);
-		setSelected([]);
-		await refresh();
-		toast.success(t("batchComplete", { succeeded, failed }));
-	};
-	const available = teams.data?.filter((team) => team.sendable).map((team) => team.teamId) ?? [];
-	const toggleAll = () => setSelected(selected.length === Math.min(50, available.length) ? [] : available.slice(0, 50));
+	const input = { campaignId, status: filter, search: useDebouncedValue(search.trim()) || undefined };
+	// Emails are sent by the server, so follow its progress while some are waiting.
+	const teams = useQuery(trpc.admin.listMailCampaignTeams.queryOptions(input, {
+		placeholderData: keepPreviousData,
+		refetchInterval: (query) => query.state.data?.queuedCount ? 4_000 : false,
+	}));
+	const refresh = () => queryClient.invalidateQueries({ queryKey: trpc.admin.listMailCampaignTeams.queryKey() });
+	const queue = useMutation(trpc.admin.queueMailCampaignTeams.mutationOptions({
+		onSuccess: async ({ queued }) => { setSelected([]); toast.success(t("queueSuccess", { count: queued })); await refresh(); },
+		onError: () => toast.error(t("queueError")),
+	}));
+	const cancel = useMutation(trpc.admin.cancelMailCampaignQueue.mutationOptions({
+		onSuccess: async ({ cancelled }) => { toast.success(t("cancelQueueSuccess", { count: cancelled })); await refresh(); },
+		onError: () => toast.error(t("queueError")),
+	}));
+	const queuedCount = teams.data?.queuedCount ?? 0;
+	const available = teams.data?.teams.filter((team) => team.sendable).map((team) => team.teamId) ?? [];
+	const allSelected = available.length > 0 && selected.length === Math.min(maxBatch, available.length);
+	const toggleAll = () => setSelected(allSelected ? [] : available.slice(0, maxBatch));
 	return <section className="mail-campaign-teams">
 		<div className="mail-team-heading"><div><h2>{t("teams.title")}</h2><p>{dirty ? t("teams.saveBeforeSending") : t("teams.description")}</p></div>
-			<ConfirmationDialog trigger={<Button disabled={!selected.length || dirty || archived || progress !== null}>
-				<SendIcon />{progress ? t("teams.progress", progress) : t("teams.sendSelected", { count: selected.length })}</Button>}
+			<ConfirmationDialog trigger={<Button disabled={!selected.length || dirty || archived || queue.isPending}>
+				<SendIcon />{t("teams.sendSelected", { count: selected.length })}</Button>}
 				title={t("teams.batchConfirmTitle", { count: selected.length })} description={t("teams.batchConfirmDescription", { count: selected.length })}
 				confirmLabel={t("teams.sendSelected", { count: selected.length })} cancelLabel={t("cancel")} icon={<SendIcon />}
-				onConfirm={runBatch} /></div>
+				onConfirm={() => queue.mutate({ campaignId, teamIds: selected })} /></div>
+		{queuedCount > 0 && <div className="mail-queue-progress" role="status"><p>{t("teams.queued", { count: queuedCount })}</p>
+			<Button type="button" size="sm" variant="outline" disabled={cancel.isPending} onClick={() => cancel.mutate({ campaignId })}>
+				<XIcon aria-hidden="true" />{t("teams.cancelQueue")}</Button></div>}
 		<div className="mail-team-toolbar"><div className="mail-filters" role="group" aria-label={t("teams.filterLabel")}>
 			{deliveryFilters.map((status) => <Button key={status} size="sm" variant={filter === status ? "default" : "outline"}
 				onClick={() => { setFilter(status); setSelected([]); }}>{t(`teams.filters.${status}`)}</Button>)}</div>
 			<Input type="search" value={search} placeholder={t("teams.search")} aria-label={t("teams.search")}
 				onChange={(event) => { setSearch(event.target.value); setSelected([]); }} /></div>
 		{teams.isPending ? <AdminLoading /> : teams.isError ? <AdminError title={t("loadErrorTitle")} description={t("teams.loadError")}
-			retry={() => teams.refetch()} retryLabel={t("retry")} /> : teams.data.length === 0
+			retry={() => teams.refetch()} retryLabel={t("retry")} /> : teams.data.teams.length === 0
 			? <AdminEmpty title={t("teams.empty")} description={t("teams.emptyDescription")} />
 			: <Card className="admin-table-card"><CardContent className="admin-table-scroll"><table className="admin-table mail-delivery-table">
-				<thead><tr><th><input type="checkbox" checked={available.length > 0 && selected.length === Math.min(50, available.length)}
+				<thead><tr><th><input type="checkbox" checked={allSelected}
 					onChange={toggleAll} aria-label={t("teams.selectAll")} /></th><th>{t("fields.team")}</th><th>{t("fields.recipient")}</th>
 					<th>{t("fields.status")}</th><th>{t("fields.attempts")}</th><th>{t("fields.lastAttempt")}</th><th>{t("actions")}</th></tr></thead>
-				<tbody>{teams.data.map((team) => {
-					const sending = sendingIds.includes(team.teamId);
+				<tbody>{teams.data.teams.map((team) => {
+					const status = team.queued && team.status !== "sending" ? "queued" : team.status;
 					return <tr key={team.teamId}><td><input type="checkbox" disabled={!team.sendable || dirty || archived}
 						checked={selected.includes(team.teamId)} aria-label={t("teams.selectTeam", { team: team.teamName })}
 						onChange={() => setSelected((current) => current.includes(team.teamId) ? current.filter((id) => id !== team.teamId)
-							: current.length >= 50 ? current : [...current, team.teamId])} /></td>
+							: current.length >= maxBatch ? current : [...current, team.teamId])} /></td>
 						<td><strong>{team.teamName}</strong>{!team.currentEligible && <span className="mail-ineligible">{t("teams.noLongerEligible")}</span>}</td>
 						<td className="mail-recipients"><span>{team.toAddress || "—"}</span><span><b>{t("fields.cc")}:</b> {team.cc.join(", ") || "—"}</span></td>
-						<td><span className={`mail-status mail-status-${sending ? "sending" : team.status}`}>{t(`teams.status.${sending ? "sending" : team.status}`)}</span>
+						<td><span className={`mail-status mail-status-${status}`}>{t(`teams.status.${status}`)}</span>
 							{team.errorMessage && <span className="mail-delivery-error" title={team.errorMessage}>{team.errorMessage}</span>}</td>
 						<td>{team.attemptCount}</td><td>{team.lastAttemptedAt ? formatDate(team.lastAttemptedAt, locale) : "—"}</td>
-						<td>{team.sendable && <ConfirmationDialog trigger={<Button size="sm" disabled={dirty || archived || sending || progress !== null}>
-							{team.status === "failed" || team.status === "sending" ? <RefreshCwIcon /> : <SendIcon />}{sending ? t("sending") : t(team.status === "failed" || team.status === "sending" ? "retrySend" : "send")}</Button>}
+						<td>{team.sendable && <ConfirmationDialog trigger={<Button size="sm" disabled={dirty || archived || queue.isPending}>
+							{team.status === "failed" || team.status === "sending" ? <RefreshCwIcon /> : <SendIcon />}{t(team.status === "failed" || team.status === "sending" ? "retrySend" : "send")}</Button>}
 							title={t("teams.sendConfirmTitle", { team: team.teamName })} description={t("teams.sendConfirmDescription", { recipient: team.toAddress })}
 							confirmLabel={t("send")} cancelLabel={t("cancel")} icon={<SendIcon />}
-							onConfirm={async () => { await sendOne(team.teamId); await refresh(); }} />}</td></tr>;
+							onConfirm={() => queue.mutate({ campaignId, teamIds: [team.teamId] })} />}</td></tr>;
 				})}</tbody>
 			</table></CardContent></Card>}
 	</section>;

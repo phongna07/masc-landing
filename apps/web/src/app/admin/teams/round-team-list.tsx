@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@masc-landing/ui/components/dropdown-menu";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowUpRightIcon, BanIcon, ChevronDownIcon, ChevronRightIcon, FileSpreadsheetIcon, RotateCcwIcon } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -21,6 +21,7 @@ import { toast } from "sonner";
 
 import { useRoundLabel } from "@/hooks/use-round-label";
 import { queryClient, trpc } from "@/utils/trpc";
+import { AdminPagination, AdminSearch, useListControls } from "../admin-list-controls";
 import { AdminEmpty, AdminError, AdminHeading, AdminLoading, AdminMetrics, formatDate } from "../admin-state";
 import { promotionTargets, useAdminRoundOptions } from "../use-round-options";
 import { exportTeamsToExcel } from "./team-excel-export";
@@ -32,11 +33,17 @@ export default function RoundTeamList({ round, slug }: { round: RoundId; slug: s
   const config = roundOptions.data?.find((option) => option.id === round);
   const targets = promotionTargets(roundOptions.data, round).map((target) => target.id);
   const usesTracks = (config?.trackMode ?? "none") !== "none";
-  const [selected, setSelected] = useState<string[]>([]);
+  // Selected team ids and whether each one is eliminated. A selection can span several pages.
+  const [selection, setSelection] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const selected = [...selection.keys()];
+  const clearSelection = () => setSelection(new Map());
   const [eliminationTarget, setEliminationTarget] = useState<boolean | null>(null);
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
   const [isExporting, setIsExporting] = useState(false);
-  const teams = useQuery(trpc.admin.listTeams.queryOptions({ round }));
+  const { text, setText, search, page, setPage } = useListControls();
+  const teams = useQuery(trpc.admin.listTeams.queryOptions({
+    round, search, page, status: statusFilter === "all" ? undefined : statusFilter,
+  }, { placeholderData: keepPreviousData }));
   const stats = useQuery(trpc.admin.getTeamStats.queryOptions({ round }));
   const promote = useMutation(trpc.admin.promoteTeams.mutationOptions({
     onSuccess: async ({ results }) => {
@@ -45,17 +52,16 @@ export default function RoundTeamList({ round, slug }: { round: RoundId; slug: s
       const conflicts = results.flatMap((result) => result.success ? [] : result.conflictingEmails).join(", ");
       toast.success(t("teams.promotionResult", { succeeded, failed }), {
         description: conflicts ? t("teams.promotionConflicts", { emails: conflicts }) : undefined,
-      }); setSelected([]);
-      await Promise.all([queryClient.invalidateQueries({ queryKey: trpc.admin.listTeams.queryKey({ round }) }),
-      ...targets.map((targetRound) => queryClient.invalidateQueries({ queryKey: trpc.admin.listTeams.queryKey({ round: targetRound }) }))]);
+      }); clearSelection();
+      await queryClient.invalidateQueries({ queryKey: trpc.admin.listTeams.queryKey() });
     }, onError: () => toast.error(t("teams.promotionError"))
   }));
   const setEliminated = useMutation(trpc.admin.setTeamsEliminated.mutationOptions({
     onSuccess: async ({ updatedCount, isEliminated }, variables) => {
       toast.success(t(isEliminated ? "teams.elimination.markSuccess" : "teams.elimination.restoreSuccess", { count: updatedCount }));
-      setSelected([]);
+      clearSelection();
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: trpc.admin.listTeams.queryKey({ round }) }),
+        queryClient.invalidateQueries({ queryKey: trpc.admin.listTeams.queryKey() }),
         queryClient.invalidateQueries({ queryKey: trpc.admin.getTeamStats.queryKey({ round }) }),
         ...variables.teamIds.map((teamId) => queryClient.invalidateQueries({
           queryKey: trpc.admin.getTeam.queryKey({ round, teamId }),
@@ -64,19 +70,25 @@ export default function RoundTeamList({ round, slug }: { round: RoundId; slug: s
     },
     onError: () => toast.error(t("teams.elimination.error")),
   }));
-  const visibleTeams = teams.data?.filter((team) => statusFilter === "all" || team.status === statusFilter) ?? [];
-  const showAwarenessSource = teams.data?.some((team) => team.awarenessSource !== null) ?? false;
+  const visibleTeams = teams.data?.items ?? [];
   const awarenessSourceCounts = stats.data?.awarenessSourceCounts;
+  const showAwarenessSource = !!awarenessSourceCounts;
   const awarenessMetrics = awarenessSourceCounts
     ? awarenessSources.map((source) => ({
       label: t(`values.awarenessSource.${source}`),
       value: awarenessSourceCounts[source],
     }))
     : [];
-  const approvedIds = visibleTeams.filter((team) => team.status === "approved").map((team) => team.id);
-  const selectedTeams = teams.data?.filter((team) => selected.includes(team.id)) ?? [];
-  const hasEliminatedSelection = selectedTeams.some((team) => team.isEliminated);
-  const toggleAll = () => setSelected(selected.length === approvedIds.length ? [] : approvedIds);
+  // The server accepts up to 500 teams at once.
+  const selectable = teams.data?.selectable.slice(0, 500) ?? [];
+  const hasEliminatedSelection = [...selection.values()].some(Boolean);
+  const allSelected = selectable.length > 0 && selectable.every((team) => selection.has(team.id));
+  const toggleAll = () => setSelection(new Map(allSelected ? [] : selectable.map((team) => [team.id, team.isEliminated])));
+  const toggleTeam = (team: { id: string; isEliminated: boolean }) => setSelection((current) => {
+    const next = new Map(current);
+    if (!next.delete(team.id) && next.size < 500) next.set(team.id, team.isEliminated);
+    return next;
+  });
   const runPromotion = (targetRound: RoundId) => {
     if (selected.length) promote.mutate({ sourceRound: round, targetRound, teamIds: selected });
   };
@@ -111,7 +123,7 @@ export default function RoundTeamList({ round, slug }: { round: RoundId; slug: s
       ]} />
     <div className="admin-team-toolbar">
       <div className="admin-status-actions admin-team-actions">
-        <Button aria-busy={isExporting} disabled={teams.isPending || !teams.data?.length || isExporting}
+        <Button aria-busy={isExporting} disabled={!stats.data?.totalTeams || isExporting}
           variant="outline" onClick={runExport}>
           <FileSpreadsheetIcon />{isExporting ? t("teams.exportingExcel") : t("teams.exportExcel")}
         </Button>
@@ -151,15 +163,18 @@ export default function RoundTeamList({ round, slug }: { round: RoundId; slug: s
       <div className="admin-status-actions admin-status-filter" role="group" aria-label={t("teams.statusFilter")}>
         {(["all", "pending", "approved", "rejected"] as const).map((status) => <Button
           aria-pressed={statusFilter === status} className="admin-status-filter-button" data-status={status} key={status}
-          size="sm" variant="ghost" onClick={() => { setStatusFilter(status); setSelected([]); }}>
+          size="sm" variant="ghost" onClick={() => { setStatusFilter(status); setPage(0); clearSelection(); }}>
           {status === "all" ? t("teams.filterAll") : t(`values.status.${status}`)}</Button>)}
       </div>
     </div>
+    <div className="admin-list-toolbar"><AdminSearch label={t("teams.search")} value={text}
+      onChange={(value) => { setText(value); clearSelection(); }} /></div>
     {teams.isPending ? <AdminLoading /> : teams.isError ? <AdminError title={t("errors.loadTitle")} description={t("errors.teams")}
-      retry={() => teams.refetch()} retryLabel={t("actions.retry")} /> : teams.data.length === 0 ?
-      <AdminEmpty title={t("teams.emptyTitle")} description={t("teams.emptyDescription")} /> :
-      <Card className="admin-table-card"><CardContent className="admin-table-scroll"><table className="admin-table admin-team-table">
-        <thead><tr><th><input type="checkbox" aria-label={t("teams.selectAll")} checked={approvedIds.length > 0 && selected.length === approvedIds.length} onChange={toggleAll} /></th>
+      retry={() => teams.refetch()} retryLabel={t("actions.retry")} /> : visibleTeams.length === 0 ?
+      <AdminEmpty title={t(search || statusFilter !== "all" ? "teams.noMatches" : "teams.emptyTitle")}
+        description={t(search || statusFilter !== "all" ? "teams.noMatchesDescription" : "teams.emptyDescription")} /> :
+      <><Card className="admin-table-card"><CardContent className="admin-table-scroll"><table className="admin-table admin-team-table">
+        <thead><tr><th><input type="checkbox" aria-label={t("teams.selectAll")} checked={allSelected} disabled={!selectable.length} onChange={toggleAll} /></th>
           <th>{t("fields.team")}</th><th>{t("fields.captain")}</th><th>{t("fields.members")}</th>
           {showAwarenessSource && <th>{t("fields.awarenessSource")}</th>}
           <th>{t("fields.admissionKind")}</th>
@@ -171,7 +186,7 @@ export default function RoundTeamList({ round, slug }: { round: RoundId; slug: s
             ? `${t(`values.awarenessSource.${team.awarenessSource}`)}${team.awarenessSourceDetail ? ` — ${team.awarenessSourceDetail}` : ""}`
             : t("values.notProvided");
           return <tr key={team.id}><td><input type="checkbox" aria-label={t("teams.selectTeam", { team: team.name })}
-            disabled={team.status !== "approved"} checked={selected.includes(team.id)} onChange={() => setSelected((items) => items.includes(team.id) ? items.filter((id) => id !== team.id) : [...items, team.id])} /></td>
+            disabled={team.status !== "approved"} checked={selection.has(team.id)} onChange={() => toggleTeam(team)} /></td>
             <td><Link className="admin-row-link" href={`/admin/teams/${slug}/${team.id}` as Route}><strong>{team.name}</strong></Link></td>
             <td><strong>{team.captainName}</strong><span>{team.captainEmail}</span></td><td>{t("values.memberCountPlain", { count: team.memberCount })}</td>
             {showAwarenessSource && <td>{awarenessSource}</td>}
@@ -186,7 +201,8 @@ export default function RoundTeamList({ round, slug }: { round: RoundId; slug: s
               {t(`values.boolean.${team.isEliminated}`)}</span></td><td>{formatDate(team.createdAt, locale)}</td>
             <td><Link className="admin-view-link" href={`/admin/teams/${slug}/${team.id}` as Route}><ChevronRightIcon /></Link></td></tr>;
         })}</tbody>
-      </table></CardContent></Card>}
+      </table></CardContent></Card>
+        <AdminPagination page={page} pageSize={teams.data.pageSize} total={teams.data.total} onChange={setPage} /></>}
     <ConfirmationDialog
       open={eliminationTarget !== null}
       onOpenChange={(open) => { if (!open) setEliminationTarget(null); }}

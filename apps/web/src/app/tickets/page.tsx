@@ -1,6 +1,9 @@
+import { privatePage } from "@/lib/page-metadata";
 import { requireTicketBuyer } from "@/lib/ticket-session";
 import TicketShell from "@/components/tickets/ticket-shell";
 import PurchaseTickets from "./purchase-tickets";
+
+export const generateMetadata = () => privatePage("tickets");
 
 export default async function TicketsPage({ searchParams }: { searchParams: Promise<{ code?: string | string[] }> }) {
 	const { code } = await searchParams;

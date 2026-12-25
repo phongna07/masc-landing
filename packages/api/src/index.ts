@@ -6,12 +6,11 @@ import { getAdminByEmail } from "./admin-access";
 import { sanitizeAdminActivityInput } from "./admin-activity-input";
 import { canAccessAdminArea, type AdminArea } from "./admin-roles";
 import type { Context } from "./context";
+import { logError } from "./log";
 
 export const t = initTRPC.context<Context>().create();
 
 export const router = t.router;
-
-export const publicProcedure = t.procedure;
 
 export const protectedProcedure = t.procedure.use(async ({ ctx, next }) => {
   const session = await ctx.getSession();
@@ -81,7 +80,7 @@ export const adminProcedure = freshProtectedProcedure.use(async ({ ctx, next, pa
         errorCode,
       });
     } catch (error) {
-      console.error("Failed to persist admin activity log", { path, type, outcome, error });
+      logError("activity_log_failed", error, { path, type, outcome });
     }
   };
 

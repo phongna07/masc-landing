@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { columnKeys, entranceRows, entranceSearchIndex, matchesEntranceSearch, entranceExcelData } from "./entrance-info-data.ts";
+import { columnKeys, entranceExcelData, entranceRows, visibleColumns } from "./entrance-info-data.ts";
 
 const messages = JSON.parse(readFileSync(new URL("../../../../messages/vi.json", import.meta.url), "utf8")).EntranceInfo;
 const t = key => key.split(".").reduce((value, part) => value[part], messages);
@@ -26,22 +26,8 @@ test("contacts fall back field by field and retain distinct original contacts", 
 	assert.match(rows[0].values.createdAt, /01:00:00/);
 });
 
-test("search supports accents, literal punctuation, all terms, formatted phones and every column", () => {
-	const index = entranceSearchIndex(rows[0]);
-	for (const search of ["DANG thi anh", "BUYER@EXAMPLE.COM", "0901234567", "+84(090)123-4567", "dang issuer", "cong tac vien", "networking lunch"]) {
-		assert.equal(matchesEntranceSearch(index, search), true, search);
-	}
-	for (const search of ["dang missing", "%", "\\", "[", "nothing"]) assert.equal(matchesEntranceSearch(index, search), false, search);
-	for (const key of columnKeys) {
-		const value = rows[0].values[key];
-		if (value != null && value !== "") assert.equal(matchesEntranceSearch(index, String(value)), true, key);
-	}
-});
-
-test("Excel uses all rows despite an active search and writes identifiers/phones as text", () => {
-	const filtered = rows.filter(row => matchesEntranceSearch(entranceSearchIndex(row), "dang"));
-	assert.equal(filtered.length, 1);
-	const data = entranceExcelData(rows, t);
+test("Excel lists every row and writes identifiers and phones as text", () => {
+	const data = entranceExcelData(rows, columnKeys, t);
 	assert.equal(data.length, 3);
 	assert.equal(data[0].length, columnKeys.length);
 	assert.equal(data[0][0].value, "ID vé");
@@ -53,6 +39,14 @@ test("Excel uses all rows despite an active search and writes identifiers/phones
 	assert.equal(data[1][columnKeys.indexOf("amountReceived")].type, Number);
 });
 
+test("entrance staff do not get columns for the details the server withholds", () => {
+	assert.deepEqual(visibleColumns(columnKeys, true), columnKeys);
+	const keys = visibleColumns(columnKeys, false);
+	for (const hidden of ["contactEmail", "recipientEmail", "buyerEmail", "orderPrice", "promoCode", "referralCode", "batchNote", "amountReceived", "issuerName", "issuerEmail"]) {
+		assert.equal(keys.includes(hidden), false, hidden);
+	}
+	assert.equal(entranceExcelData(rows, keys, t)[0].length, columnKeys.length - 10);
+});
 
 test("both locales provide the admin tab and every page/export label", () => {
 	for (const locale of ["en", "vi"]) {

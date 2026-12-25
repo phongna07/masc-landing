@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { index, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
 import {
@@ -76,5 +76,21 @@ export const mailCampaignDeliveries = pgTable(
 		uniqueIndex("mail_campaign_deliveries_campaign_team_unique_idx").on(table.campaignId, table.teamId),
 		index("mail_campaign_deliveries_campaign_status_idx").on(table.campaignId, table.status),
 		index("mail_campaign_deliveries_team_id_idx").on(table.teamId),
+	],
+);
+
+/** Teams waiting for a campaign email. A row is removed once its delivery has been sent or has failed. */
+export const mailCampaignQueue = pgTable(
+	"mail_campaign_queue",
+	{
+		campaignId: text("campaign_id").notNull().references(() => mailCampaigns.id, { onDelete: "cascade" }),
+		teamId: text("team_id").notNull(),
+		requestedByUserId: text("requested_by_user_id").notNull(),
+		leaseUntil: timestamp("lease_until", { withTimezone: true }),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [
+		primaryKey({ columns: [table.campaignId, table.teamId], name: "mail_campaign_queue_pk" }),
+		index("mail_campaign_queue_created_idx").on(table.createdAt),
 	],
 );

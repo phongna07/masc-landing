@@ -23,8 +23,9 @@ const memberCount = sql<number>`(select count(*)::integer from ${roundEntryMembe
 	where ${roundEntryMembers.entryId} = ${roundEntries.id})`;
 
 /** Entries with their admission, source, captain and track details, newest first. */
-export async function loadEntries(where: SQL | undefined, orderBy: SQL[] = [desc(roundEntries.createdAt), asc(roundEntries.teamName)]) {
-	const rows = await db.select({
+export async function loadEntries(where: SQL | undefined, orderBy: SQL[] = [desc(roundEntries.createdAt), asc(roundEntries.teamName), asc(roundEntries.id)],
+	page?: { limit: number; offset: number }) {
+	const query = db.select({
 		id: roundEntries.id,
 		roundId: roundEntries.roundId,
 		name: roundEntries.teamName,
@@ -51,7 +52,7 @@ export async function loadEntries(where: SQL | undefined, orderBy: SQL[] = [desc
 		.leftJoin(sourceEntry, eq(roundEntries.sourceEntryId, sourceEntry.id))
 		.where(where)
 		.orderBy(...orderBy);
-	return attachTracks(rows);
+	return attachTracks(await (page ? query.limit(page.limit).offset(page.offset) : query));
 }
 
 async function attachTracks<Row extends { id: string; trackId: string | null; preferenceSubmittedAt: Date | null }>(rows: Row[]) {

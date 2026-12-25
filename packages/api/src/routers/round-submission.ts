@@ -16,12 +16,13 @@ import { submissionFileType, submissionFileTypes, type RoundId } from "../rounds
 import { resolveSubmissionAvailability } from "../submission-availability-policy";
 import { roundSubmissionFilename } from "../submission-files";
 import {
+	acceptUpload,
 	bestEffortDelete,
 	createDownloadUrl,
 	createUploadUrl,
 	isUniqueViolation,
+	stagingKey,
 	URL_EXPIRY_SECONDS,
-	verifyUpload,
 } from "../storage";
 import { getUploadLimits, MAX_UPLOAD_LIMIT_BYTES, requireFileWithinUploadLimit } from "../upload-limits";
 
@@ -109,8 +110,17 @@ async function maxFileSizeFor(deliverable: DeliverableRow) {
 	return deliverable.maxFileSize ?? (await getUploadLimits()).roundSubmission;
 }
 
-function objectKey(deliverable: DeliverableRow, entryId: string, uploadId: string, filename: string) {
-	return `round-${deliverable.roundId}/${deliverable.id}/${entryId}/${uploadId}/${filename}`;
+/** Uses a new id for every request, so requests never share an object. */
+function objectKey(deliverable: DeliverableRow, entryId: string, filename: string) {
+	return `round-${deliverable.roundId}/${deliverable.id}/${entryId}/${crypto.randomUUID()}/${filename}`;
+}
+
+/** A submission uses its upload id as its own id, which makes repeating a finished upload detectable. */
+async function findFinalizedAttempt(uploadId: string, deliverableId: string, entryId: string) {
+	const [submission] = await db.select({ attemptNumber: roundEntrySubmissions.attemptNumber }).from(roundEntrySubmissions)
+		.where(and(eq(roundEntrySubmissions.id, uploadId), eq(roundEntrySubmissions.deliverableId, deliverableId),
+			eq(roundEntrySubmissions.entryId, entryId))).limit(1);
+	return submission?.attemptNumber ?? null;
 }
 
 async function attemptsUsed(deliverableId: string, entryId: string) {
@@ -169,28 +179,25 @@ export const roundSubmissionRouter = router({
 		if (await attemptsUsed(deliverable.id, membership.entryId) >= deliverable.maxAttempts) {
 			throw new TRPCError({ code: "CONFLICT", message: "ATTEMPT_LIMIT_REACHED" });
 		}
-		const type = validateFile(deliverable, input);
+		validateFile(deliverable, input);
 		const uploadId = crypto.randomUUID();
-		const filename = roundSubmissionFilename(membership.teamName, deliverable.filenameLabel, type);
-		const uploadUrl = await createUploadUrl(objectKey(deliverable, membership.entryId, uploadId, filename),
-			input.mimeType, input.fileSize);
+		const uploadUrl = await createUploadUrl(stagingKey(membership.entryId, uploadId), input.mimeType, input.fileSize);
 		return { uploadId, uploadUrl, expiresIn: URL_EXPIRY_SECONDS };
 	}),
 	finalize: freshProtectedProcedure.input(fileInput.extend({ uploadId: z.uuid(), description: z.string().trim().max(5000) }))
 		.mutation(async ({ ctx, input }) => {
 			const deliverable = await requireDeliverable(input.deliverableId);
 			const membership = await membershipFor(deliverable, ctx.session.user);
+			const finalized = () => findFinalizedAttempt(input.uploadId, deliverable.id, membership.entryId);
+			const earlierAttempt = await finalized();
+			if (earlierAttempt !== null) return { success: true, attemptNumber: earlierAttempt };
 			const type = validateFile(deliverable, input);
+			requireCanUpload(membership);
+			requireFileWithinUploadLimit(input.fileSize, await maxFileSizeFor(deliverable));
 			const filename = roundSubmissionFilename(membership.teamName, deliverable.filenameLabel, type);
-			const key = objectKey(deliverable, membership.entryId, input.uploadId, filename);
-			try {
-				requireCanUpload(membership);
-				requireFileWithinUploadLimit(input.fileSize, await maxFileSizeFor(deliverable));
-				await verifyUpload(key, input.fileSize, input.mimeType);
-			} catch (error) {
-				await bestEffortDelete(key);
-				throw error;
-			}
+			const staged = stagingKey(membership.entryId, input.uploadId);
+			const key = objectKey(deliverable, membership.entryId, filename);
+			await acceptUpload({ staged, key, fileSize: input.fileSize, mimeType: input.mimeType });
 			try {
 				const inserted = await db.execute(sql`
 					with next_attempt as (
@@ -201,19 +208,23 @@ export const roundSubmissionRouter = router({
 					)
 					insert into ${roundEntrySubmissions} (id, round_id, deliverable_id, entry_id, attempt_number,
 						submitted_by_member_id, description, object_key, original_filename, mime_type, file_size)
-					select ${crypto.randomUUID()}, ${deliverable.roundId}, ${deliverable.id}, ${membership.entryId},
+					select ${input.uploadId}, ${deliverable.roundId}, ${deliverable.id}, ${membership.entryId},
 						next_attempt.attempt_number, ${membership.memberId}, ${input.description}, ${key}, ${filename},
 						${input.mimeType}, ${input.fileSize}
 					from next_attempt where next_attempt.attempt_number <= ${deliverable.maxAttempts}
 					returning attempt_number
 				`);
 				if (inserted.rows.length === 0) throw new TRPCError({ code: "CONFLICT", message: "ATTEMPT_LIMIT_REACHED" });
+				await bestEffortDelete(staged);
 				return { success: true, attemptNumber: Number(inserted.rows[0]!.attempt_number) };
 			} catch (error) {
+				// Any other error can mean the save succeeded but its reply was lost, so the copy must stay.
+				if (!(error instanceof TRPCError) && !isUniqueViolation(error)) throw error;
 				await bestEffortDelete(key);
 				if (error instanceof TRPCError) throw error;
-				if (isUniqueViolation(error)) throw new TRPCError({ code: "CONFLICT", message: "SUBMISSION_CONFLICT" });
-				throw error;
+				const concurrentAttempt = await finalized();
+				if (concurrentAttempt !== null) return { success: true, attemptNumber: concurrentAttempt };
+				throw new TRPCError({ code: "CONFLICT", message: "SUBMISSION_CONFLICT" });
 			}
 		}),
 	createDownloadUrl: freshProtectedProcedure.input(deliverableInput).mutation(async ({ ctx, input }) => {

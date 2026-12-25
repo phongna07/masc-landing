@@ -93,7 +93,7 @@ test("buyers and admins without ticket-management access cannot trigger email se
 
 test("ticket admins process the worker's email batch without a worker secret and are audited", async () => {
 	assert.deepEqual(await (await admin("root")).triggerEmailSending(), { processed: 2, runId: "test-run" });
-	assert.deepEqual(runTicketEmailJobs.mock.calls[0]?.arguments, [2]);
+	assert.deepEqual(runTicketEmailJobs.mock.calls[0]?.arguments, [4]);
 	const [entry] = await db.select().from(ticketAudit);
 	assert.equal(entry?.actorId, "root@example.com");
 	assert.equal(entry?.action, "emailSendingTriggered");

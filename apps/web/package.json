@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "check-types": "next typegen && tsc --noEmit",
+    "test": "node --test src/i18n/page-messages.test.mjs src/app/admin/entrance-info/entrance-info-data.test.mjs"
   },
   "dependencies": {
     "@masc-landing/api": "workspace:*",
@@ -29,7 +31,7 @@
     "nextjs-toploader": "^3.9.17",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "sonner": "catalog:",
     "write-excel-file": "^4.1.1",
     "zod": "catalog:"
